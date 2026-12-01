@@ -105,7 +105,7 @@ These are verifiable claims, not assurances:
 
 | Component | How it is pinned | Integrity verified? |
 |---|---|---|
-| Python runtime deps (`requirements.txt`) | exact `==` pins: `requests==2.34.2`, `PyYAML==6.0.3`, `maxminddb==3.1.1` | by pip, against PyPI |
+| Python runtime deps (`requirements.txt`) | exact `==` pins: `requests==2.34.2`, `PyYAML==6.0.4`, `maxminddb==3.3.0` | by pip, against PyPI |
 | `xray-knife` 10.1.1 | version **and** SHA-256 of both the release archive and the extracted binary, cross-checked against upstream's own `.dgst` file in MD5/SHA-256/SHA-512 | ✅ yes |
 | `sing-box` 1.13.14 | version **and** SHA-256 of both the release archive (checked before extraction) and the extracted binary (checked before install) | ✅ yes |
 | `mihomo` v1.19.29 | version **and** SHA-256 of both the release archive (checked before extraction) and the extracted binary (checked before install) | ✅ yes |

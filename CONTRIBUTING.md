@@ -35,8 +35,8 @@ Runtime dependencies are deliberately few and exactly pinned:
 
 ```
 requests==2.34.2
-PyYAML==6.0.3
-maxminddb==3.1.1
+PyYAML==6.0.4
+maxminddb==3.3.0
 ```
 
 If your change needs a **new** dependency, say so explicitly in the PR and
