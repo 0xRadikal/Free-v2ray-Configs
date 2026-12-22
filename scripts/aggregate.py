@@ -25,10 +25,11 @@ import argparse
 import datetime as _dt
 import json
 import os
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 import requests
 
@@ -588,6 +589,18 @@ def write_archive(out_dir: str, cat: str, r: CategoryResult) -> None:
             log(f"  🗑️ removed obsolete archive/{stale}")
 
 
+MAX_PROTO_FILE_LEN = 64
+_SAFE_PROTO_FILE_RE = re.compile(r"\A[a-z0-9][a-z0-9._+-]{0,%d}\Z" % (MAX_PROTO_FILE_LEN - 1))
+
+
+def _safe_proto_filename(proto: str) -> Optional[str]:
+    """Validate and bound a protocol name before using it as a filename stem."""
+    p = (proto or "").strip().lower()
+    if not _SAFE_PROTO_FILE_RE.match(p) or ".." in p or p.endswith("."):
+        return None
+    return p
+
+
 def write_protocols(out_dir: str, all_unique: List[str]) -> Dict[str, int]:
     """فایل‌های per-protocol (روی دستهٔ ALL).
 
@@ -620,17 +633,22 @@ def write_protocols(out_dir: str, all_unique: List[str]) -> Dict[str, int]:
             buckets.setdefault(proto, []).append(line)
 
     counts: Dict[str, int] = {}
+    seen_stems: Set[str] = set()
     written = 0
     pruned = 0
+    skipped = 0
 
     def emit(proto: str, lines: List[str]) -> None:
         """نوشتن (یا حذفِ) جفت‌فایلِ یک پروتکل."""
         nonlocal written, pruned
-        txt = os.path.join(base, f"{proto}.txt")
-        b64 = os.path.join(base, f"{proto}_base64.txt")
+        safe = _safe_proto_filename(proto)
+        if safe is None:
+            return
+        txt = os.path.join(base, f"{safe}.txt")
+        b64 = os.path.join(base, f"{safe}_base64.txt")
         if lines:
-            hh = core.hiddify_profile_header(proto.upper())
-            h = hh + f"# @Raydikalx — {proto} — {len(lines)} configs\n"
+            hh = core.hiddify_profile_header(safe.upper())
+            h = hh + f"# @Raydikalx — {safe} — {len(lines)} configs\n"
             _write_text(txt, h + "\n".join(core.shield_unsupported_runs(lines)) + "\n")
             _write_text(b64, core.encode_base64_subscription(lines, header=hh))
             written += 1
@@ -649,16 +667,28 @@ def write_protocols(out_dir: str, all_unique: List[str]) -> Dict[str, int]:
 
     for proto in core.PROTOCOL_ORDER:
         lines = buckets.get(proto, [])
+        safe = _safe_proto_filename(proto)
+        if safe is not None:
+            seen_stems.add(safe)
         counts[proto] = len(lines)
         emit(proto, lines)
 
     # 🧠 پروتکل‌های ناشناخته/جدید (خارج از ترتیبِ شناخته‌شده) — خودکار فایل می‌سازند
-    for proto, lines in sorted(buckets.items(), key=lambda x: -len(x[1])):
-        if proto not in counts:
-            counts[proto] = len(lines)
-            emit(proto, lines)
+    for proto, lines in sorted(buckets.items(), key=lambda x: (-len(x[1]), x[0])):
+        if proto in counts:
+            continue
+        safe = _safe_proto_filename(proto)
+        if safe is None or safe in seen_stems:
+            skipped += 1
+            preview = proto[:40] + ("..." if len(proto) > 40 else "")
+            log(f"  ⚠️ skipped unsafe or colliding protocol filename: {preview!r}")
+            continue
+        seen_stems.add(safe)
+        counts[safe] = len(lines)
+        emit(safe, lines)
 
-    log(f"  📁 protocols: {written} file-pairs written, {pruned} empty pruned")
+    extra = f", {skipped} unsafe skipped" if skipped else ""
+    log(f"  📁 protocols: {written} file-pairs written, {pruned} empty pruned{extra}")
     return counts
 
 

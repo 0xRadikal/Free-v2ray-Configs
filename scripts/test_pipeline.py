@@ -16899,6 +16899,47 @@ def test_zzz_lkg_sync_fails_the_job_when_the_reset_fails() -> None:
         assert "outputs synced" not in out, out
 
 
+def test_overlong_uri_scheme_does_not_crash_write_protocols() -> None:
+    import tempfile
+
+    long_scheme = "a" * 300
+    long_line = f"{long_scheme}://uuid@8.8.8.8:443#long"
+    dots_line = "a..b://uuid@8.8.8.8:443#dots"
+    valid_line = "vless://11111111-1111-1111-1111-111111111111@8.8.8.8:443#ok"
+
+    assert core.protocol_of(long_line) is None
+
+    with tempfile.TemporaryDirectory(prefix="proto_len_") as td:
+        counts = aggregate.write_protocols(td, [valid_line, long_line, dots_line])
+        proto_dir = os.path.join(td, "protocols")
+        files = set(os.listdir(proto_dir))
+        assert "vless.txt" in files and "vless_base64.txt" in files
+        assert not any(f.startswith("aaa") or "a..b" in f for f in files), files
+        assert counts.get("vless") == 1
+        assert long_scheme not in counts
+        assert "a..b" not in counts
+
+
+def test_safe_proto_filename_bounds_and_allows_dots_hyphens() -> None:
+    import tempfile
+
+    for good in ("vless", "hysteria2", "tuic-v5", "foo.bar", "vless+ws", "a" * 64):
+        assert aggregate._safe_proto_filename(good) == good, good
+
+    for bad in ("a" * 65, "a" * 300, "", ".", "..", "a..b", "../evil", "a/b", "a\\b", "foo.", ".hidden"):
+        assert aggregate._safe_proto_filename(bad) is None, bad
+
+    with tempfile.TemporaryDirectory(prefix="proto_safe_") as td:
+        counts = aggregate.write_protocols(
+            td,
+            ["tuic-v5://user@8.8.8.8:443#t", "foo.bar://user@8.8.8.8:443#f"],
+        )
+        files = set(os.listdir(os.path.join(td, "protocols")))
+        assert "tuic-v5.txt" in files and "tuic-v5_base64.txt" in files
+        assert "foo.bar.txt" in files and "foo.bar_base64.txt" in files
+        assert counts.get("tuic-v5") == 1
+        assert counts.get("foo.bar") == 1
+
 
 if __name__ == "__main__":
     sys.exit(_run_all())

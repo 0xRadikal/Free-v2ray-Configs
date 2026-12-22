@@ -188,6 +188,9 @@ _NON_PROXY_SCHEMES: frozenset = frozenset({
 #: الگوی یک URI پروکسی:  scheme://...   (scheme معتبرِ RFC: حروف/عدد/+/-/.)
 _URI_SCHEME_RE = re.compile(r"^([a-z][a-z0-9+\-.]*)://", re.IGNORECASE)
 
+#: Maximum allowed URI scheme length before rejecting as noise / unsafe filename.
+MAX_SCHEME_LEN = 64
+
 #: حداقل طولِ یک کانفیگِ معتبر (کوتاه‌تر از این = نویز)
 _MIN_CONFIG_LEN = 12
 
@@ -1382,7 +1385,7 @@ def protocol_of(line: str) -> Optional[str]:
     if not m:
         return None
     scheme = m.group(1).lower()
-    if scheme in _NON_PROXY_SCHEMES:
+    if len(scheme) > MAX_SCHEME_LEN or scheme in _NON_PROXY_SCHEMES:
         return None
     return normalize_scheme(scheme)
 
