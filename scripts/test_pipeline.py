@@ -14874,6 +14874,12 @@ def _mc_vmess(**kw) -> str:
 
 
 #: (برچسب، خط، آیا mihomo کلِ اشتراک را رد کرد؟) — حکم‌ها **سنجیده** شده‌اند.
+def _mc_xhttp(extra: object, more: str = "") -> str:
+    text = extra if isinstance(extra, str) else json.dumps(extra)
+    return (f"vless://{_MC_UUID}@1.2.3.4:443?type=xhttp&security=tls{more}"
+            f"&extra={urllib.parse.quote(text, safe='')}#t")
+
+
 _MC_MEASURED = (
     ("ss chacha20-poly1305", f"ss://{_mc_b64('chacha20-poly1305:abc')}@1.2.3.4:443#t", True),
     ("ss chacha20-ietf-poly1305", f"ss://{_mc_b64('chacha20-ietf-poly1305:abc')}@1.2.3.4:443#t", False),
@@ -14920,6 +14926,120 @@ _MC_MEASURED = (
     ("hy2 obfs junk", "hysteria2://pw@1.2.3.4:443?obfs=junk&obfs-password=x#t", True),
     ("hy2 obfs gecko", "hysteria2://pw@1.2.3.4:443?obfs=gecko&obfs-password=x#t", False),
     ("hy2 port hopping", "hysteria2://pw@1.2.3.4:443,1000-2000?sni=a.b#t", False),
+    # پورت با `strconv.ParseInt(s, 0, 64)` خوانده می‌شود: صفرِ ابتدا یعنی مبنای ۸.
+    ("ss port 0443", f"ss://{_mc_b64('aes-128-gcm:x')}@1.2.3.4:0443#t", False),
+    ("ss port 0080", f"ss://{_mc_b64('aes-128-gcm:x')}@1.2.3.4:0080#t", True),
+    ("ss legacy port 0080", "ss://" + _mc_b64("aes-128-gcm:x@1.2.3.4:0080") + "#t", True),
+    ("ss no server (skipped)", f"ss://{_mc_b64('aes-128-gcm:x')}@#t", False),
+    ("ss port 0080, login with %3A (skipped)", "ss://aes-128-gcm%3Ax@1.2.3.4:0080#t", False),
+    ("ss port 0080, stray ] in the host", f"ss://{_mc_b64('aes-128-gcm:x')}@a]:0080#t", True),
+    ("ss port 0080, odd letter in the host", f"ss://{_mc_b64('aes-128-gcm:x')}@a℀b:0080#t", True),
+    ("ss legacy port 0080, stray ] in the host", "ss://" + _mc_b64("aes-128-gcm:x@a]:0080") + "#t", True),
+    ("ss legacy port 0080 before a #", "ss://" + _mc_b64("aes-128-gcm:x@1.2.3.4:0080#a") + "#t", True),
+    ("ss legacy, bad plugin inside", "ss://" + _mc_b64("aes-128-gcm:x@1.2.3.4:443?plugin=obfs-local%3Bobfs%3Dgrpc") + "#t", True),
+    ("ss legacy, bad plugin outside (not read)", "ss://" + _mc_b64("aes-128-gcm:x@1.2.3.4:443") + "?plugin=obfs-local%3Bobfs%3Dgrpc#t", False),
+    ("ss plugin, the first obfs counts", f"ss://{_mc_b64('aes-128-gcm:x')}@1.2.3.4:443?plugin=obfs-local%3Bobfs%3Dtls%3Bobfs%3Dgrpc#t", False),
+    ("vless flow twice, Go drops the first", f"vless://{_MC_UUID}@1.2.3.4:443?security=tls&flow=a;b&flow=xtls-rprx-direct#t", True),
+    ("vless flow twice, the first counts", f"vless://{_MC_UUID}@1.2.3.4:443?security=tls&flow=&flow=xtls-rprx-direct#t", False),
+    ("trojan brackets instead of a port (skipped)", "trojan://pw@1.2.3.4:[1]?security=tls#t", False),
+    ("trojan no port, broken escape (skipped)", "trojan://pw@h/%zz?security=tls#t", False),
+    ("ss legacy with a control character (skipped)", "ss://" + _mc_b64("aes-128-gcm:x@/\x01") + "#t", False),
+    ("ss legacy no port", "ss://" + _mc_b64("aes-128-gcm:x@1.2.3.4") + "#t", True),
+    # "/" ِ الفبای استاندارد authority را وسطِ یک نویسه می‌بُرد؛ Go اعتبارِ UTF-8 را نمی‌سنجد.
+    ("ss legacy cut at / inside a character", "ss://YWVzLTI1Ni1nY206cHdA77+/OjQwOTUx#t", True),
+    ("ss legacy with padding (skipped)", "ss://" + base64.b64encode(b"aes-128-gcm:x@1.2.3.4:0080").decode() + "#t", False),
+    ("ss port 99999 and a bad method", f"ss://{_mc_b64('junk:x')}@1.2.3.4:99999#t", True),
+    ("hy2 port hopping from 0080", "hysteria2://pw@1.2.3.4:0080,1000-2000?sni=a.b#t", True),
+    ("hy2 port hopping 3 spans", "hysteria2://pw@1.2.3.4:443,,1000,2000-3000?sni=a.b#t", False),
+    ("hy2 port hopping open span", "hysteria2://pw@1.2.3.4:443,1000-?sni=a.b#t", True),
+    ("hy2 port hopping above 65535", "hysteria2://pw@1.2.3.4:443,1000-70000?sni=a.b#t", False),
+    ("hy2 port hopping 28 spans", f"hysteria2://pw@1.2.3.4:443{',1000' * 27}?sni=a.b#t", False),
+    ("hy2 port hopping 29 spans", f"hysteria2://pw@1.2.3.4:443{',1000' * 28}?sni=a.b#t", True),
+    ("hy2 port 0", "hysteria2://pw@1.2.3.4:0?sni=a.b#t", True),
+    ("hy2 no port", "hysteria2://pw@1.2.3.4?sni=a.b#t", False),
+    ("hy2+realm", "hy2+realm://token@1.2.3.4:443/id?obfs=salamander&obfs-password=x#t", False),
+    ("hy2+realm no obfs password", "hy2+realm://token@1.2.3.4:443/id?obfs=salamander#t", True),
+    ("hysteria2+realm bad pin", "hysteria2+realm://token@1.2.3.4:443/id?pinSHA256=abcd#t", True),
+    ("hy2+realm port hopping", "hy2+realm://token@1.2.3.4:443,444/id#t", True),
+    ("hy2+realm port 0", "hy2+realm://token@1.2.3.4:0/id#t", True),
+    ("mieru two ports", "mierus://u:p@1.2.3.4?port=443&protocol=TCP&port=5000-6000&protocol=UDP&multiplexing=MULTIPLEXING_LOW&handshake-mode=HANDSHAKE_NO_WAIT#t", False),
+    ("mieru tcp", "mierus://u:p@1.2.3.4?port=443&protocol=tcp#t", True),
+    ("mieru bad second port", "mierus://u:p@1.2.3.4?port=443&protocol=TCP&port=65536&protocol=TCP#t", True),
+    ("mieru port 0", "mierus://u:p@1.2.3.4?port=0&protocol=TCP#t", True),
+    ("mieru open range", "mierus://u:p@1.2.3.4?port=1-&protocol=TCP#t", True),
+    ("mieru range 2-1", "mierus://u:p@1.2.3.4?port=2-1&protocol=TCP#t", True),
+    ("mieru port without protocol (skipped)", "mierus://u@1.2.3.4?port=443#t", False),
+    ("mieru no password", "mierus://u@1.2.3.4?port=443&protocol=TCP#t", True),
+    ("mieru no user", "mierus://:p@1.2.3.4?port=443&protocol=TCP#t", True),
+    ("mieru bad multiplexing", "mierus://u:p@1.2.3.4?port=443&protocol=TCP&multiplexing=LOW#t", True),
+    ("mieru bad handshake", "mierus://u:p@1.2.3.4?port=443&protocol=TCP&handshake-mode=0#t", True),
+    ("mieru bad traffic pattern", "mierus://u:p@1.2.3.4?port=443&protocol=TCP&traffic-pattern=x#t", True),
+    ("vless pbk with colons", f"vless://{_MC_UUID}@1.2.3.4:443?security=reality&pbk={_MC_PBK[:9]}:{_MC_PBK[9:]}#t", True),
+    ("vless port 99999", f"vless://{_MC_UUID}@1.2.3.4:99999?security=tls#t", False),
+    ("vless port 2^63", f"vless://{_MC_UUID}@1.2.3.4:9223372036854775808?security=tls#t", True),
+    ("vmess link port 2^63", f"vmess://{_MC_UUID}@1.2.3.4:9223372036854775808?type=tcp#t", True),
+    ("trojan port ends with ::", "trojan://pw@1.2.3.4::#t", True),
+    ("trojan empty host", "trojan://pw@#t", True),
+    ("trojan text after ] (skipped)", "trojan://pw@[::1]x#t", False),
+    ("vless flow direct", f"vless://{_MC_UUID}@1.2.3.4:443?security=tls&flow=xtls-rprx-direct#t", True),
+    ("vless flow VISION-UDP443", f"vless://{_MC_UUID}@1.2.3.4:443?security=tls&flow=XTLS-RPRX-VISION-UDP443#t", False),
+    ("vless flow 15 letters", f"vless://{_MC_UUID}@1.2.3.4:443?security=tls&flow={'x' * 15}#t", False),
+    ("vless flow broken % (Go drops the pair)", f"vless://{_MC_UUID}@1.2.3.4:443?security=tls&flow=xtls-rprx-direct%zz#t", False),
+    ("hy2 pin with ; (Go drops the pair)", "hysteria2://pw@1.2.3.4:443?pinSHA256=ab;cd#t", False),
+    ("hy2 obfs password broken %", "hysteria2://pw@1.2.3.4:443?obfs=salamander&obfs-password=a%#t", True),
+    ("hy2 pin with colons", f"hysteria2://pw@1.2.3.4:443?pinSHA256={':'.join(['AB'] * 32)}#t", False),
+    ("hy2 pin short", "hysteria2://pw@1.2.3.4:443?pinSHA256=abcd#t", True),
+    ("hysteria speeds", "hysteria://1.2.3.4:443?auth=x&upmbps=10&downmbps=50#t", False),
+    ("hysteria speed with unit", "hysteria://1.2.3.4:443?auth=x&up=10%20Mbps&down=1Gbps#t", False),
+    ("hysteria no speeds", "hysteria://1.2.3.4:443?auth=x#t", True),
+    ("hysteria speed 0", "hysteria://1.2.3.4:443?auth=x&upmbps=0&downmbps=50#t", True),
+    ("hysteria speed 7bps", "hysteria://1.2.3.4:443?auth=x&up=7bps&down=50#t", True),
+    ("hysteria speed 2^64", "hysteria://1.2.3.4:443?auth=x&up=18446744073709551616bps&down=50#t", False),
+    ("hysteria speed wraps to 0", "hysteria://1.2.3.4:443?auth=x&up=288230376151711744&down=50#t", True),
+    ("vmess port 0080", _mc_vmess(port="0080"), True),
+    ("vmess port true", _mc_vmess(port=True), True),
+    ("vmess aid list", _mc_vmess(aid=[1]), True),
+    ("vmess add list", _mc_vmess(add=["1.2.3.4"]), True),
+    ("vmess id number", _mc_vmess(id=5), False),
+    ("vmess grpc path object", _mc_vmess(net="grpc", path={"a": 1}), True),
+    ("vmess ws path object", _mc_vmess(net="ws", path={"a": 1}), False),
+    ("ss 2022 no padding", f"ss://{_mc_b64('2022-blake3-aes-128-gcm:' + 'A' * 22)}@1.2.3.4:443#t", True),
+    ("ss 2022 aes, two keys", f"ss://{_mc_b64('2022-blake3-aes-128-gcm:' + ':'.join(['A' * 22 + '=='] * 2))}@1.2.3.4:443#t", False),
+    ("ss 2022 chacha, two keys", f"ss://{_mc_b64('2022-blake3-chacha20-poly1305:' + ':'.join(['A' * 43 + '='] * 2))}@1.2.3.4:443#t", True),
+    # `extra`ِ xhttp: عددها و بازه‌هایی که mihomo همان هنگامِ بارگذاری می‌سنجد.
+    ("extra usual", _mc_xhttp({"xPaddingBytes": "100-1000", "scMaxEachPostBytes": 1000000, "headers": {}, "xmux": {"maxConcurrency": "16-32", "hKeepAlivePeriod": 0}}), False),
+    ("extra post bytes 0", _mc_xhttp({"scMaxEachPostBytes": 0}), True),
+    ("extra post bytes '0' (text is ignored)", _mc_xhttp({"scMaxEachPostBytes": "0"}), False),
+    ("extra post bytes 2^63", _mc_xhttp({"scMaxEachPostBytes": 2 ** 63}), True),
+    ("extra interval 0.5", _mc_xhttp({"scMinPostsIntervalMs": 0.5}), True),
+    ("extra session 10^9", _mc_xhttp({"sessionIDTable": "number", "sessionIDLength": 9}), True),
+    ("extra session 10^10", _mc_xhttp({"sessionIDTable": "number", "sessionIDLength": "10"}), False),
+    ("extra session own table", _mc_xhttp({"sessionIDTable": "abcdefghij"}), False),
+    ("extra session from 0", _mc_xhttp({"sessionIDTable": "hex", "sessionIDLength": "0-32"}), True),
+    ("extra session 5-4", _mc_xhttp({"sessionIDTable": "hex", "sessionIDLength": "5-4"}), True),
+    ("extra session uuid", _mc_xhttp({"sessionIDTable": "uuid", "sessionIDLength": "0"}), False),
+    ("extra session not ASCII", _mc_xhttp({"sessionIDTable": "é" * 40}), True),
+    ("extra xmux -1", _mc_xhttp({"xmux": {"cMaxReuseTimes": -1}}), True),
+    ("extra xmux 30-10", _mc_xhttp({"xmux": {"maxConcurrency": "30-10"}}), True),
+    ("extra xmux 1-2-3", _mc_xhttp({"xmux": {"maxConnections": "1-2-3"}}), True),
+    ("extra download", _mc_xhttp({"downloadSettings": {"address": "a.b", "port": 443}}), False),
+    ("extra download, stream-one", _mc_xhttp({"downloadSettings": {"port": 443}}, "&mode=stream-one"), True),
+    ("extra download with nothing to copy, stream-one", _mc_xhttp({"downloadSettings": {"network": "xhttp", "port": "443"}}, "&mode=stream-one"), False),
+    ("extra download reality", _mc_xhttp({"downloadSettings": {"security": "Reality", "realitySettings": {"publicKey": _MC_PBK, "shortId": "ab"}}}), False),
+    ("extra download reality, bad key", _mc_xhttp({"downloadSettings": {"security": "REALITY", "realitySettings": {"publicKey": "abc"}}}), True),
+    ("extra download reality, no key", _mc_xhttp({"downloadSettings": {"security": "reality", "realitySettings": {"shortId": "ab"}}}), True),
+    ("extra download tls, bad reality key (ignored)", _mc_xhttp({"downloadSettings": {"security": "tls", "realitySettings": {"publicKey": "abc"}}}), False),
+    ("extra download header list", _mc_xhttp({"downloadSettings": {"xhttpSettings": {"headers": {"A": [1]}}}}), True),
+    ("extra download header number", _mc_xhttp({"downloadSettings": {"xhttpSettings": {"headers": {"A": 1}}}}), False),
+    ("extra download xmux bad, alone (ignored)", _mc_xhttp({"downloadSettings": {"xhttpSettings": {"extra": {"xmux": {"maxConnections": "x"}}}}}), False),
+    ("extra download xmux bad", _mc_xhttp({"xmux": {"hKeepAlivePeriod": 1}, "downloadSettings": {"xhttpSettings": {"extra": {"xmux": {"maxConnections": "x"}}}}}), True),
+    ("extra cut off (ignored)", _mc_xhttp('{"scMaxEachPostBytes":0'), False),
+    ("extra NaN (ignored)", _mc_xhttp('{"scMaxEachPostBytes":0,"a":NaN}'), False),
+    ("extra 1e400 (ignored)", _mc_xhttp('{"scMaxEachPostBytes":0,"a":1e400}'), False),
+    ("extra list (ignored)", _mc_xhttp('[{"scMaxEachPostBytes":0}]'), False),
+    ("extra with a raw ; (Go drops the pair)", _mc_xhttp({"scMaxEachPostBytes": 0, "a": ";"}).replace("%3B", ";"), False),
+    ("extra on ws (ignored)", _mc_xhttp({"scMaxEachPostBytes": 0}).replace("type=xhttp", "type=ws"), False),
+    ("extra on a vmess link (ignored)", _mc_xhttp({"scMaxEachPostBytes": 0}).replace("vless://", "vmess://"), False),
 )
 
 
@@ -14934,6 +15054,17 @@ def test_mihomo_gate_matches_every_measured_verdict_of_the_real_binary():
              for label, line, expect in _MC_MEASURED
              if bool(mihomo_compat.fatal_reason(line)) != expect]
     assert not wrong, f"دروازه با باینریِ واقعی ناسازگار است: {wrong}"
+
+
+def test_mihomo_gate_follows_the_newer_client_where_it_is_stricter() -> None:
+    """v1.19.29 این خط‌ها را نمی‌خواند یا رد می‌شود؛ v1.19.35 می‌خواند (هر دو سنجیده)."""
+    hop = "hysteria2://pw@[2001:db8::1]:%s?sni=a.b#t"
+    for line, fatal in (
+            *((_mc_xhttp({"headers": {"A": value}}), fatal) for value, fatal in (
+                ("a", False), (1, False), (None, True), (True, True), (["a"], True))),
+            (hop % "443,1000-2000", False), (hop % "443,1-2-3", True), (hop % "443-", True),
+            ("hy2+realm://token@[2001:db8::1]:443,444/id#t", True)):
+        assert (mihomo_compat.fatal_reason(line) is not None) == fatal, line
 
 
 def test_mihomo_gate_is_total_and_never_raises():
