@@ -16983,5 +16983,140 @@ def test_zzz_i44_one_bad_feed_line_does_not_stop_the_round() -> None:
 
 
 
+# ══════════════════════════════════════════════════════════════════════════════
+# 🧱 هم‌خانوادهٔ #44 — هیچ **یک** خطِ فید نباید انتشار را بند بیاورد
+# ══════════════════════════════════════════════════════════════════════════════
+# هر خطِ ناسالمِ چهار آزمونِ نخست، به‌تنهایی، همهٔ به‌روزرسانی‌ها را می‌بست: یا اسکریپت
+# می‌مرد، یا singbox.json نوشته نمی‌شد، یا کلاینتِ واقعی کلِ فایل را در گامِ اعتبارسنجی رد
+# می‌کرد (تک‌تک با کدِ پیشین، sing-box 1.13.14 و mihomo 1.19.29 آزموده شد).
+
+_ONE_U = "11111111-1111-1111-1111-111111111111"
+
+
+def _one_vmess(**fields: object) -> str:
+    obj = {"v": "2", "ps": "x", "add": "9.9.9.9", "port": "443", "id": _ONE_U,
+           "aid": "0", "net": "ws", "path": "/a", "tls": "tls", "host": "a.example"}
+    obj.update(fields)
+    return "vmess://" + base64.b64encode(json.dumps(obj).encode("ascii")).decode("ascii")
+
+
+def _one_ss(tail: str, userinfo: str = "aes-128-gcm:pw") -> str:
+    return "ss://" + base64.b64encode(userinfo.encode()).decode() + "@9.9.9.9:" + tail + "#x"
+
+
+def _one_bad_line_round(line: str) -> tuple:
+    """دو خطِ سالم + این خط، از ورودی تا نوشتنِ فایل‌ها → (نودهای sing-box، نودهای Clash)."""
+    import contextlib
+    import io
+    import tempfile
+    import yaml
+    saved = dict(aggregate.CONVERT_FAILURES)
+    aggregate.CONVERT_FAILURES.clear()
+    try:
+        with tempfile.TemporaryDirectory(prefix="one_") as td, \
+                contextlib.redirect_stdout(io.StringIO()):
+            feed = core.extract_valid_lines("\n".join(_I44_GOOD + [line]))
+            result = aggregate.process_category({"u": feed}, ["u"], {})
+            aggregate.write_category(td, "all", result)
+            assert not aggregate.CONVERT_FAILURES, (line, aggregate.CONVERT_FAILURES)
+            with open(os.path.join(td, "all", "singbox.json"), encoding="utf-8") as f:
+                nodes = [o for o in json.load(f)["outbounds"] if "server_port" in o]
+            with open(os.path.join(td, "all", "clash.yaml"), encoding="utf-8") as f:
+                proxies = yaml.safe_load(f)["proxies"]
+    finally:
+        aggregate.CONVERT_FAILURES.clear()
+        aggregate.CONVERT_FAILURES.update(saved)
+    good = {"8.8.8.8", "1.1.1.1"}
+    assert good <= {o["server"] for o in nodes}, (line, nodes)
+    assert good <= {o["server"] for o in proxies}, (line, proxies)
+    return ([o for o in nodes if o["server"] not in good],
+            [o for o in proxies if o["server"] not in good])
+
+
+def test_zzz_one_line_that_no_client_can_use_is_left_out() -> None:
+    """مقدارِ ناممکن ⇒ فقط همان نود کنار می‌رود، نه کلِ فایل."""
+    vless = f"vless://{_ONE_U}@9.9.9.9:443?type=quic"
+    tuic = "tuic://%s:pw@9.9.9.9:443?sni=a.example#x"
+    for line in (
+            _one_vmess(port=65536), _one_vmess(port="99999"), _one_vmess(port=-1),
+            _one_vmess(port=10 ** 30), _one_ss("65536"), _one_ss("9" * 40),
+            vless + "#x", vless + "&security=none#x", _one_vmess(net="quic", tls=""),
+            tuic % _ONE_U[:-1], tuic % ("g" + _ONE_U[1:]), tuic % (_ONE_U + "%20"),
+            tuic % "1111111-11111-1111-1111-111111111111", tuic % "user"):
+        assert _one_bad_line_round(line)[0] == [], line
+    # عددی که در int64 جا نشود clash.yaml را هم می‌شکست.
+    for line in (_one_vmess(port=10 ** 30), _one_vmess(port=int("9" * 400)), _one_ss("9" * 400)):
+        assert _one_bad_line_round(line) == ([], []), line
+    # همان شکل‌ها با مقدارِ درست می‌مانند.
+    for line, want in ((_one_vmess(port="65535"), 65535), (_one_ss("1"), 1),
+                       (vless + "&security=tls&sni=a.example#x", 443),
+                       (tuic % _ONE_U, 443), (tuic % _ONE_U.replace("-", ""), 443),
+                       (tuic % _ONE_U.upper(), 443)):
+        assert [o["server_port"] for o in _one_bad_line_round(line)[0]] == [want], line
+
+
+def test_zzz_one_line_with_an_odd_character_keeps_its_node() -> None:
+    """نویسهٔ عجیب ⇒ نود با همان داده در هر دو فایل می‌ماند."""
+    q = "@9.9.9.9:443?security=tls&sni=a.example"
+    for line, key, want in (
+            (f"trojan://pa%7Fss{q}#x", "password", "pa\x7fss"),
+            (_one_ss("443", "aes-128-gcm:pa\x7fss"), "password", "pa\x7fss"),
+            (f"vless://{_ONE_U}{q}&type=ws&path=%2Fa%7Fb#x", "path", "/a\x7fb"),
+            (f"vless://{_ONE_U}{q}&type=grpc&serviceName=a%7Fb#x", "service_name", "a\x7fb"),
+            (_one_vmess(path="/a\x7fb"), "path", "/a\x7fb"),
+            (_one_vmess(path="/a\ud83c"), "path", "/a\ufffd"),
+            (_one_vmess(path="/\U0001F1E9"), "path", "/\U0001F1E9")):
+        nodes, proxies = _one_bad_line_round(line)
+        assert len(nodes) == len(proxies) == 1, (line, nodes, proxies)
+        assert {**nodes[0], **nodes[0].get("transport", {})}[key] == want, (line, nodes)
+    # `%`ِ ناقص در مسیرِ v2ray-plugin: Go آن را «invalid URL escape» می‌داند.
+    plugin = "443/?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Bpath%3D%2Fa%25zz"
+    node, = _one_bad_line_round(_one_ss(plugin))[0]
+    assert node["plugin_opts"] == "mode=websocket;path=/a%25zz", node
+
+
+def test_zzz_one_ss2022_key_is_written_the_way_both_clients_read_it() -> None:
+    """کلیدِ بی‌`=`، یا دو کلید با chacha20، کلِ هر دو فایل را رد می‌کرد."""
+    aes, chacha = "2022-blake3-aes-256-gcm", "2022-blake3-chacha20-poly1305"
+    key = base64.b64encode(bytes(range(32))).decode("ascii")
+    bare = urllib.parse.quote(key.rstrip("="), safe="")
+    nodes, proxies = _one_bad_line_round(f"ss://{aes}%3A{bare}@9.9.9.9:443#x")
+    assert [o["password"] for o in nodes + proxies] == [key, key], (nodes, proxies)
+    assert converters._sanitize_ss(aes, f"{key.rstrip('=')}:{key}") == (aes, f"{key}:{key}")
+    assert converters._sanitize_ss(chacha, key) == (chacha, key)
+    assert converters._sanitize_ss(chacha, f"{key}:{key}") is None
+    for bad in (key + "=", " " + key, key[:-1] + "!", key[:20] + "-" + key[21:]):
+        assert converters._sanitize_ss(aes, bad) is None, bad
+
+
+def test_zzz_one_huge_alter_id_stays_inside_what_both_clients_read() -> None:
+    for aid, want in ((10 ** 30, 65535), (1e308, 65535), (-(10 ** 30), 0), (64, 64), ("1", 1)):
+        nodes, proxies = _one_bad_line_round(_one_vmess(aid=aid))
+        assert [o["alter_id"] for o in nodes] == [want], (aid, nodes)
+        assert [o["alterId"] for o in proxies] == [want], (aid, proxies)
+
+
+def test_zzz_one_half_emoji_does_not_kill_the_script() -> None:
+    """`"\\ud83c"`ِ تنها در هر فیلدِ vmess: پیش از اصلاح add/id/path/net اسکریپت را با
+    UnicodeEncodeError می‌کشت. جفتِ سالم و `\\\\ud83c` باید دست‌نخورده بمانند."""
+    for field in ("ps", "add", "id", "path", "net", "host", "sni", "type", "scy", "fp",
+                  "alpn", "tls", "aid", "port", "mode", "extra"):
+        for bad in ("\ud83c", "a\udde9b", "\udde9\ud83c"):
+            line = _one_vmess(**{field: bad})
+            _one_bad_line_round(line)
+            # بدنه‌ای با نویسهٔ بیرون از الفبا را فقط مبدل (سهل‌گیر) می‌خواند، نه core.
+            _one_bad_line_round(line.replace("vmess://", "vmess://!"))
+    # `extra`ِ xhttp یک JSONِ جداست که فقط برای Clash خوانده می‌شود.
+    extra = "%7B%22xPaddingBytes%22%3A%22%5Cud83c%22%7D"
+    proxy, = _one_bad_line_round(f"vless://{_ONE_U}@9.9.9.9:443?type=xhttp&security=tls"
+                                 f"&sni=a.example&path=%2Fa&extra={extra}#x")[1]
+    assert proxy["xhttp-opts"]["x-padding-bytes"] == "\ufffd", proxy
+    for text, want in ((r'"\ud83c\udde9"', r'"\ud83c\udde9"'), (r'"\\ud83c"', r'"\\ud83c"'),
+                       (r'"\uD83C"', r'"\ufffd"'), (r'"\\\ud83c"', r'"\\\ufffd"'),
+                       (r'"\udde9\ud83c\udde9"', r'"\ufffd\ud83c\udde9"'), ("x", "x")):
+        assert core.fix_lone_surrogates(text) == want, text
+
+
+
 if __name__ == "__main__":
     sys.exit(_run_all())

@@ -492,6 +492,25 @@ _HOST_COUNTRY_CACHE: dict = {}
 _B64_BODY_RE = re.compile(r"^[A-Za-z0-9+/_-]+={0,2}$")
 
 
+#: جفتِ سالمِ surrogate و `\\\\` (گروهِ ۱، دست‌نخورده)، وگرنه یک surrogateِ تنها.
+_LONE_SURROGATE_RE = re.compile(
+    r"(\\u[dD][89abAB][0-9a-fA-F]{2}\\u[dD][c-fC-F][0-9a-fA-F]{2}|\\\\)"
+    r"|\\u[dD][89a-fA-F][0-9a-fA-F]{2}")
+
+
+def fix_lone_surrogates(text: str) -> str:
+    """escapeِ یک surrogateِ تنها را در متنِ JSON به U+FFFD بدل می‌کند.
+
+    `"\\ud83c"` بدونِ نیمهٔ دوم (متنی که وسطِ یک ایموجی بریده شده) JSONِ معتبر است،
+    ولی `json.loads` از آن رشته‌ای می‌سازد که در UTF-8 نوشتنی نیست: **یک** خطِ vmess با
+    چنین `add`/`id`/`path`/`net` کلِ دور را با UnicodeEncodeError متوقف می‌کرد. کتابخانهٔ
+    JSONِ Go (mihomo، sing-box، Xray) همان را U+FFFD می‌خواند، پس ما هم همان را می‌خوانیم.
+    """
+    if "\\u" not in text:
+        return text
+    return _LONE_SURROGATE_RE.sub(lambda m: m.group(1) or "\\ufffd", text)
+
+
 def decode_base64_text(candidate: str) -> Optional[str]:
     """
     اگر `candidate` **نحواً** base64 باشد متنِ دیکدشده را برمی‌گرداند، وگرنه None.
@@ -513,7 +532,7 @@ def decode_base64_text(candidate: str) -> Optional[str]:
         raw = base64.urlsafe_b64decode(body)
     except Exception:
         return None
-    return raw.decode("utf-8", errors="ignore")
+    return fix_lone_surrogates(raw.decode("utf-8", errors="ignore"))
 
 
 def _ssr_b64_text(s: Optional[str], *, allow_empty: bool = False) -> Optional[str]:
@@ -1851,8 +1870,9 @@ def encode_base64_subscription(lines: List[str], header: str = "") -> str:
 #      سرآیندها هم فقط `#`, متن و LF دارند.
 #   ۳) معناشناسیِ serializerها: `json.dumps` و `yaml.dump` هر بایتِ C0 را
 #      escape می‌کنند (آزمونِ زنده: `\x16`, `\t`, `\r` هر سه به شکلِ متنی
-#      درآمدند) ⇒ clash.yaml و singbox.json ساختاراً نمی‌توانند بایتِ خام
-#      داشته باشند. پس `.json`/`.yaml` نیز بی‌خطر از این گارد می‌گذرند.
+#      درآمدند). DEL را فقط `yaml.dump` escape می‌کند؛ برای singbox.json خودِ
+#      `build_singbox_json` این کار را می‌کند ⇒ clash.yaml و singbox.json بایتِ
+#      خام ندارند. پس `.json`/`.yaml` نیز بی‌خطر از این گارد می‌گذرند.
 #   و base64 فقط الفبای ASCII تولید می‌کند.
 #
 # نتیجه: در کارکردِ عادی این گارد هرگز شلیک نمی‌کند؛ یک assertion است، نه فیلتر.

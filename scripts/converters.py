@@ -290,14 +290,20 @@ def _sanitize_ss(cipher: str, password: str) -> Optional[tuple]:
     need = SS2022_KEY_BYTES.get(cipher)
     if need is not None:
         # SS-2022: کلید باید base64 با طول دقیق باشد.
-        # فرم چندکاربره «PSK:PSK» هم مجاز است (هر بخش جداگانه بررسی می‌شود).
-        for part in password.split(":"):
+        # فرم چندکاربره «PSK:PSK» هم مجاز است (هر بخش جداگانه بررسی می‌شود)، ولی فقط با
+        # AES: «EIH support only available in AES ciphers» کلِ فایل را رد می‌کند. هر دو
+        # کلاینت base64ِ سخت‌گیر می‌خوانند ⇒ `=`ِ جاافتاده را برمی‌گردانیم (همان کلید است).
+        keys = [part + "=" * (-len(part) % 4) for part in password.split(":")]
+        if len(keys) > 1 and "-aes-" not in cipher:
+            return None
+        for key in keys:
             try:
-                raw = base64.b64decode(part + "=" * ((4 - len(part) % 4) % 4), validate=False)
+                raw = base64.b64decode(key, validate=True)
             except Exception:
                 return None
             if len(raw) != need:
                 return None
+        password = ":".join(keys)
     return cipher, password
 
 
@@ -476,7 +482,8 @@ def _b64_json(b64: str) -> Optional[dict]:
     try:
         b64 = b64.strip()
         b64 += "=" * ((4 - len(b64) % 4) % 4)
-        return json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
+        return json.loads(core.fix_lone_surrogates(
+            base64.b64decode(b64).decode("utf-8", errors="ignore")))
     except Exception:
         return None
 
@@ -486,6 +493,16 @@ def _safe_int(v: Any, default: int = 0) -> int:
         return int(v)
     except Exception:
         return default
+
+
+def _valid_port(port: int) -> bool:
+    """پورتِ vmess/ss/ssr از متن می‌آید و هر عددی می‌تواند باشد.
+
+    `server_port` در sing-box یک uint16 است: پورتِ 65536 به بالا **کلِ** فایل را رد
+    می‌کند. mihomo هم با عددی که در int64 جا نشود همین کار را می‌کند. یک خطِ
+    این‌چنینی انتشار را متوقف می‌کرد (آزموده با 1.13.14 و 1.19.29).
+    """
+    return 0 < port <= 65535
 
 
 def _remark_of(line: str) -> str:
@@ -918,7 +935,9 @@ def parse_proxy(line: str) -> Optional[Dict[str, Any]]:
                 "server": str(obj.get("add") or ""),
                 "port": _safe_int(obj.get("port")),
                 "uuid": str(obj.get("id") or ""),
-                "alterId": _safe_int(obj.get("aid"), 0),
+                # هر دو کلاینت تنها «صفر یا بزرگ‌تر» را می‌سنجند، پس محدودکردن معنا را
+                # عوض نمی‌کند؛ عددِ بیرون از int64 کلِ هر دو فایل را رد می‌کرد.
+                "alterId": max(0, min(_safe_int(obj.get("aid"), 0), 65535)),
                 "cipher": _sanitize_vmess_security(obj.get("scy")),
                 "network": (str(obj.get("net") or "tcp") or "tcp").lower(),
                 "tls": str(obj.get("tls") or "").lower() in ("tls", "reality"),
@@ -1320,7 +1339,7 @@ def _clash_transport_opts(p: Dict[str, Any], out: Dict[str, Any]) -> None:
         if p.get("extra"):
             # extra یک JSON خام از سمت Xray است؛ فقط کلیدهای شناخته‌شده را برمی‌داریم.
             try:
-                ex = json.loads(p["extra"])
+                ex = json.loads(core.fix_lone_surrogates(p["extra"]))
                 if isinstance(ex, dict):
                     if isinstance(ex.get("xPaddingBytes"), (str, int)):
                         xh["x-padding-bytes"] = str(ex["xPaddingBytes"])
@@ -1349,7 +1368,7 @@ def _clash_transport_opts(p: Dict[str, Any], out: Dict[str, Any]) -> None:
 def _to_clash_proxy(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     t = p["type"]
     base = {"name": p["name"], "server": p["server"], "port": p["port"]}
-    if not p["server"] or not p["port"]:
+    if not p["server"] or not _valid_port(p["port"]):
         return None
     try:
         if t == "vmess":
@@ -1657,6 +1676,12 @@ def _singbox_transport(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return False  # type: ignore[return-value]
 
 
+#: UUIDِ معتبر برای tuic، با خط تیره یا بدونِ آن (هر دو را sing-box می‌پذیرد).
+_TUIC_UUID_RE = re.compile(
+    r"\A[0-9a-f]{8}(-?)[0-9a-f]{4}\1[0-9a-f]{4}\1[0-9a-f]{4}\1[0-9a-f]{12}\Z",
+    re.IGNORECASE)
+
+
 def _to_singbox_outbound(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     t = p["type"]
 
@@ -1685,12 +1710,19 @@ def _to_singbox_outbound(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if t == "shadowsocksr":
         return None
 
-    if not p["server"] or not p["port"]:
+    if not p["server"] or not _valid_port(p["port"]):
+        return None
+    # uuidِ tuic باید UUIDِ واقعی باشد (برای vless/vmess هر متنی پذیرفته است)، وگرنه
+    # sing-box **کلِ** فایل را رد می‌کند، گامِ اعتبارسنجی شکست می‌خورد و انتشار
+    # می‌ایستد (آزموده با 1.13.14). چنین نودی در mihomo هم وصل نمی‌شود.
+    if t == "tuic" and not _TUIC_UUID_RE.match(p["uuid"]):
         return None
     try:
         transport = _singbox_transport(p)
         if transport is False:
             return None   # transport غیرقابل‌بیان → drop (نه تبدیل خاموش به TCP)
+        if transport and transport["type"] == "quic" and not p["tls"]:
+            return None   # «quic: TLS required» → کلِ فایل رد می‌شود
 
         if t == "vmess":
             ob = {"type": "vmess", "tag": p["name"], "server": p["server"],
@@ -1737,7 +1769,10 @@ def _to_singbox_outbound(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                     if pl["host"]:
                         opts.append(f"host={_sip003_escape(pl['host'])}")
                     if pl["path"]:
-                        opts.append(f"path={_sip003_escape(pl['path'])}")
+                        # همان `%`ِ ناقصِ `_safe_transport_path`: این‌جا هم کلِ فایل
+                        # را رد می‌کند.
+                        opts.append(
+                            f"path={_sip003_escape(_safe_transport_path(pl['path']))}")
                     if pl["tls"]:
                         opts.append("tls")
                     ob["plugin"] = "v2ray-plugin"
@@ -1867,4 +1902,9 @@ def build_singbox_json(lines: List[str], limit: int = OUTPUT_PROXY_LIMIT) -> str
             "clash_api": {"external_controller": "127.0.0.1:9090"},
         },
     }
-    return json.dumps(doc, ensure_ascii=False, indent=2)
+    # `json.dumps` همهٔ کاراکترهای کنترلی را escape می‌کند جز DEL (0x7F)، چون
+    # استانداردِ JSON آن را الزامی نکرده است. DELِ خام را گاردِ خروجی
+    # (`core.assert_no_control_bytes`) رد می‌کند ⇒ کلِ singbox.json حذف می‌شد و گامِ
+    # انتشار بدونِ آن جلو نمی‌رفت: یک `%7F` در رمز یا مسیرِ **یک** خطِ فید کافی بود.
+    # شکلِ escape‌شده همان کاراکتر است؛ داده عوض نمی‌شود.
+    return json.dumps(doc, ensure_ascii=False, indent=2).replace("\x7f", "\\u007f")
