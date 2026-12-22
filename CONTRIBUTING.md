@@ -35,7 +35,7 @@ Runtime dependencies are deliberately few and exactly pinned:
 
 ```
 requests==2.34.2
-PyYAML==6.0.4
+PyYAML==6.0.5
 maxminddb==3.3.0
 ```
 
