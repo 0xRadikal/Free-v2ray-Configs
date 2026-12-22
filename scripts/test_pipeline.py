@@ -16899,6 +16899,89 @@ def test_zzz_lkg_sync_fails_the_job_when_the_reset_fails() -> None:
         assert "outputs synced" not in out, out
 
 
+# ══════════════════════════════════════════════════════════════════════════════
+# 🧱 issue #44 — یک schemeِ بیش‌ازحد بلند نباید کلِ دور را متوقف کند
+# ══════════════════════════════════════════════════════════════════════════════
+# نامِ پروتکل از خطِ فید می‌آید و عیناً نامِ فایل می‌شود. پیش از سقفِ
+# `core.MAX_SCHEME_LEN`، یک خط با schemeِ ۲۴۵ حرفی یا بلندتر `write_protocols` را با
+# OSError 36 می‌شکست؛ استثنا از `main()` بیرون می‌زد و گامِ انتشار اجرا نمی‌شد.
+
+_I44_GOOD = [
+    "vless://11111111-1111-1111-1111-111111111111@8.8.8.8:443?security=tls&type=tcp#a",
+    "trojan://secret@1.1.1.1:443?security=tls&sni=example.com#b",
+]
+
+
+def _i44_line(scheme: str) -> str:
+    return f"{scheme}://user:pass@8.8.4.4:443?security=tls#x"
+
+
+def test_zzz_i44_an_overlong_scheme_is_noise_in_every_feed_shape() -> None:
+    """خطِ بد رد می‌شود و هیچ خطِ سالمی با آن از دست نمی‌رود — در فیدِ متنی و
+    base64، و هر جای فید (خطِ نخست تعیین می‌کند فید base64 شمرده شود یا نه)."""
+    cap = core.MAX_SCHEME_LEN
+    assert core.protocol_of(_i44_line("a" * cap)) == "a" * cap
+    bad = [_i44_line(s) for s in (
+        "a" * (cap + 1), "a" * 245, "A" * 300, "a" + ".-+" * 100, "a" * 5000,
+        # حرف‌های غیر-ASCII که `[a-z]` با IGNORECASE می‌پذیرفت
+        "vle\u017f\u017f", "\u017f" * 130, "\u212a" * 300, "\u0130" * 100)]
+    for line in bad:
+        assert core.is_proxy_config(line) is False, line[:40]
+        assert core.protocol_of(line) is None, line[:40]
+        for pos in range(len(_I44_GOOD) + 1):
+            feed = "\n".join(_I44_GOOD[:pos] + [line] + _I44_GOOD[pos:]) + "\n"
+            packed = base64.b64encode(feed.encode("utf-8")).decode("ascii")
+            assert core.extract_valid_lines(feed) == _I44_GOOD, (pos, line[:40])
+            assert core.extract_valid_lines(packed) == _I44_GOOD, (pos, line[:40])
+
+
+def test_zzz_i44_the_longest_accepted_scheme_still_gets_both_files() -> None:
+    """پروتکل‌های تازه همچنان خودکار فایل می‌گیرند، و بلندترین نامِ پذیرفتنی در
+    سقفِ ۲۵۵ بایتیِ نامِ فایل جا می‌شود."""
+    import tempfile
+    longest = "a" * core.MAX_SCHEME_LEN
+    assert len(f"{longest}_base64.txt".encode("utf-8")) <= 255
+    want = {"vless", "trojan", longest, "naive+https", "new-proto.2"}
+    with tempfile.TemporaryDirectory(prefix="i44_") as td:
+        counts = aggregate.write_protocols(td, _I44_GOOD + [
+            _i44_line(s) for s in (longest, "naive+https", "new-proto.2", "a" * 300)])
+        assert {p for p, n in counts.items() if n} == want, counts
+        assert set(os.listdir(os.path.join(td, "protocols"))) == {
+            p + suffix for p in want for suffix in (".txt", "_base64.txt")}
+
+
+def test_zzz_i44_one_bad_feed_line_does_not_stop_the_round() -> None:
+    """کلِ `main()` با شبکهٔ ساختگی: پیش از اصلاح، همین یک خط دور را پیش از نوشتنِ
+    `index.json` می‌کشت. حالا دور تمام می‌شود و خط در هیچ خروجی‌ای نیست."""
+    import contextlib
+    import io
+    import tempfile
+    import types
+    bad = "a" * 300
+    body = "\n".join(_I44_GOOD + [_i44_line(bad)])
+    saved_get, saved_argv = aggregate.requests.get, sys.argv
+    saved_health = dict(aggregate.SOURCE_HEALTH)
+    with tempfile.TemporaryDirectory(prefix="i44_main_") as td:
+        try:
+            aggregate.requests.get = lambda url, **kw: types.SimpleNamespace(
+                status_code=200, text=body)
+            sys.argv = ["aggregate.py", "--out", td]
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = aggregate.main()
+        finally:
+            aggregate.requests.get, sys.argv = saved_get, saved_argv
+            aggregate.SOURCE_HEALTH.clear()
+            aggregate.SOURCE_HEALTH.update(saved_health)
+        assert rc == 0, rc
+        with open(os.path.join(td, "index.json"), encoding="utf-8") as f:
+            protocols = json.load(f)["protocols"]
+        assert {p for p, n in protocols.items() if n} == {"vless", "trojan"}, protocols
+        for root, _dirs, files in os.walk(td):
+            for name in files:
+                with open(os.path.join(root, name), encoding="utf-8") as f:
+                    assert bad not in name and bad not in f.read(), name
+
+
 
 if __name__ == "__main__":
     sys.exit(_run_all())
