@@ -1,11 +1,11 @@
 {
   "brand": "@Raydikalx",
   "generator": "RaydikalxBot aggregator",
-  "updated_at": "2026-12-23T21:43:47.784282+00:00",
-  "updated_at_unix": 1798062227,
-  "next_update_eta": "2026-12-23T21:58:47.784282+00:00",
+  "updated_at": "2026-12-23T22:16:21.922963+00:00",
+  "updated_at_unix": 1798064181,
+  "next_update_eta": "2026-12-23T22:31:21.922963+00:00",
   "update_interval_minutes": 15,
-  "elapsed_seconds": 25.2,
+  "elapsed_seconds": 25.8,
   "raw_base": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main",
   "cdn_base": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main",
   "primary_base": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main",
@@ -23,17 +23,17 @@
   },
   "categories": {
     "all": {
-      "unique": 13159,
+      "unique": 13153,
       "broken": 1,
-      "duplicates": 11092,
-      "total_fetched": 24296,
+      "duplicates": 11102,
+      "total_fetched": 24300,
       "active_sources": 8,
       "protocols": {
-        "vmess": 7764,
-        "vless": 3439,
-        "shadowsocks": 1605,
-        "trojan": 199,
-        "hysteria2": 147,
+        "vmess": 7767,
+        "vless": 3437,
+        "shadowsocks": 1598,
+        "trojan": 198,
+        "hysteria2": 148,
         "socks": 3,
         "tuic": 2
       },
@@ -75,17 +75,17 @@
       }
     },
     "light": {
-      "unique": 10097,
+      "unique": 10092,
       "broken": 0,
-      "duplicates": 5899,
-      "total_fetched": 15999,
+      "duplicates": 5908,
+      "total_fetched": 16003,
       "active_sources": 6,
       "protocols": {
-        "vmess": 7751,
-        "shadowsocks": 1206,
-        "vless": 974,
-        "hysteria2": 127,
-        "trojan": 38,
+        "vmess": 7754,
+        "shadowsocks": 1199,
+        "vless": 973,
+        "hysteria2": 128,
+        "trojan": 37,
         "socks": 1
       },
       "files": {
@@ -101,11 +101,11 @@
     }
   },
   "protocols": {
-    "vmess": 7764,
-    "vless": 3439,
-    "shadowsocks": 1605,
-    "trojan": 199,
-    "hysteria2": 147,
+    "vmess": 7767,
+    "vless": 3437,
+    "shadowsocks": 1598,
+    "trojan": 198,
+    "hysteria2": 148,
     "socks": 3,
     "tuic": 2,
     "shadowsocksr": 0,
@@ -160,7 +160,7 @@
   },
   "cascade_categories": {
     "verified": {
-      "unique": 3876,
+      "unique": 3962,
       "criterion": "a real proxied request succeeded in ALL rounds of this run",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt",
@@ -174,7 +174,7 @@
       }
     },
     "fast": {
-      "unique": 3613,
+      "unique": 3686,
       "criterion": "verified AND median delay across all rounds is under the threshold",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt",
@@ -188,7 +188,7 @@
       }
     },
     "secure": {
-      "unique": 2526,
+      "unique": 2572,
       "criterion": "verified AND forward secrecy ((EC)DHE via TLS/REALITY/QUIC) AND certificate validation not disabled",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt",
@@ -202,7 +202,7 @@
       }
     },
     "google": {
-      "unique": 3070,
+      "unique": 3088,
       "criterion": "verified AND, in all rounds, a real proxied request succeeded to gstatic, YouTube and Play generate_204 (exactly 204), a Google Maven POM (2xx) and gemini.google.com (2xx: not blocked, not CAPTCHA-flagged) AND Google places the exit IP in a Gemini-supported country; measured from the CI runner",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs.txt",
@@ -214,6 +214,20 @@
         "singbox_json": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/singbox.json",
         "singbox_json_mirror": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/google/singbox.json"
       }
+    },
+    "meta": {
+      "unique": 1693,
+      "criterion": "verified AND, in all rounds, a real proxied request succeeded to the robots.txt of muse.ai, meta.ai, facebook.com, instagram.com and web.whatsapp.com (2xx) AND Meta itself places the exit IP in a country where Muse is offered; measured from the CI runner",
+      "files": {
+        "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt",
+        "configs_txt_mirror": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/meta/configs.txt",
+        "configs_base64": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt",
+        "configs_base64_mirror": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/meta/configs_base64.txt",
+        "clash_yaml": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml",
+        "clash_yaml_mirror": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/meta/clash.yaml",
+        "singbox_json": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/singbox.json",
+        "singbox_json_mirror": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/meta/singbox.json"
+      }
     }
   },
   "top100": {
@@ -223,8 +237,8 @@
     "url_mirror": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/top100.txt"
   },
   "countries": {
-    "count": 70,
-    "configs": 3876,
+    "count": 72,
+    "configs": 3962,
     "source": "verified",
     "criterion": "verified configs grouped by the server's country (GeoIP); one .txt per country",
     "index": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/index.json",
@@ -233,15 +247,21 @@
   "freshness": {
     "cascade": {
       "state": "fresh",
-      "tested_at": "2026-12-23 21:48 UTC",
+      "tested_at": "2026-12-23 22:20 UTC",
       "age_minutes": 0,
-      "detail": "3876 configs"
+      "detail": "3962 configs"
     },
     "google": {
       "state": "fresh",
-      "tested_at": "2026-12-23 21:59 UTC",
+      "tested_at": "2026-12-23 22:31 UTC",
       "age_minutes": 0,
-      "detail": "3070 configs"
+      "detail": "3088 configs"
+    },
+    "meta": {
+      "state": "fresh",
+      "tested_at": "2026-12-23 22:30 UTC",
+      "age_minutes": 1,
+      "detail": "1693 configs"
     }
   }
 }
