@@ -129,7 +129,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 
 ## 🎛️ یک دسته (tier) انتخاب کنید
 
-در هر اجرا **هفت دسته** منتشر می‌شود. این‌ها منابعِ متفاوت نیستند — همان **استخرِ
+در هر اجرا **هشت دسته** منتشر می‌شود. این‌ها منابعِ متفاوت نیستند — همان **استخرِ
 واحد** هستند که بر اساسِ **میزانِ شواهدی که نشان می‌دهد یک کانفیگ واقعاً کار می‌کند**
 فیلتر شده‌اند.
 
@@ -139,6 +139,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 | ⚡ **`fast`** | `verified` **و** تأخیرِ میانه `< ۸۰۰ms` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **و** دارای forward secrecy، **و** لینک اعتبارسنجیِ گواهی را غیرفعال نکرده باشد | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **و** در **هر دو** دورِ آزمونِ گوگل به gstatic، YouTube و Play (`generate_204`)، مخزنِ Google Maven **و Gemini** (نه مسدود، نه در CAPTCHA) رسیده، **و** خودِ گوگل خروجی را در کشوری می‌داند که Gemini در آن ارائه می‌شود — سنجیده از رانرِ CI؛ حسابِ گوگلِ شما هم باید واجدِ شرایط باشد. در دوری که آزمون اجرا نشود، منتشر نمی‌شود | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
+| 🔵 **`meta`** | مخصوصِ **[Muse](https://muse.ai/)** و سرویس‌های Meta: `verified` **و** در **هر دو** دورِ آزمونِ Meta به Muse، Meta AI، Facebook، Instagram و WhatsApp Web رسیده، **و** خودِ Meta خروجی را در کشوری می‌داند که Muse در آن ارائه می‌شود — سنجیده از رانرِ CI؛ Muse برای بالای ۱۸ سال است و حسابِ Metaی شما هم باید واجدِ شرایط باشد | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/singbox.json) |
 | 🌐 **`all`** | همه‌چیز، تکراری‌زدایی‌شده — بزرگ‌ترین فهرست، عمدتاً تست‌نشده | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
 | 📦 **`heavy`** | فقط ۵ منبعِ پرحجم | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
 | ⭐ **`light`** | فقط ۸ منبعِ گزیده / سرعت‌تست‌شده | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
@@ -175,6 +176,12 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/confi
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/singbox.json
+
+# ── meta — verified، دسترسی به سرویس‌های Meta و خروجی در کشورِ Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp) ──
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/singbox.json
 
 # ── all — سبک + انبوه، تکراری‌زدایی‌شده ────────────────────────────────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt
@@ -404,13 +411,14 @@ mihomo -t -f <file>           # mihomo   v1.19.29
 **فقط یک شاخه — `main`.** کدِ منبع و خروجیِ منتشرشده کنارِ هم روی شاخهٔ پیش‌فرض زندگی
 می‌کنند، یعنی دقیقاً همان چیزی که بازدیدکننده هنگامِ بازکردنِ ریپازیتوری می‌بیند.
 
-تولیدشده توسطِ ماشین، در هر اجرا تازه می‌شود (**۴۸ فایل**):
+تولیدشده توسطِ ماشین، در هر اجرا تازه می‌شود (**۵۴ فایل**):
 
 ```
 verified/   configs.txt · configs_base64.txt · clash.yaml · singbox.json   هر ۳ دور را رد کرد
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + میانه < 800ms
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + forward secrecy
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + سرویس‌های گوگل + Gemini (gstatic · YouTube · Play · Maven · Gemini)
+meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + سرویس‌های Meta + کشورِ Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp)
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy، تکراری‌زدایی‌شده
 heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   ۵ منبعِ پرحجم
 light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   ۸ منبعِ گزینش‌شده
@@ -547,13 +555,13 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/index.json
 یک بلوکِ `link_policy` که می‌گوید کدام را ترجیح دهید و چرا.
 
 سه دستهٔ همیشه‌موجود (`all` / `heavy` / `light`) زیرِ کلیدِ `categories` هستند. آبشارِ
-راستی‌آزمایی جداگانه زیرِ **`cascade_categories`** (`verified` / `fast` / `secure`) و یک
+راستی‌آزمایی جداگانه زیرِ **`cascade_categories`** (`verified` / `fast` / `secure` / `google` / `meta`) و یک
 بلوکِ سطح‌بالای **`top100`** منتشر می‌شود؛ هرکدام کنارِ آدرسِ فایل‌هایش یک `criterion`ِ
 یک‌خطیِ ماشین‌خوان هم دارد. این جدایی عمدی است: آبشار **پس از** ساختِ اصلی اجرا می‌شود و
 مجاز است اجرا نشود، پس هر مصرف‌کننده‌ای که روی `categories` حلقه می‌زند بی‌تغییر کار
 می‌کند.
 
-اگر آبشار یا گامِ Google Ready در یک دور شکست بخورد، **آخرین خروجیِ سالم** منتشر می‌ماند و
+اگر آبشار، گامِ Google Ready یا گامِ Meta Ready در یک دور شکست بخورد، **آخرین خروجیِ سالم** منتشر می‌ماند و
 ناپدید نمی‌شود (سنجیده شد: فهرستِ `verified`ِ ۲۴ ساعته هنوز ۸۲٪ کار می‌کرد، در برابرِ ۰٪
 برای ۴۰۴). فایل‌ها بایت‌به‌بایت نگه داشته می‌شوند، بلوک‌هایشان در `index.json` /
 `health.json` مقدارِ `"stale": true` و `tested_at` دارند، بلوکِ سطح‌بالای `freshness`

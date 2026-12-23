@@ -9,7 +9,7 @@ short version below will save you a rejected PR.
 ## ⚡ The short version
 
 1. **Never edit generated output.** Anything under `all/`, `heavy/`, `light/`,
-   `protocols/`, `archive/`, `verified/`, `fast/`, `secure/`, plus `index.json`,
+   `protocols/`, `archive/`, `verified/`, `fast/`, `secure/`, `google/`, `meta/`, plus `index.json`,
    `health.json`, `state.json`, `top100.txt` — is written by the bot and will be
    overwritten within ~15 minutes. Change the **generator**, not its output.
 2. **Every behaviour change needs a test** in `scripts/test_pipeline.py`.

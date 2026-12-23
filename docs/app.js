@@ -214,6 +214,7 @@
     fast: { group: 'rec', label: 'tFast', desc: 'fastDesc', tested: true },
     secure: { group: 'rec', label: 'tSecure', desc: 'secureDesc', tested: true },
     top100: { group: 'rec', label: 'tTop100', desc: 'top100Desc', tested: true },
+    meta: { group: 'rec', label: 'tMeta', desc: 'metaDesc', tested: true },
     all: { group: 'pool', label: 'tAll', desc: 'allDesc', tested: false },
     heavy: { group: 'pool', label: 'tHeavy', desc: 'heavyDesc', tested: false },
     light: { group: 'pool', label: 'tLight', desc: 'lightDesc', tested: false }

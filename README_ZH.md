@@ -126,7 +126,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 
 ## 🎛️ 选择一个档位（tier）
 
-每次运行都会发布七个档位。它们不是不同的来源 —— 而是**同一个池子，按「有多少证据表明
+每次运行都会发布八个档位。它们不是不同的来源 —— 而是**同一个池子，按「有多少证据表明
 这个配置真的能用」过滤出来的结果**。
 
 | 档位 | 什么样的配置能进 | 纯文本 | Base64 | Clash | Sing-box |
@@ -135,6 +135,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 | ⚡ **`fast`** | `verified` **且**中位延迟 `< 800 毫秒` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **且**具备前向保密，**且**链接没有关闭证书校验 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **且**在**两轮** Google 测试中都能访问 gstatic、YouTube、Play（`generate_204`）、Google Maven 仓库**以及 Gemini**（未被封锁、未被要求验证码），**且** Google 自身将出口判定在提供 Gemini 的国家/地区 —— 从 CI 运行器测得；您的 Google 账号也须符合条件。测试未能运行的那一轮不会发布 | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
+| 🔵 **`meta`** | 专为 **[Muse](https://muse.ai/)** 与 Meta 服务准备：`verified` **且**在**两轮** Meta 测试中都能访问 Muse、Meta AI、Facebook、Instagram 与 WhatsApp Web，**且** Meta 自身将出口判定在提供 Muse 的国家/地区 —— 从 CI 运行器测得；Muse 仅限 18 岁以上，您的 Meta 账号也须符合条件 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/singbox.json) |
 | 🌐 **`all`** | 全部内容，已去重 —— 列表最大，但大部分未经测试 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
 | 📦 **`heavy`** | 只含 5 个大量上游 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
 | ⭐ **`light`** | 只含 8 个精选 / 经过测速的上游 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
@@ -170,6 +171,12 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/confi
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/singbox.json
+
+# ── meta —— verified、可访问 Meta 服务、出口位于提供 Muse 的国家/地区（Muse · Meta AI · Facebook · Instagram · WhatsApp）──
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/singbox.json
 
 # ── all —— light + heavy，已去重 ────────────────────────────────────────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt
@@ -388,13 +395,14 @@ mihomo -t -f <file>           # mihomo   v1.19.29
 **只有一个分支 —— `main`。** 源代码与发布出来的产物并列放在默认分支上，这正是访客打开
 仓库时看到的内容。
 
-机器生成、每次运行都会刷新（**48 个文件**）：
+机器生成、每次运行都会刷新（**54 个文件**）：
 
 ```
 verified/   configs.txt · configs_base64.txt · clash.yaml · singbox.json   通过全部 3 轮 L3
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + 中位 < 800ms
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + 前向保密
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Google 服务 + Gemini（gstatic · YouTube · Play · Maven · Gemini）
+meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Meta 服务 + 提供 Muse 的国家/地区（Muse · Meta AI · Facebook · Instagram · WhatsApp）
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy，已去重
 heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   5 个大量上游
 light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   8 个精选上游

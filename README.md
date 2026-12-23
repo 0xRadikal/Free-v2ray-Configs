@@ -128,7 +128,7 @@ not necessarily from your network.
 
 ## 🎛️ Choose a tier
 
-Seven tiers are published every run. They are not different sources — they are the **same
+Eight tiers are published every run. They are not different sources — they are the **same
 pool, filtered by how much evidence there is that a config actually works**.
 
 | Tier | What gets in | Plain | Base64 | Clash | Sing-box |
@@ -137,6 +137,7 @@ pool, filtered by how much evidence there is that a config actually works**.
 | ⚡ **`fast`** | `verified` **and** median delay `< 800 ms` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **and** forward secrecy, **and** the link does not disable cert validation | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **and**, in **both** Google rounds, reached gstatic, YouTube and Play (`generate_204`), the Google Maven repo **and Gemini** (not blocked, not CAPTCHA-flagged), **and** Google itself places the exit in a country where Gemini is offered — measured from the CI runner; your Google account must also be eligible. Absent in a round where the test could not run | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
+| 🔵 **`meta`** | made for **[Muse](https://muse.ai/)** and Meta's apps: `verified` **and**, in **both** Meta rounds, reached Muse, Meta AI, Facebook, Instagram and WhatsApp Web, **and** Meta itself places the exit in a country where Muse is offered — measured from the CI runner; Muse is 18+ and your Meta account must also be eligible | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/singbox.json) |
 | 🌐 **`all`** | everything, deduplicated — largest list, mostly untested | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
 | 📦 **`heavy`** | the 5 high-volume upstreams only | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
 | ⭐ **`light`** | the 8 curated / speed-tested upstreams only | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
@@ -172,6 +173,12 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/confi
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/singbox.json
+
+# ── meta — verified, reaches Meta's services, exit in a Muse country (Muse · Meta AI · Facebook · Instagram · WhatsApp) ──
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/singbox.json
 
 # ── all — light + heavy, deduplicated ──────────────────────────────────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt
@@ -397,13 +404,14 @@ stay stable between updates instead of being reshuffled every 15 minutes.
 **One branch — `main`.** Source code and published output live side by side on the
 default branch, which is exactly what a visitor sees when they open the repository.
 
-Machine-generated, refreshed every run (**48 files**):
+Machine-generated, refreshed every run (**54 files**):
 
 ```
 verified/   configs.txt · configs_base64.txt · clash.yaml · singbox.json   passed all 3 L3 rounds
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + median < 800ms
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + forward secrecy
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Google services + Gemini (gstatic · YouTube · Play · Maven · Gemini)
+meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Meta services + a Muse country (Muse · Meta AI · Facebook · Instagram · WhatsApp)
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy, deduplicated
 heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   5 high-volume upstreams
 light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   8 curated upstreams
@@ -541,12 +549,12 @@ primary + CDN mirror), and a `link_policy` block stating which one to prefer and
 
 The three always-present categories (`all` / `heavy` / `light`) live under `categories`.
 The verification cascade is published separately under **`cascade_categories`**
-(`verified` / `fast` / `secure`) plus a top-level **`top100`** block, each carrying a
-one-line machine-readable `criterion` next to its file URLs. They are a separate key on
+(`verified` / `fast` / `secure` / `google` / `meta`) plus a top-level **`top100`** block,
+each carrying a one-line machine-readable `criterion` next to its file URLs. They are a separate key on
 purpose: the cascade runs after the main build and is allowed to be skipped, so anything
 that iterates `categories` keeps working unchanged.
 
-If a round's cascade or Google Ready step fails, the **last-known-good** output stays
+If a round's cascade, Google Ready or Meta Ready step fails, the **last-known-good** output stays
 published instead of disappearing (a 24-hour-old `verified` list was measured to still
 work 82% of the time, versus 0% for a 404). The files are kept byte-for-byte, their
 `index.json` / `health.json` blocks carry `"stale": true` and `tested_at`, a top-level

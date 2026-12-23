@@ -131,7 +131,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 
 ## 🎛️ Выберите категорию (tier)
 
-Каждый запуск публикует семь категорий. Это не разные источники — это **один и тот же
+Каждый запуск публикует восемь категорий. Это не разные источники — это **один и тот же
 пул, отфильтрованный по тому, сколько есть доказательств, что конфиг действительно
 работает**.
 
@@ -141,6 +141,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 | ⚡ **`fast`** | `verified` **и** медианная задержка `< 800 мс` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **и** forward secrecy, **и** ссылка не отключает проверку сертификата | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **и** в **обоих** раундах Google-теста дошёл до gstatic, YouTube и Play (`generate_204`), до репозитория Google Maven **и до Gemini** (не заблокирован, без CAPTCHA), **и** сам Google относит выход к стране, где доступен Gemini — измерено с раннера CI; ваш аккаунт Google тоже должен соответствовать требованиям. Отсутствует в запуске, где тест не удалось провести | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
+| 🔵 **`meta`** | специально для **[Muse](https://muse.ai/)** и сервисов Meta: `verified` **и** в **обоих** раундах Meta-теста дошёл до Muse, Meta AI, Facebook, Instagram и WhatsApp Web, **и** сама Meta относит выход к стране, где доступен Muse — измерено с раннера CI; Muse — для лиц старше 18 лет, и ваш аккаунт Meta тоже должен соответствовать требованиям | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/singbox.json) |
 | 🌐 **`all`** | всё, с дедупликацией — самый большой список, в основном непроверенный | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
 | 📦 **`heavy`** | только 5 объёмных источников | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
 | ⭐ **`light`** | только 8 отобранных источников, прошедших тест скорости | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
@@ -177,6 +178,12 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/confi
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/singbox.json
+
+# ── meta — verified, доступ к сервисам Meta, выход в стране с Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp) ──
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/singbox.json
 
 # ── all — light + heavy, с дедупликацией ───────────────────────────────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt
@@ -408,13 +415,14 @@ mihomo -t -f <file>           # mihomo   v1.19.29
 **Одна ветка — `main`.** Исходный код и публикуемый вывод лежат рядом в ветке по
 умолчанию — именно это видит посетитель, открывший репозиторий.
 
-Машинно-генерируемое, обновляется каждый запуск (**48 файлов**):
+Машинно-генерируемое, обновляется каждый запуск (**54 файла**):
 
 ```
 verified/   configs.txt · configs_base64.txt · clash.yaml · singbox.json   прошли все 3 раунда L3
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + медиана < 800 мс
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + forward secrecy
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + сервисы Google + Gemini (gstatic · YouTube · Play · Maven · Gemini)
+meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + сервисы Meta + страна с Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp)
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy, с дедупликацией
 heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   5 объёмных источников
 light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   8 отобранных источников

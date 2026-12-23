@@ -371,7 +371,7 @@ recreated and a stale id in a document is worse than no id at all.
 - `.github/workflows/aggregate.yml` — the CI/publish logic
 - `docs/**` — the static dashboard
 - integrity of the published output (`all/`, `heavy/`, `light/`, `protocols/`,
-  `verified/`, `fast/`, `secure/`, `index.json`, `health.json`)
+  `verified/`, `fast/`, `secure/`, `google/`, `meta/`, `index.json`, `health.json`)
 - anything that could let a third party write to this repository
 
 **Out of scope**
