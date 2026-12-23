@@ -41,6 +41,20 @@ from typing import Any, Dict, List, Optional, Tuple
 
 STASH_ROOT = os.path.join(".cache", "lkg")
 
+
+def _service_tier(name: str) -> Dict[str, Any]:
+    """مجموعهٔ یک لایهٔ سرویس (`google`، `meta`): یک پوشه با چهار فایلِ استاندارد."""
+    return {
+        "paths": (name,),
+        "required": tuple(f"{name}/{f}" for f in ("configs.txt", "configs_base64.txt",
+                                                  "clash.yaml", "singbox.json")),
+        "nonempty": f"{name}/configs.txt",
+        "optional": (),
+        "index_keys": (("cascade_categories", name),),
+        "health_keys": ((name,),),
+    }
+
+
 #: هر مجموعه: مسیرهای خروجی، کدام‌ها برای «کامل» لازم‌اند، و کلیدهای توصیفی.
 #: `Countries/` اختیاری است: اگر آبشار موفق باشد ولی آن را نسازد، تنها همان
 #: مسیر از نسخهٔ قبلی برمی‌گردد (index.jsonِ خودش `generated_at` دارد).
@@ -56,15 +70,8 @@ SETS: Dict[str, Dict[str, Any]] = {
                        ("cascade_categories", "secure"), ("top100",), ("countries",)),
         "health_keys": (("cascade",),),
     },
-    "google": {
-        "paths": ("google",),
-        "required": tuple(f"google/{f}" for f in ("configs.txt", "configs_base64.txt",
-                                                    "clash.yaml", "singbox.json")),
-        "nonempty": "google/configs.txt",
-        "optional": (),
-        "index_keys": (("cascade_categories", "google"),),
-        "health_keys": (("google",),),
-    },
+    "google": _service_tier("google"),
+    "meta": _service_tier("meta"),
 }
 
 #: سنجش (۲۰۲۶-۱۱-۱۷، هر فهرست همان لحظه با آزمونِ L3ِ CI دوباره سنجیده شد):
@@ -361,12 +368,12 @@ def _main(argv: List[str]) -> int:
         meta = stash(a.out, a.name)
         print(f"🗄️ lkg stash {a.name}: moved {meta['moved']} (tested {meta['tested_at']})")
         return 0
-    if a.name == "google":
-        g = _get(_load(os.path.join(a.out, "health.json")) or {}, ("google",)) or {}
-        ok = g.get("status") == "published"
-        reason = f"google step status: {g.get('status')!r}" + (f" — {g['reason']}" if g.get("reason") else "")
-    else:
+    if a.name == "cascade":
         ok, reason = a.outcome == "success", f"cascade outcome: {a.outcome!r}"
+    else:
+        g = _get(_load(os.path.join(a.out, "health.json")) or {}, (a.name,)) or {}
+        ok = g.get("status") == "published"
+        reason = f"{a.name} step status: {g.get('status')!r}" + (f" — {g['reason']}" if g.get("reason") else "")
     block = settle(a.out, a.name, producer_ok=ok, reason=reason)
     state = block["state"]
     msg = (f"{a.name}: {state} — tested {block.get('tested_at')} "

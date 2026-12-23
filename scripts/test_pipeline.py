@@ -3076,8 +3076,8 @@ def test_validate_optional_category_absence_does_not_break_the_gate() -> None:
                 yaml.safe_dump({"proxies": [{"name": "n", "type": "socks5",
                                              "server": "1.2.3.4", "port": 1080}]}, f)
         rep = validate.validate_outputs(root)
-        assert sorted(rep["absent_optional"]) == ["fast", "google", "secure",
-                                                  "verified"], \
+        assert sorted(rep["absent_optional"]) == ["fast", "google", "meta",
+                                                  "secure", "verified"], \
             rep["absent_optional"]
         assert rep["summary"]["missing"] == 0, rep["summary"]
         assert rep["ok"] is True, rep
@@ -16525,13 +16525,13 @@ def test_zzz_gr_validate_gate_knows_google_as_optional() -> None:
 import datetime as _lkg_dt  # noqa: E402
 
 _LKG_T0 = _lkg_dt.datetime(2026, 11, 17, 10, 0, tzinfo=_lkg_dt.timezone.utc)
-_LKG_ALL = ("verified", "fast", "secure", "top100.txt", "Countries", "google")
+_LKG_ALL = ("verified", "fast", "secure", "top100.txt", "Countries", "google", "meta")
 
 
 def _lkg_round(root: str, tag: str, n: int, tested, *, countries_on=True) -> None:
-    """خروجیِ یک دورِ موفقِ آبشار + گوگل را می‌سازد (همان مسیرها و کلیدها)."""
+    """خروجیِ یک دورِ موفقِ آبشار + گوگل + Meta را می‌سازد (همان مسیرها و کلیدها)."""
     tl = lkg.tested_line(tested)
-    for cat in ("verified", "fast", "secure", "google"):
+    for cat in ("verified", "fast", "secure", "google", "meta"):
         d = os.path.join(root, cat)
         os.makedirs(d, exist_ok=True)
         lines = [f"vless://{tag}-{cat}-{i}@1.2.3.{i % 250}:443#x" for i in range(n)]
@@ -16551,7 +16551,7 @@ def _lkg_round(root: str, tag: str, n: int, tested, *, countries_on=True) -> Non
             json.dump({"generated_at": tag}, fh)
     idx = {"primary_base": "https://p/x", "categories": {"all": {}, "heavy": {}, "light": {}},
            "cascade_categories": {c: {"unique": n, "files": {"configs_txt": f"https://p/x/{c}/configs.txt"}}
-                                  for c in ("verified", "fast", "secure", "google")},
+                                  for c in ("verified", "fast", "secure", "google", "meta")},
            "top100": {"count": 1}}
     if countries_on:
         idx["countries"] = {"count": 1, "configs": 1}
@@ -16560,7 +16560,8 @@ def _lkg_round(root: str, tag: str, n: int, tested, *, countries_on=True) -> Non
     with open(os.path.join(root, "health.json"), "w", encoding="utf-8") as fh:
         json.dump({"checked_at": tested.isoformat(),
                    "cascade": {"buckets": {"verified": n, "fast_threshold_ms": 800}},
-                   "google": {"status": "published", "ready": n}}, fh)
+                   "google": {"status": "published", "ready": n},
+                   "meta": {"status": "published", "ready": n}}, fh)
 
 
 def _lkg_aggregate(root: str) -> None:
@@ -16730,7 +16731,7 @@ def test_zzz_lkg_corrupt_index_and_health_never_block_the_file_restore() -> None
 
 def test_zzz_lkg_multi_round_simulation_never_loses_a_tier() -> None:
     """S F F S ⇒ تهی ⇒ F، با «انتشار» = کپیِ مسیرهای خروجی به checkoutِ دورِ
-    بعد، دقیقاً مثلِ CI. در هیچ دوری هیچ‌یک از شش مسیر نباید غایب شود، و سنِ
+    بعد، دقیقاً مثلِ CI. در هیچ دوری هیچ‌یک از مسیرها نباید غایب شود، و سنِ
     خروجیِ کهنه باید از زمانِ آزمونِ **واقعی** بیاید، نه از دورِ شکسته."""
     import shutil as _sh
     import tempfile
@@ -16743,7 +16744,7 @@ def test_zzz_lkg_multi_round_simulation_never_loses_a_tier() -> None:
             now = _LKG_T0 + _lkg_dt.timedelta(minutes=15 * k)
             ws = os.path.join(base, f"round{k}")
             _sh.copytree(published, ws)                       # checkout = آخرین انتشار
-            for name in ("cascade", "google"):
+            for name in lkg.SETS:
                 lkg.stash(ws, name)
             _lkg_aggregate(ws)
             if kind == "S":
@@ -16758,12 +16759,13 @@ def test_zzz_lkg_multi_round_simulation_never_loses_a_tier() -> None:
                 hl["google"] = {"status": "published"}
                 json.dump(hl, open(os.path.join(ws, "health.json"), "w"))
             bg = lkg.settle(ws, "google", producer_ok=ok, reason=kind, now=now)
+            bm = lkg.settle(ws, "meta", producer_ok=ok, reason=kind, now=now)
             for p in _LKG_ALL:
                 assert os.path.exists(os.path.join(ws, p)), (k, kind, p)
             body = open(os.path.join(ws, "verified", "configs.txt")).read()
             assert f"{last_good}-verified-0" in body, (k, kind)
             assert bc["tested_at"] == lkg.stamp(last_good_t), (k, bc)
-            assert bg["tested_at"] == lkg.stamp(last_good_t), (k, bg)
+            assert bg["tested_at"] == bm["tested_at"] == lkg.stamp(last_good_t), (k, bg, bm)
             assert bc["state"] == ("fresh" if ok else "stale"), (k, bc)
             # «انتشار»: تنها مسیرهای خروجی به درختِ بعدی می‌روند (پوشهٔ .cache نه)
             _sh.rmtree(published)
@@ -17247,6 +17249,562 @@ def test_zzz_one_half_emoji_does_not_kill_the_script() -> None:
                        (r'"\udde9\ud83c\udde9"', r'"\ufffd\ud83c\udde9"'), ("x", "x")):
         assert core.fix_lone_surrogates(text) == want, text
 
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Meta Ready — `metaready.py` (Muse و سرویس‌های Meta، کنارِ گامِ گوگل)
+# ══════════════════════════════════════════════════════════════════════════════
+# پایهٔ هر آزمون یک سنجشِ زنده (۲۰۲۶-۱۲-۲۲/۲۳) یا یک راهِ شکستِ واقعی است؛
+# شرح در docstringِ `scripts/metaready.py`.
+
+import metaready  # noqa: E402
+
+#: برشِ واقعیِ `www.whatsapp.com/contact` (کپیِ عینی؛ شناسهٔ نشست عوض شده).
+_MR_PAGE = (b'7234],["MDCAutoLogging",[],{sessionId:"0abcDEFghij",origHttpReferrer:null,'
+            b'origRequestUri:"https://www.whatsapp.com/contact",rtwIp:"",delocalizedUrl:null,'
+            b'ipCountry:"DE"},7749],["cr:844180",["TimeSpentImmediateActiveSecondsL')
+_MR_NOW = 1_800_000_000.0
+
+
+def _mr_ep(**over: str) -> str:
+    return "; ".join(f"{googleready.xk_label(u)}={over.get(n, 'ok(300ms)')}"
+                     for n, u, _ in metaready.PANEL)
+
+
+def _mr_rounds(*per_round, ip="9.9.9.9"):
+    """مثلِ `_gr_rounds`، با ستونِ `ip`ِ واقعیِ `--rip`."""
+    seq = list(per_round)
+
+    def fn(lines, limit):
+        cur = seq.pop(0)
+        return {L: {"endpoints": cur[L], "ip": ip} for L in lines if L in cur}
+    return fn
+
+
+def _mr_all_ok(n: int = 2, **kw):
+    return _mr_rounds(*[{L: _mr_ep() for L in _GR_LINKS}] * n, **kw)
+
+
+def _mr_test(root: str, **kw):
+    """`metaready.test` بی شبکه: همه‌چیز سالم است مگر آنچه `kw` عوض کند."""
+    kw.setdefault("reference", _gr_ref_ok)
+    kw.setdefault("round_fn", _mr_all_ok())
+    kw.setdefault("region_fn", _gr_geo())
+    kw.setdefault("clock", lambda: _MR_NOW)
+    return metaready.test(root, os.path.join(root, metaready.WORK_DIR), **kw)
+
+
+def _mr_finish(root: str, **kw):
+    kw.setdefault("alive", lambda work: False)
+    return metaready.finish(root, os.path.join(root, metaready.WORK_DIR), **kw)
+
+
+def _mr_json(root: str, name: str) -> dict:
+    with open(os.path.join(root, name), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def test_zzz_mr_panel_is_a_control_and_five_robots_files() -> None:
+    """robots.txt تنها فایلی است که هر سایت برای برنامه‌های خودکار می‌گذارد."""
+    names = [n for n, _, _ in metaready.PANEL]
+    assert names == ["control", "muse", "meta_ai", "facebook", "instagram", "whatsapp"], names
+    assert metaready.PANEL[0] is googleready.CONTROL, "the control must be probed first"
+    assert all(u.startswith("https://") and u.endswith("/robots.txt")
+               for _, u, _ in metaready.SERVICES), metaready.SERVICES
+    labels = [googleready.xk_label(u) for _, u, _ in metaready.PANEL]
+    assert len(set(labels)) == len(labels) and "muse.ai" in labels, labels
+
+
+def test_zzz_mr_end_to_end_through_realtest_with_a_fake_binary() -> None:
+    """پنلِ Meta (نه گوگل) به ابزار می‌رسد و با برچسب‌های خودش داوری می‌شود."""
+    a, b, c = _GR_LINKS
+    csv_text = _l3_csv(_l3_row(link=a, endpoints=_mr_ep()),
+                       _l3_row(link=b, endpoints=_mr_ep(muse="status403")),
+                       _l3_row(link=c, endpoints=_gr_ep()))      # پاسخِ پنلِ گوگل
+    with _FakeXk(csv_text=csv_text) as fx:
+        old, realtest.XK_BIN = realtest.XK_BIN, fx.binary
+        try:
+            rows = metaready.default_round([a, b, c], 60)
+        finally:
+            realtest.XK_BIN = old
+        argv = fx.argv()
+    assert argv[argv.index("--test-urls") + 1] == ",".join(u for _, u, _ in metaready.PANEL)
+    v = googleready.classify_rounds([a, b, c], [rows], panel=metaready.PANEL)
+    assert v["ready"] == [a] and v["fail"] == [b, c], v
+    assert v["per_service"]["muse"]["fail_outcomes"] == {"status403": 1, "absent": 1}, v
+
+
+def test_zzz_mr_region_parser_reads_metas_country_only() -> None:
+    P = metaready.parse_region
+    assert P(_MR_PAGE) == "DE"
+    assert P(_MR_PAGE + _MR_PAGE) == "DE"
+    assert P(b'{"ipCountry": "BR"}') == "BR"
+    assert P(_MR_PAGE + b',ipCountry:"US"') is None, "two different answers are no answer"
+    for bad in (b"", b"<html>blocked</html>", b"ipCountry:null", b'ipCountry:"de"',
+                b'ipCountry:"DEU"', b'ipCountry:""', b'shipCountry:"US"'):
+        assert P(bad) is None, bad
+
+
+def test_zzz_mr_muse_country_allowlist_invariants() -> None:
+    """۴۹ کشورِ صفحهٔ رسمیِ Meta (۲۰۲۶-۱۲-۱۰) و اسرائیل (۲۰۲۶-۱۲-۱۷)."""
+    codes = metaready.MUSE_COUNTRIES
+    eu = set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split())
+    assert len(codes) == 50 and all(re.fullmatch(r"[A-Z]{2}", c) for c in codes)
+    assert len(eu) == 27 and eu < codes
+    for present in ("US", "CA", "MX", "BR", "GB", "CH", "JP", "KR", "SG", "HK", "TW", "AE", "SA", "IL"):
+        assert present in codes, present
+    for absent in ("IR", "RU", "CN", "BY", "UA", "TR", "PH", "TH", "VN", "ZA", "IN"):
+        assert absent not in codes, absent
+
+
+def test_zzz_mr_region_page_is_fetched_compressed_with_its_own_size_limit() -> None:
+    """۳۴ به‌جای ۱۹۰ کیلوبایت؛ و سقفِ ۲۵۶ کیلوبایتیِ گوگل برای این صفحه تنگ است."""
+    import stat
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="mr_curl_") as d:
+        fake = os.path.join(d, "curl")
+        with open(fake, "w", encoding="utf-8") as fh:
+            fh.write('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+        os.chmod(fake, os.stat(fake).st_mode | stat.S_IEXEC)
+        old, os.environ["PATH"] = os.environ["PATH"], d + os.pathsep + os.environ["PATH"]
+        try:
+            region = metaready._fetch_region("socks5h://p", metaready.REGION_URL, 20).decode().split("\n")
+            google = googleready._curl_fetch("socks5h://p", googleready.GEO_URL, 20).decode().split("\n")
+        finally:
+            os.environ["PATH"] = old
+    assert "--compressed" in region and region[region.index("-x") + 1] == "socks5h://p", region
+    last = len(region) - 1 - region[::-1].index("--max-filesize")
+    assert int(region[last + 1]) >= 500_000, "curl uses the last limit"
+    assert google[:-1] == ["-s", "--max-time", "20", "--max-filesize", "262144", "-x", "socks5h://p",
+                           googleready.GEO_URL], "the Google request must stay as it was"
+
+
+def test_zzz_mr_probe_stops_after_two_equal_answers_and_forgives_one_failure() -> None:
+    """از ۶۰۰ کانفیگ، ۷۲ تا فقط یکی از دو خواندنشان موفق بود؛ دو خواندنِ موفق
+    هرگز با هم اختلاف نداشتند (۰ از ۵۱۰)."""
+    import socket as _socket
+    import stat
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="mr_probe_") as d:
+        alive = os.path.join(d, "xk_alive")
+        with open(alive, "w", encoding="utf-8") as fh:
+            fh.write("#!" + sys.executable + "\n"
+                     "import socket, sys, time, re\n"
+                     "port = int(re.search(r':(\\d+)#', sys.argv[sys.argv.index('-I') + 1]).group(1))\n"
+                     "s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n"
+                     "s.bind(('127.0.0.1', port)); s.listen(5)\n"
+                     "time.sleep(60)\n")
+        os.chmod(alive, os.stat(alive).st_mode | stat.S_IEXEC)
+
+        def ask(*answers):
+            seen = []
+
+            def fetch(proxy_url, url, timeout):
+                assert url == metaready.REGION_URL and proxy_url.endswith(f":{port}"), (url, port)
+                seen.append(1)
+                cc = answers[len(seen) - 1]
+                return None if cc is None else _MR_PAGE.replace(b'"DE"', b'"' + cc.encode() + b'"')
+            old = metaready._fetch_region, realtest.XK_BIN, metaready.REGION_PORT_BASE
+            with _socket.socket() as t:
+                t.bind(("127.0.0.1", 0))
+                port = t.getsockname()[1]
+            metaready._fetch_region, realtest.XK_BIN, metaready.REGION_PORT_BASE = fetch, alive, port
+            try:
+                got = metaready.read_regions(["vless://x@1.2.3.4:443#a"], 0.0, lambda: _MR_NOW)
+            finally:
+                metaready._fetch_region, realtest.XK_BIN, metaready.REGION_PORT_BASE = old
+            return got["vless://x@1.2.3.4:443#a"]["gl"], len(seen)
+        assert ask("US", "US", "RU") == ("US", 2), "two good answers are enough"
+        assert ask("US", None, "US") == ("US", 3), "one lost answer must not drop the config"
+        assert ask("TR", "US", "US") == ("TR", 1), "one country without Muse decides, Gemini or not"
+    google = range(googleready.GEO_PORT_BASE, googleready.GEO_PORT_BASE + googleready.GEO_WORKERS)
+    assert metaready.REGION_PORT_BASE not in google and googleready.GEO_PORT_BASE not in range(
+        metaready.REGION_PORT_BASE, metaready.REGION_PORT_BASE + metaready.REGION_WORKERS), \
+        "both steps run at the same time"
+
+
+def test_zzz_mr_a_reading_is_reused_until_it_is_old_or_the_exit_ip_is_new() -> None:
+    """سنجش: پس از ۳۲ ساعت کشورِ ۰ از ۳۵۳ و IPِ خروجِ ۰ از ۳۱۳ کانفیگ عوض شده بود."""
+    now, key = _MR_NOW, metaready.config_key
+    soft, hard = metaready.REGION_SOFT_SECONDS, metaready.REGION_HARD_SECONDS
+    assert 0 < soft < hard <= 24 * 3600, "never longer than what was measured"
+
+    def entry(age, ips=("1.1.1.1",)):
+        return {"cc": "US", "at": now - age, "ips": list(ips)}
+    ages = {"new": None, "fresh": 60, "old": soft + 60, "older": soft + 600, "expired": hard + 1,
+            "future": -5}
+    book = {key(n): entry(a) for n, a in ages.items() if a is not None}
+    book[key("moved")] = entry(60, ("2.2.2.2",))
+    book[key("unseen")] = entry(60, ())
+    links = ["fresh", "old", "new", "older", "expired", "moved", "future", "unseen"]
+    ips = {n: ["1.1.1.1"] for n in links}
+    assert metaready.plan_readings(links, ips, book, now) == [
+        "new", "expired", "moved", "future", "unseen", "older", "old"], \
+        "configs without a valid reading come first, then the oldest readings"
+    assert metaready.plan_readings(["fresh"], {"fresh": []}, book, now) == [], \
+        "no exit IP seen this round is no reason to read again"
+    assert key("vless://a@h:1?x=1#one") == key("vless://a@h:1?x=1#two") != key("vless://a@h:1?x=2#one"), \
+        "the display name changes every round, the config does not"
+
+
+def test_zzz_mr_a_damaged_book_is_an_empty_book() -> None:
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="mr_") as d:
+        path = os.path.join(d, "sub", metaready.BOOK_NAME)
+        good = {"cc": "US", "at": _MR_NOW - 60, "ips": []}
+        assert metaready.load_book(path) == {}
+        metaready.save_book(path, {"a": good, "b": dict(good, at=_MR_NOW - metaready.REGION_HARD_SECONDS - 1)},
+                            _MR_NOW)
+        assert metaready.load_book(path) == {"a": good}, "expired readings must not pile up"
+        for text in ("{not json", "[]", '{"entries": {"a": {"cc": "US", "at": 1, "ips": []}}}',
+                     json.dumps({"source": "https://other/", "entries": {"a": good}})):
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            assert metaready.load_book(path) == {}, text
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"source": metaready.REGION_URL, "entries": {
+                "a": good, "b": 1, "c": {"cc": None, "at": 1, "ips": []}, "d": {"cc": "US"},
+                "e": dict(good, ips=[["1.2.3.4"]])}}, fh)
+        assert metaready.load_book(path) == {"a": good}
+
+
+def test_zzz_mr_only_muse_countries_are_published_and_unknown_is_left_out() -> None:
+    import tempfile
+    a, b, c = _GR_LINKS
+    with tempfile.TemporaryDirectory(prefix="mr_") as root:
+        _gr_tree(root)
+        block = _mr_test(root, region_fn=_gr_geo({a: "US", b: "RU", c: None}))
+        assert (block["status"], block["panel_ready"], block["ready"]) == ("published", 3, 1), block
+        g = block["geo"]
+        assert (g["kept_by_country"], g["dropped_unsupported_country"], g["dropped_unknown"],
+                g["not_read"]) == ({"US": 1}, {"RU": 1}, 1, {"fetch_failed": 1}), g
+        assert _mr_finish(root)["status"] == "published"
+        mdir = os.path.join(root, "meta")
+        assert sorted(os.listdir(mdir)) == ["clash.yaml", "configs.txt", "configs_base64.txt", "singbox.json"]
+        body = open(os.path.join(mdir, "configs.txt"), encoding="utf-8").read()
+        assert a in body and b not in body and c not in body
+        assert "META READY — 1 configs" in body and "https://muse.ai/robots.txt" in body
+        assert "does NOT" in body and "18+" in body, "the limits belong in the file itself"
+        assert lkg._header_tested(os.path.join(mdir, "configs.txt")), "the real test time is part of the header"
+        idx = _mr_json(root, "index.json")
+        assert idx["cascade_categories"]["meta"]["unique"] == 1
+        assert idx["cascade_categories"]["meta"]["files"]["clash_yaml"] == "https://p/x/meta/clash.yaml"
+        assert idx["cascade_categories"]["verified"] == {"unique": 3}, "must not touch its siblings"
+        h = _mr_json(root, "health.json")
+        assert h["meta"]["ready"] == 1 and "cascade" in h and "google" not in h
+
+
+def test_zzz_mr_the_background_test_writes_only_in_its_own_folder() -> None:
+    """هم‌زمان با گامِ گوگل اجرا می‌شود: یک بایت هم از خروجی‌ها نباید عوض شود."""
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="mr_") as root:
+        _gr_tree(root)
+        os.makedirs(os.path.join(root, "google"))
+        open(os.path.join(root, "google", "configs.txt"), "w").write("x\n")
+        everything = ["verified", "google", "index.json", "health.json"]
+        before = _lkg_tree_md5(root, everything)
+        assert _mr_test(root)["status"] == "published"
+        assert _lkg_tree_md5(root, everything) == before
+        assert sorted(os.listdir(root)) == [".cache", "google", "health.json", "index.json", "verified"]
+        assert sorted(os.listdir(os.path.join(root, metaready.WORK_DIR))) == [
+            metaready.BOOK_NAME, metaready.RESULT_NAME]
+
+
+def test_zzz_mr_the_next_round_reads_only_what_it_does_not_know_yet() -> None:
+    import tempfile
+    a, b, c = _GR_LINKS
+    asked = []
+
+    def region(links, deadline, clock):
+        asked.append(list(links))
+        return _gr_geo({b: "RU", c: None} if len(asked) == 1 else {c: "JP"})(links, deadline, clock)
+    with tempfile.TemporaryDirectory(prefix="mr_") as root:
+        _gr_tree(root)
+        ready = [_mr_test(root, region_fn=region, clock=lambda t=t: t)["ready"]
+                 for t in (_MR_NOW, _MR_NOW + 900, _MR_NOW + 1800)]
+        assert asked == [[a, b, c], [c]], "known answers, good or bad, are not asked again"
+        assert ready == [1, 2, 2], ready
+        assert _mr_test(root, region_fn=region, round_fn=_mr_all_ok(ip="8.8.8.8"),
+                        clock=lambda: _MR_NOW + 2700)["ready"] == 3 and asked[-1] == [a, b, c], \
+            "a new exit IP needs a new answer"
+
+
+def test_zzz_mr_whatever_goes_wrong_nothing_is_published_and_the_reason_is_told() -> None:
+    import tempfile
+
+    def boom(*a, **k):
+        raise realtest.XrayKnifeFailed("boom")
+    cases = (
+        (dict(cascade_outcome="stale"), "skipped", "cascade outcome"),
+        (dict(reference=lambda: {"ok": False, "endpoints": {}}), "skipped", "reference check"),
+        (dict(round_fn=boom), "failed", "round 1"),
+        (dict(round_fn=_mr_rounds({}, {})), "skipped", "control failed for 3 of 3"),
+        (dict(round_fn=_mr_rounds(*[{L: _mr_ep(muse="error") for L in _GR_LINKS}] * 2)),
+         "empty", "no config passed every endpoint"),
+        (dict(region_fn=boom), "failed", "region phase"),
+        (dict(region_fn=_gr_geo(default="IR")), "empty", "Muse region"),
+        (dict(region_fn=_gr_geo(default=None)), "empty", "Muse region"),
+        (dict(deadline_epoch=_MR_NOW + 60), "skipped", "time budget"),
+    )
+    for kw, status, reason in cases:
+        with tempfile.TemporaryDirectory(prefix="mr_") as root:
+            _gr_tree(root)
+            os.makedirs(os.path.join(root, "meta"))
+            open(os.path.join(root, "meta", "configs.txt"), "w").write("STALE\n")
+            idx = _mr_json(root, "index.json")
+            idx["cascade_categories"]["meta"] = {"unique": 9}
+            json.dump(idx, open(os.path.join(root, "index.json"), "w", encoding="utf-8"))
+            assert _mr_test(root, **kw)["status"] == status, (kw, status)
+            block = _mr_finish(root)
+            assert block["status"] == status and reason in block["reason"], (reason, block)
+            assert not os.path.exists(os.path.join(root, "meta")), reason
+            assert "meta" not in _mr_json(root, "index.json")["cascade_categories"], reason
+            assert _mr_json(root, "health.json")["meta"]["reason"], reason
+
+
+def test_zzz_mr_a_starved_runner_never_shrinks_the_list() -> None:
+    """کنترلِ ناموفق برای بیش از یک‌چهارمِ کانفیگ‌ها نشانهٔ ماشین است، نه کانفیگ‌ها."""
+    import tempfile
+    links = [f"trojan://pw@192.0.2.{i}:443?security=tls&sni=s{i}.example.com#n{i}" for i in range(8)]
+    for bad, status, ready in ((2, "published", 6), (3, "skipped", 0)):
+        with tempfile.TemporaryDirectory(prefix="mr_") as root:
+            _gr_tree(root, links)
+            good = {L: _mr_ep() for L in links}
+            starved = dict(good, **{L: _mr_ep(control="error") for L in links[:bad]})
+            block = _mr_test(root, round_fn=_mr_rounds(good, starved))
+            assert (block["status"], block["ready"], block["unknown"]) == (status, ready, bad), block
+            assert ("control failed" in block["reason"]) == (status == "skipped"), block["reason"]
+
+
+def test_zzz_mr_finish_waits_for_the_test_and_never_hangs() -> None:
+    import tempfile
+    for case, status, reason, naps in (("late", "published", "", 3), ("dead", "failed", "without a result", 0),
+                                       ("slow", "failed", "in time", 5), ("corrupt", "failed", "be read", 0)):
+        with tempfile.TemporaryDirectory(prefix="mr_") as root:
+            _gr_tree(root)
+            result = os.path.join(root, metaready.WORK_DIR, metaready.RESULT_NAME)
+            _mr_test(root)
+            parked = result + ".parked"
+            os.replace(result, parked)
+            if case == "corrupt":
+                open(result, "w").write("{half")
+            now = [_MR_NOW]
+            slept = []
+
+            def sleep(seconds):
+                slept.append(seconds)
+                now[0] += seconds
+                if case == "late" and len(slept) == 3:
+                    os.replace(parked, result)
+            block = _mr_finish(root, alive=lambda work: case in ("late", "slow"), sleep=sleep,
+                               clock=lambda: now[0], deadline_epoch=_MR_NOW + 5)
+            assert block["status"] == status and reason in block.get("reason", ""), (case, block)
+            assert len(slept) == naps, (case, slept)
+            assert os.path.isdir(os.path.join(root, "meta")) == (status == "published"), case
+
+
+def test_zzz_mr_the_result_of_an_earlier_run_is_never_published() -> None:
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="mr_") as root:
+        _gr_tree(root)
+        assert _mr_test(root)["status"] == "published"
+
+        def killed(lines, limit):
+            raise KeyboardInterrupt                 # پروسه وسطِ آزمون کشته شد
+        try:
+            _mr_test(root, round_fn=killed)
+        except KeyboardInterrupt:
+            pass
+        assert _mr_finish(root)["status"] == "failed"
+        assert not os.path.exists(os.path.join(root, "meta"))
+
+
+def test_zzz_mr_a_real_background_process_is_seen_alive_and_then_gone() -> None:
+    import subprocess as _sp
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="mr_") as work:
+        assert metaready._alive(work) is False
+        p = _sp.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"], stdin=_sp.PIPE)
+        try:
+            open(os.path.join(work, metaready.PID_NAME), "w").write(str(p.pid))
+            assert metaready._alive(work) is True
+        finally:
+            p.communicate()
+        assert metaready._alive(work) is False
+
+
+def test_zzz_mr_reference_needs_every_service_and_a_readable_country() -> None:
+    def table(body=b"User-agent: *\n", code=200, broken=()):
+        failed = []
+
+        def fetch(url, timeout):
+            if url in broken and url not in failed:
+                failed.append(url)
+                raise OSError("reset")
+            return (204, b"") if url.endswith("generate_204") else (code, body)
+        return fetch
+    R = metaready.reference_check
+    page = (lambda proxy, url, timeout: _MR_PAGE)
+    muse = metaready.SERVICES[0][1]
+    assert R(table(), page)["ok"] is True
+    assert R(table(broken=(muse,)), page)["ok"] is True, "one reset is retried"
+    assert R(table(broken=(muse,)), page, attempts=1)["endpoints"]["muse"]["ok"] is False
+    assert R(table(code=429), page)["ok"] is False
+    assert R(table(body=b"<html>portal</html>"), page)["ok"] is False
+    for body in (None, b"<html>changed</html>"):
+        rep = R(table(), lambda proxy, url, timeout: body)
+        assert rep["ok"] is False and rep["endpoints"]["region"]["ok"] is False, rep
+
+
+def test_zzz_mr_cli_reports_failure_by_exit_code() -> None:
+    import contextlib
+    import io as _io
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="mr_") as root:
+        _gr_tree(root)
+        work = os.path.join(root, "w")
+        with contextlib.redirect_stdout(_io.StringIO()):
+            rc = metaready._main(["test", "--out", root, "--work", work, "--cascade-outcome", "stale"])
+            assert rc == 0 and not os.path.exists(os.path.join(work, metaready.PID_NAME))
+            assert metaready._main(["finish", "--out", root, "--work", work]) == 0
+            assert _mr_json(root, "health.json")["meta"]["status"] == "skipped"
+            assert metaready._main(["finish", "--out", root, "--work", os.path.join(root, "none")]) == 1
+
+
+def test_zzz_mr_lkg_settles_meta_by_its_own_report() -> None:
+    """فایل‌ها در هر دو حالت کامل‌اند؛ تنها گزارشِ خودِ Meta داور است، نه گزارشِ گوگل."""
+    import contextlib
+    import io as _io
+    import tempfile
+    for status, state in (("published", "fresh"), ("failed", "stale")):
+        with tempfile.TemporaryDirectory(prefix="mr_lkg_") as r:
+            _lkg_round(r, "old", 4, lkg.utc_now() - _lkg_dt.timedelta(minutes=30))
+            before = _lkg_tree_md5(r, ["meta"])
+            with contextlib.redirect_stdout(_io.StringIO()):
+                assert lkg._main(["stash", "--set", "meta", "--out", r]) == 0
+                assert not os.path.exists(os.path.join(r, "meta")) and os.path.isdir(os.path.join(r, "google"))
+                _lkg_round(r, "new", 5, lkg.utc_now())
+                h = _mr_json(r, "health.json")
+                h["meta"], h["google"] = {"status": status, "reason": "x"}, {"status": "published"}
+                json.dump(h, open(os.path.join(r, "health.json"), "w"))
+                assert lkg._main(["settle", "--set", "meta", "--out", r, "--github-output", ""]) == 0
+            h = _mr_json(r, "health.json")
+            assert h["freshness"]["meta"]["state"] == state, h["freshness"]
+            assert (_lkg_tree_md5(r, ["meta"]) == before) == (state == "stale")
+            assert ("meta_attempt" in h) == (state == "stale"), h
+
+
+def test_zzz_mr_workflow_tests_beside_google_and_publishes_after_it() -> None:
+    steps = _gr_workflow()["jobs"]["aggregate"]["steps"]
+    ids = [s.get("id") for s in steps]
+    at = ids.index
+    save = next(i for i, s in enumerate(steps) if s["name"] == "🗺️ Save Meta region readings")
+    load = next(i for i, s in enumerate(steps) if s["name"] == "🗺️ Restore Meta region readings")
+    gate = next(i for i, s in enumerate(steps) if "validate.py" in (s.get("run") or ""))
+    order = [at("settle_cascade"), load, at("meta_test"), at("google"), at("settle_google"), at("meta"),
+             at("settle_meta"), save, gate]
+    assert order == sorted(order) and at("meta") + 1 == at("settle_meta"), order
+    for i in order[1:3] + order[5:8]:
+        assert steps[i].get("continue-on-error") is True, steps[i]["name"]
+    bg = steps[at("meta_test")]
+    assert bg["env"]["CASCADE_OUTCOME"] == steps[at("google")]["env"]["CASCADE_OUTCOME"]
+    assert "nohup nice -n 19 python scripts/metaready.py test " in bg["run"], "must yield the CPU to Google"
+    offset = {k: int(re.search(r"JOB_STARTED_EPOCH \+ (\d+)", steps[at(k)]["run"]).group(1))
+              for k in ("meta_test", "google", "meta")}
+    assert offset["meta_test"] < offset["google"] == offset["meta"], offset
+    # `finish` باید پیش از مهلتِ خودِ گام تمام شود، و فقط یک نویسنده در کار باشد
+    assert 300 + int(steps[at("meta")]["timeout-minutes"]) * 60 >= offset["meta"]
+    assert "metaready.py finish" in steps[at("meta")]["run"]
+    settle = steps[at("settle_meta")]
+    assert "always()" in settle["if"] and ".cache/lkg/meta/files/meta" in settle["run"]
+    assert any("lkg.py stash --set meta" in (s.get("run") or "") for s in steps)
+
+
+def test_zzz_mr_workflow_start_step_returns_at_once_and_names_the_running_test() -> None:
+    """
+    متنِ واقعیِ گام اجرا می‌شود، با برنامه‌ای به‌جای پایتون که فقط زنده می‌ماند.
+
+    رخ داده در تمرین: آبشارِ ناموفق ⇒ گامِ گوگل نیم‌ثانیه‌ای تمام شد و `finish` پیش
+    از آن رسید که آزمون شناسه‌اش را بنویسد؛ «skipped» به‌غلط «failed» گزارش شد.
+    """
+    import signal
+    import subprocess as _sp
+    import tempfile
+    import time as _time
+    step = next(s for s in _gr_workflow()["jobs"]["aggregate"]["steps"] if s.get("id") == "meta_test")
+    with tempfile.TemporaryDirectory(prefix="mr_") as d:
+        fake = os.path.join(d, "bin", "python")
+        os.makedirs(os.path.dirname(fake))
+        with open(fake, "w", encoding="utf-8") as fh:
+            fh.write('#!/bin/sh\necho "$@" > args.tmp && mv args.tmp args\nexec sleep 60\n')
+        os.chmod(fake, 0o755)
+        env = dict(os.environ, PATH=os.path.dirname(fake) + os.pathsep + os.environ["PATH"],
+                   CASCADE_OUTCOME="stale", JOB_STARTED_EPOCH="1000")
+        _sp.run(["bash", "-e", "-c", step["run"]], cwd=d, env=env, check=True, timeout=30)
+        work = os.path.join(d, metaready.WORK_DIR)
+        assert metaready._alive(work), "finish must know at once that a test is on its way"
+        pid = int(open(os.path.join(work, metaready.PID_NAME), encoding="ascii").read())
+        try:
+            args = os.path.join(d, "args")
+            until = _time.monotonic() + 20
+            while not os.path.exists(args) and _time.monotonic() < until:
+                _time.sleep(0.02)
+            assert open(args, encoding="utf-8").read().split() == [
+                "scripts/metaready.py", "test", "--out", ".", "--cascade-outcome", "stale",
+                "--deadline-epoch", "1960"]
+            assert _sp.run(["ps", "-o", "ni=", "-p", str(pid)], capture_output=True,
+                           text=True).stdout.strip() == "19", "the recorded pid is the test itself"
+        finally:
+            os.kill(pid, signal.SIGKILL)
+
+
+def test_zzz_mr_workflow_keeps_the_region_book_between_runs() -> None:
+    steps = _gr_workflow()["jobs"]["aggregate"]["steps"]
+    load, save = [next(s for s in steps if s["name"] == f"🗺️ {verb} Meta region readings")
+                  for verb in ("Restore", "Save")]
+    path = f"{metaready.WORK_DIR}/{metaready.BOOK_NAME}"
+    assert load["with"]["path"] == save["with"]["path"] == path, "only the book, never result.json or pid"
+    key = save["with"]["key"]
+    assert "github.run_id" in key and "github.run_attempt" in key, "cache keys can never be written twice"
+    assert key.startswith(load["with"]["restore-keys"].strip())
+    assert load["uses"].startswith("actions/cache/restore@") and save["uses"].startswith("actions/cache/save@")
+    assert path in save["if"], "no book, nothing to save"
+
+
+def test_zzz_mr_workflow_publishes_and_classifies_meta_as_output() -> None:
+    steps = _gr_workflow()["jobs"]["aggregate"]["steps"]
+    pub = [s for s in steps if (s.get("name") or "").startswith("🚀 Publish")][0]["run"]
+    assert "meta" in re.search(r'OUTPUT_PATHS="([^"]+)"', pub).group(1).split(), \
+        "meta/ would be silently dropped"
+    assert "meta/*) return 0" in pub, "meta/* counted as source would loop the publish retry"
+    assert "meta" in validate.OPTIONAL_CATEGORIES and "meta" not in validate.CORE_CATEGORIES
+
+
+def test_zzz_mr_job_summary_tells_the_state_of_both_service_tiers() -> None:
+    import subprocess as _sp
+    import tempfile
+    code = _summary_cascade_snippet()
+    per = {"muse": {"all_ok": 7, "all_fail": 0, "mixed": 1, "fail_outcomes": {"error": 1}}}
+    full = {"status": "published", "judged": 8, "ready": 6, "ready_pct_of_judged": 75.0, "fail": 1,
+            "unknown": 2, "input": 10, "panel_ready": 7, "per_service": per, "seconds": 3.5,
+            "per_round_seconds": [1.0, 2.0]}
+    meta = dict(full, geo={"dropped_unsupported_country": {"RU": 1}, "dropped_unknown": 0, "read_now": 4,
+                           "seconds": 1})
+    google = dict(full, geo={"dropped_unsupported_country": {}, "dropped_unknown": {"deadline": 3},
+                             "retried": 2, "seconds": 1})
+
+    def show(doc):
+        with tempfile.TemporaryDirectory(prefix="mr_sum_") as d:
+            json.dump(doc, open(os.path.join(d, "health.json"), "w"))
+            p = _sp.run([sys.executable, "-c", code], cwd=d, capture_output=True, text=True, timeout=60)
+            assert p.returncode == 0, p.stderr
+            return p.stdout
+    out = show({"google": google, "meta": meta})
+    assert "🟢 Google Ready — published" in out and "🔵 Meta Ready — published" in out, out
+    assert "| muse | 7 | 0 | 1 |" in out and "read now 4" in out and "retried 2" in out, out
+    out = show({"meta": dict(meta, stale=True, tested_at="T"), "meta_attempt": {"status": "failed", "reason": "why"}})
+    assert "serving last-known-good (tested T) · this round: failed (why)" in out and "Google" not in out, out
+    assert "Meta Ready — skipped (r)" in show({"meta": {"status": "skipped", "reason": "r"}})
 
 
 if __name__ == "__main__":

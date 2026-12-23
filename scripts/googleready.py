@@ -172,7 +172,8 @@ SERVICES: Tuple[Tuple[str, str, int], ...] = (
     # (سنجش و شرح در docstring، بخشِ «Gemini»).
     ("gemini", "https://gemini.google.com/robots.txt", 200),
 )
-PANEL: Tuple[Tuple[str, str, int], ...] = (CONTROL,) + SERVICES
+Panel = Tuple[Tuple[str, str, int], ...]
+PANEL: Panel = (CONTROL,) + SERVICES
 
 ROUNDS = int(os.environ.get("GR_ROUNDS", "2"))
 
@@ -315,28 +316,32 @@ def parse_endpoints(text: str) -> Dict[str, str]:
     return out
 
 
-def judge_row(row: Optional[Dict[str, str]]) -> Dict[str, str]:
+def judge_row(row: Optional[Dict[str, str]],
+              panel: Optional[Panel] = None) -> Dict[str, str]:
     """
     نتیجهٔ هر مقصد برای یک سطر: `{نام: outcome}`.
 
     سطرِ غایب (خروجیِ ناقص) یا تجزیه‌ناپذیر ⇒ همهٔ مقصدها `missing` /
     `unparsed` — هیچ‌کدام هرگز `ok` شمرده نمی‌شوند.
+    `panel` پیش‌فرض پنلِ گوگل است؛ `metaready.py` پنلِ خودش را می‌دهد.
     """
+    panel = PANEL if panel is None else panel
     if row is None:
-        return {name: "missing" for name, _, _ in PANEL}
+        return {name: "missing" for name, _, _ in panel}
     try:
         eps = parse_endpoints(row.get("endpoints", ""))
     except UnparsedEndpoints:
-        return {name: "unparsed" for name, _, _ in PANEL}
-    return {name: eps.get(LABELS[name], "absent") for name, _, _ in PANEL}
+        return {name: "unparsed" for name, _, _ in panel}
+    return {name: eps.get(xk_label(url), "absent") for name, url, _ in panel}
 
 
 def classify_rounds(links: Sequence[str],
-                    rounds: Sequence[Dict[str, Dict[str, str]]]) -> Dict[str, Any]:
+                    rounds: Sequence[Dict[str, Dict[str, str]]],
+                    panel: Optional[Panel] = None) -> Dict[str, Any]:
     """
     حکمِ نهایی از چند دور.
 
-        ready    کنترل و هر چهار سرویس در **همهٔ** دورها ok
+        ready    کنترل و هر سرویسِ پنل در **همهٔ** دورها ok
         fail     کنترل در همهٔ دورها ok، ولی سرویسی دست‌کم یک بار ناموفق
         unknown  کنترل دست‌کم یک بار ناموفق ⇒ شکستِ گوگل قابلِ نسبت‌دادن نیست
 
@@ -345,20 +350,22 @@ def classify_rounds(links: Sequence[str],
     """
     if not rounds:
         raise ValueError("at least one round is required")
+    panel = PANEL if panel is None else panel
+    services = panel[1:]                      # نخستین مقصدِ هر پنل کنترل است
     ready: List[str] = []
     fail: List[str] = []
     unknown: List[str] = []
     per_service: Dict[str, Dict[str, Any]] = {
         name: {"all_ok": 0, "all_fail": 0, "mixed": 0, "fail_outcomes": {}}
-        for name, _, _ in SERVICES}
+        for name, _, _ in services}
 
     for link in links:
-        verdicts = [judge_row(r.get(link)) for r in rounds]
+        verdicts = [judge_row(r.get(link), panel) for r in rounds]
         if not all(v["control"] == OK for v in verdicts):
             unknown.append(link)
             continue
         all_good = True
-        for name, _, _ in SERVICES:
+        for name, _, _ in services:
             seq = [v[name] for v in verdicts]
             n_ok = sum(1 for s in seq if s == OK)
             bucket = per_service[name]
@@ -484,11 +491,12 @@ def _rows_of(result: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
     return rows
 
 
-def default_round(lines: Sequence[str], hard_timeout: int) -> Dict[str, Dict[str, str]]:
+def default_round(lines: Sequence[str], hard_timeout: int,
+                  panel: Optional[Panel] = None) -> Dict[str, Dict[str, str]]:
     """یک دورِ پنل با همان `realtest` (همان قفل‌های ضدِّ hang و دادهٔ کهنه)."""
     res = realtest.test_lines(
         lines,
-        test_urls=[url for _, url, _ in PANEL],
+        test_urls=[url for _, url, _ in (PANEL if panel is None else panel)],
         hard_timeout=hard_timeout,
         threads=int(os.environ.get("GR_THREADS", str(realtest.THREADS))),
     )
@@ -522,13 +530,14 @@ def _wait_port(port: int, proc: "subprocess.Popen[bytes]", timeout: float) -> bo
     return False
 
 
-def _curl_fetch(proxy_url: str, url: str, timeout: int) -> Optional[bytes]:
+def _curl_fetch(proxy_url: str, url: str, timeout: int,
+                extra: Sequence[str] = ()) -> Optional[bytes]:
     """بدنه از راهِ SOCKS (پایتون SOCKS ندارد؛ curl روی رانرِ ubuntu هست و
     ورک‌فلو خودش هم از آن استفاده می‌کند). شکست ⇒ None."""
     try:
         proc = subprocess.run(
             ["curl", "-s", "--max-time", str(int(timeout)), "--max-filesize", "262144",
-             "-x", proxy_url, url],
+             *extra, "-x", proxy_url, url],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             timeout=timeout + 5, check=False)
     except (OSError, subprocess.TimeoutExpired):
@@ -536,14 +545,15 @@ def _curl_fetch(proxy_url: str, url: str, timeout: int) -> Optional[bytes]:
     return proc.stdout if proc.returncode == 0 else None
 
 
-def judge_readings(readings: Sequence[Optional[str]]) -> Tuple[Optional[str], str]:
+def judge_readings(readings: Sequence[Optional[str]],
+                   allowed: "frozenset[str]" = GEMINI_COUNTRIES) -> Tuple[Optional[str], str]:
     """
     حکم از چند خواندنِ کشور: هر خواندنِ ناپشتیبان ⇒ همان کد (حذف)؛ وگرنه با
     دست‌کم `GEO_MIN_READABLE` خواندنِ موفق ⇒ پرتکرارترین کد؛ وگرنه نامعلوم.
     """
     readable = [r for r in readings if r]
     for r in readable:
-        if r not in GEMINI_COUNTRIES:
+        if r not in allowed:
             return r, "ok"
     if len(readable) < GEO_MIN_READABLE:
         return None, "too_few_readings"
@@ -554,9 +564,16 @@ def judge_readings(readings: Sequence[Optional[str]]) -> Tuple[Optional[str], st
 def geo_probe(link: str, port: int, *, binary: str, password: str,
               fetch: Callable[[str, str, int], Optional[bytes]] = _curl_fetch,
               ready_timeout: float = GEO_READY_TIMEOUT,
-              readings: int = GEO_READINGS) -> Tuple[Optional[str], str]:
+              readings: int = GEO_READINGS,
+              url: str = GEO_URL,
+              parse: Callable[[bytes], Optional[str]] = parse_geo,
+              allowed: "frozenset[str]" = GEMINI_COUNTRIES,
+              enough: Optional[int] = None) -> Tuple[Optional[str], str]:
     """
     کشورِ دیدِ گوگل برای خروجیِ **یک** کانفیگ: `(کد یا None, چرا)`.
+
+    `url`/`parse`/`allowed` پیش‌فرض گوگل‌اند؛ `metaready.py` با همین روش کشورِ
+    دیدِ Meta را می‌خواند. `enough`: پس از این تعداد خواندنِ موفق دیگر نخوان.
 
     inbound با `-I socks://gr:<رمز>@127.0.0.1:<درگاه>` ساخته می‌شود (خوانده‌شده
     از `pkg/proxy/service.go::createInbound` و `pkg/core/xray/socks.go` در
@@ -579,16 +596,18 @@ def geo_probe(link: str, port: int, *, binary: str, password: str,
         seen: List[Optional[str]] = []
         fails: List[str] = []
         for _ in range(max(1, int(readings))):
-            body = fetch(proxy_url, GEO_URL, GEO_FETCH_TIMEOUT)
-            code = parse_geo(body) if body is not None else None
+            body = fetch(proxy_url, url, GEO_FETCH_TIMEOUT)
+            code = parse(body) if body is not None else None
             if body is None:
                 fails.append("fetch_failed")
             elif code is None:
                 fails.append("unparsed")
             seen.append(code)
-            if code is not None and code not in GEMINI_COUNTRIES:
+            if code is not None and code not in allowed:
                 break                       # یک خواندنِ ناپشتیبان کافی است
-        gl, why = judge_readings(seen)
+            if enough and sum(1 for c in seen if c) >= enough:
+                break
+        gl, why = judge_readings(seen, allowed)
         if gl is None and why == "too_few_readings" and fails and not any(seen):
             why = fails[-1]                 # هیچ خواندنی نبود ⇒ علتِ واقعی
         return gl, why
@@ -606,7 +625,8 @@ def geo_phase(links: Sequence[str], *,
               clock: Callable[[], float] = time.time,
               probe: Optional[Callable[[str, int], Tuple[Optional[str], str]]] = None,
               workers: int = GEO_WORKERS,
-              retry_workers: int = GEO_RETRY_WORKERS) -> Dict[str, Dict[str, Any]]:
+              retry_workers: int = GEO_RETRY_WORKERS,
+              port_base: Optional[int] = None) -> Dict[str, Dict[str, Any]]:
     """
     کشورِ دیدِ گوگل برای همهٔ `links`: `{link: {"gl": کد|None, "why": ..., "tries": n}}`.
 
@@ -615,6 +635,7 @@ def geo_phase(links: Sequence[str], *,
     آغاز، بودجهٔ زمانی را می‌سنجد؛ کاری که جا نشود `deadline` می‌شود و — مثلِ
     هر نامعلومِ دیگری — کانفیگش منتشر نمی‌شود.
     """
+    base = GEO_PORT_BASE if port_base is None else int(port_base)
     if probe is None:
         binary = realtest.resolve_binary()
         password = secrets.token_hex(12)
@@ -629,7 +650,7 @@ def geo_phase(links: Sequence[str], *,
     def run_pass(todo: Sequence[str], n: int) -> None:
         ports: "queue.Queue[int]" = queue.Queue()
         for i in range(n):
-            ports.put(GEO_PORT_BASE + i)
+            ports.put(base + i)
 
         def task(link: str) -> None:
             if deadline_epoch and deadline_epoch - clock() < GEO_TASK_SECONDS:
@@ -662,9 +683,9 @@ def default_geo(links: Sequence[str], deadline_epoch: float,
     return geo_phase(links, deadline_epoch=deadline_epoch, clock=clock)
 
 
-def remove_outputs(out_dir: str) -> List[str]:
+def remove_outputs(out_dir: str, category: str = CATEGORY) -> List[str]:
     removed: List[str] = []
-    for name in (CATEGORY, CATEGORY + ".tmp"):
+    for name in (category, category + ".tmp"):
         path = os.path.join(out_dir, name)
         if os.path.lexists(path):
             if os.path.isdir(path) and not os.path.islink(path):
@@ -692,6 +713,12 @@ def _header(count: int, rounds: int) -> str:
 
 
 def write_category(out_dir: str, lines: Sequence[str], rounds: int) -> Dict[str, str]:
+    """`google/` با سرآیندِ خودش — کارِ اصلی در `write_tier`."""
+    return write_tier(out_dir, CATEGORY, _header(len(lines), rounds), lines)
+
+
+def write_tier(out_dir: str, category: str, head: str,
+               lines: Sequence[str]) -> Dict[str, str]:
     """
     چهار فایلِ استاندارد را در پوشهٔ موقت می‌نویسد و سپس اتمیک جابه‌جا می‌کند.
 
@@ -699,11 +726,10 @@ def write_category(out_dir: str, lines: Sequence[str], rounds: int) -> Dict[str,
     دستهٔ موجودِ ناقص را `missing` می‌شمارد و با `--strict` **کلِ انتشار** را
     می‌شکست (همان سنجشی که در `pipeline.write_buckets` ثبت شده).
     """
-    tmp = os.path.join(out_dir, CATEGORY + ".tmp")
-    final = os.path.join(out_dir, CATEGORY)
+    tmp = os.path.join(out_dir, category + ".tmp")
+    final = os.path.join(out_dir, category)
     if os.path.lexists(tmp):
         shutil.rmtree(tmp)
-    head = _header(len(lines), rounds)
     shielded = core.shield_unsupported_runs(list(lines))
     try:
         pipeline._write_lines(os.path.join(tmp, "configs.txt"), head, shielded)
@@ -752,19 +778,21 @@ CRITERION = ("verified AND, in all rounds, a real proxied request succeeded to "
              "measured from the CI runner")
 
 
-def merge_health(out_dir: str, block: Dict[str, Any]) -> Optional[str]:
+def merge_health(out_dir: str, block: Dict[str, Any],
+                 category: str = CATEGORY) -> Optional[str]:
     path = os.path.join(out_dir, "health.json")
     doc = _load_json(path) if os.path.exists(path) else None
     if doc is None:
         return None
-    doc[CATEGORY] = block
+    doc[category] = block
     _dump_json(path, doc)
     return path
 
 
-def merge_index(out_dir: str, count: int) -> Optional[str]:
+def merge_index(out_dir: str, count: int, category: str = CATEGORY,
+                criterion: str = CRITERION) -> Optional[str]:
     """
-    `google` را زیرِ `cascade_categories` تبلیغ می‌کند — **فقط** اگر هر چهار
+    دسته را زیرِ `cascade_categories` تبلیغ می‌کند — **فقط** اگر هر چهار
     فایل روی دیسک باشند. کلیدِ بسته‌ی `categories` دست نمی‌خورد (همان
     قراردادِ `pipeline.merge_index` و تستِ مربوط به آن).
     """
@@ -777,7 +805,7 @@ def merge_index(out_dir: str, count: int) -> Optional[str]:
     cascade = doc.get("cascade_categories")
     if not isinstance(cascade, dict):
         cascade = {}
-    cat_dir = os.path.join(out_dir, CATEGORY)
+    cat_dir = os.path.join(out_dir, category)
     files: Dict[str, str] = {}
     if isinstance(primary, str) and primary and count > 0:
         for fname, key in (("configs.txt", "configs_txt"),
@@ -787,13 +815,13 @@ def merge_index(out_dir: str, count: int) -> Optional[str]:
             if not os.path.isfile(os.path.join(cat_dir, fname)):
                 files = {}
                 break
-            files[key] = f"{primary}/{CATEGORY}/{fname}"
+            files[key] = f"{primary}/{category}/{fname}"
             if isinstance(mirror, str) and mirror:
-                files[f"{key}_mirror"] = f"{mirror}/{CATEGORY}/{fname}"
+                files[f"{key}_mirror"] = f"{mirror}/{category}/{fname}"
     if files:
-        cascade[CATEGORY] = {"unique": count, "criterion": CRITERION, "files": files}
+        cascade[category] = {"unique": count, "criterion": criterion, "files": files}
     else:
-        cascade.pop(CATEGORY, None)
+        cascade.pop(category, None)
     if cascade:
         doc["cascade_categories"] = cascade
     else:
