@@ -31,13 +31,20 @@
 
 ## 🚀 Начните отсюда — скопируйте одну строку
 
-**Top 100** — кратчайший путь к работающему соединению: это список `verified`,
-отсортированный по медианной задержке и обрезанный на 100 самых быстрых. Он достаточно
-мал, чтобы импортироваться куда угодно, и каждая запись в нём уже трижды ответила на
-реальный запрос.
+**Top 100** — кратчайший путь к работающему соединению: одна строка на сервер, каждая запись
+уже трижды ответила на реальный запрос, а первыми идут серверы, до которых доходят сети
+**внутри Ирана**. Операторы и диапазоны адресов чередуются, поэтому блокировка одного
+провайдера не выводит из строя весь список.
 
 ```text
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
+```
+
+**Вы в Иране?** Берите `iran` — только проверенные серверы, до которых иранские сети
+действительно дошли:
+
+```text
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt
 ```
 
 Нужно больше 100 серверов? Возьмите полный список `verified` — тот же стандарт
@@ -131,20 +138,21 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 
 ## 🎛️ Выберите категорию (tier)
 
-Каждый запуск публикует восемь категорий. Это не разные источники — это **один и тот же
+Каждый запуск публикует девять категорий. Это не разные источники — это **один и тот же
 пул, отфильтрованный по тому, сколько есть доказательств, что конфиг действительно
 работает**.
 
 | Категория | Кто попадает | Текст | Base64 | Clash | Sing-box |
 |:--|:--|:--:|:--:|:--:|:--:|
-| 🏆 **`verified`** | прошёл реальный запрос через прокси во **всех 3** раундах — *рекомендуется* | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/singbox.json) |
+| 🏆 **`verified`** | прошёл реальный запрос через прокси во **всех 3** раундах; одна строка на сервер, доступные из Ирана — первыми — *рекомендуется* | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/singbox.json) |
+| 🇮🇷 **`iran`** | `verified` **и** сети **внутри Ирана** доходят до сервера: TCP-соединение, а из домашних сетей — TLS-рукопожатие с SNI самого конфига, **и** он передал 500 КБ. Провайдеры фильтруют по-разному: сервер, открытый в одной сети, может быть закрыт в вашей. Пока показаний нет, категория отсутствует | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/singbox.json) |
 | ⚡ **`fast`** | `verified` **и** медианная задержка `< 800 мс` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **и** forward secrecy, **и** ссылка не отключает проверку сертификата | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **и** в **обоих** раундах Google-теста дошёл до gstatic, YouTube и Play (`generate_204`), до репозитория Google Maven **и до Gemini** (не заблокирован, без CAPTCHA), **и** сам Google относит выход к стране, где доступен Gemini — измерено с раннера CI; ваш аккаунт Google тоже должен соответствовать требованиям. Отсутствует в запуске, где тест не удалось провести | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
 | 🔵 **`meta`** | специально для **[Muse](https://muse.ai/)** и сервисов Meta: `verified` **и** в **обоих** раундах Meta-теста дошёл до Muse, Meta AI, Facebook, Instagram и WhatsApp Web, **и** сама Meta относит выход к стране, где доступен Muse — измерено с раннера CI; Muse — для лиц старше 18 лет, и ваш аккаунт Meta тоже должен соответствовать требованиям | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
 | 🌐 **`all`** | всё, с дедупликацией — самый большой список, в основном непроверенный | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
-| 📦 **`heavy`** | только 5 объёмных источников | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
-| ⭐ **`light`** | только 8 отобранных источников, прошедших тест скорости | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
+| 📦 **`heavy`** | только 3 объёмных источника | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
+| ⭐ **`light`** | только 10 отобранных источников, прошедших тест скорости | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
 
 **Какой формат?** `configs_base64.txt` — классический формат подписки и самый безопасный
 выбор по умолчанию. `configs.txt` — тот же список без кодирования. `clash.yaml` — готовый
@@ -160,6 +168,12 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/con
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/singbox.json
+
+# ── iran — verified и доступен из сетей внутри Ирана ───────────────────────────
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/clash.yaml
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/singbox.json
 
 # ── fast — verified и медианная задержка < 800 мс ──────────────────────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt
@@ -203,7 +217,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/config
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json
 
-# ── top 100 — список verified, отсортированный по медианной задержке ───────────
+# ── top 100 — одна строка на сервер, доступные из Ирана — первыми ──────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
 ```
 
@@ -262,7 +276,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/so
 | [`index.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/index.json) | все счётчики, метки времени, ETA следующего обновления и **URL каждого файла** (raw + зеркало) |
 | [`health.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/health.json) | состояние каждого источника, отбраковка конвертеров, гео-статистика и полный отчёт `cascade` |
 | [`state.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/state.json) | скользящая история отдачи каждого источника и решения об автоотключении |
-| [`top100.txt`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt) | 100 verified-конфигов с наименьшей задержкой |
+| [`top100.txt`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt) | 100 verified-серверов, по одной строке, доступные из Ирана — первыми |
 | [`archive/all_broken.txt`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/archive/all_broken.txt) | что было отвергнуто — намеренно оставлено на виду (+ `_base64`, + `heavy_broken*`) |
 
 ## 🪞 Зеркало (jsDelivr) — только если `raw.githubusercontent.com` заблокирован
@@ -415,20 +429,21 @@ mihomo -t -f <file>           # mihomo   v1.19.29
 **Одна ветка — `main`.** Исходный код и публикуемый вывод лежат рядом в ветке по
 умолчанию — именно это видит посетитель, открывший репозиторий.
 
-Машинно-генерируемое, обновляется каждый запуск (**54 файла**):
+Машинно-генерируемое, обновляется каждый запуск (**58 файлов**):
 
 ```
 verified/   configs.txt · configs_base64.txt · clash.yaml · singbox.json   прошли все 3 раунда L3
+iran/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + доступен из сетей Ирана
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + медиана < 800 мс
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + forward secrecy
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + сервисы Google + Gemini (gstatic · YouTube · Play · Maven · Gemini)
 meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + сервисы Meta + страна с Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp)
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy, с дедупликацией
-heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   5 объёмных источников
-light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   8 отобранных источников
+heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   3 объёмных источника
+light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   10 отобранных источников
 protocols/  vless.txt · vmess.txt · trojan.txt · … (+ *_base64.txt)        выделено из all/
 archive/    all_broken.txt · heavy_broken.txt (+ _base64)                  что было отвергнуто
-top100.txt  100 verified-конфигов с наименьшей задержкой
+top100.txt  100 verified-серверов, доступные из Ирана — первыми
 index.json  количества · метки времени · разбивка по протоколам · URL каждого файла
 health.json состояние каждого источника · отбраковка конвертеров · гео · полный отчёт каскада
 state.json  скользящая история отдачи источников и решения об автоотключении
@@ -603,11 +618,13 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/health.json
 }
 ```
 
-Три детали, которые стоит знать:
+Четыре детали, которые стоит знать:
 
 - **`exit_country`** — это страна, из которой шёл *тест*, и это самая важная оговорка при
   чтении любого показателя успешности. Записываются только `loc` и `colo`; IP-адрес
   раннера намеренно никогда не публикуется.
+- **`iran`** считает, до скольких серверов verified дошли сети внутри Ирана (`open`), до
+  скольких не дошли (`blocked`) и о скольких ещё не спрашивали (`unknown`).
 - **`dropped`** называет причину отклонения каждого конфига, поэтому источник, начавший
   выдавать мусор, становится виден сразу, а не просто молча уменьшает вывод.
 - **`per_run_ok` против `stable`** прямо показывает нестабильность. `stable` считает
@@ -636,7 +653,10 @@ sing-box), поиск по всем проверенным конфигам, п�
 2. **Очистка** — отбрасываются пустышки и структурно битые записи (нулевой UUID,
    `App not supported`, пустые proxies, немаршрутизируемые серверы).
 3. **Дедупликация** — отпечаток идентичности сервера с учётом CDN, поэтому хост за
-   меняющимися IP CDN сводится к одной записи, а не появляется десятки раз.
+   меняющимися IP CDN сводится к одной записи, а не появляется десятки раз. Строки, которые
+   отличаются только параметрами, которые ни один клиент не отправляет, — одно соединение, а в
+   проверенных категориях остаётся одна строка на сервер, даже если он указан и по имени, и по
+   адресу.
 4. **Брендинг** — каждый remark переписывается в `{CC} {flag} | @Raydikalx | {id}` с
    `{id}`, производным от содержимого, и меткой страны, привязанной к endpoint'у.
 5. **Конвертация** — трансляция схемы под каждый клиент со строгой проверкой полей: белые
@@ -648,8 +668,13 @@ sing-box), поиск по всем проверенным конфигам, п�
 6. **Проверка** — `sing-box check` + `mihomo -t` для каждого сгенерированного файла.
    **Любая ошибка прерывает запуск.**
 7. **Тест** — каскад L0→L3 реально подключается через прокси, три раза, и строит
-   `verified/`, `fast/`, `secure/` и `top100.txt`.
-8. **Публикация** — коммит rolling-squash в `main` плюс сброс кэша jsDelivr.
+   `verified/`, `iran/`, `fast/`, `secure/` и `top100.txt`.
+8. **Спросить Иран** — тесты идут из США, где не видно, что фильтруется в Иране. Поэтому у
+   публичных измерительных точек внутри Ирана ([check-host.net](https://check-host.net),
+   [globalping.io](https://globalping.io)) спрашивают, до каких серверов они доходят.
+   Отправляются только адреса, порты и имена SNI; показания хранятся сутки и обновляются по
+   очереди.
+9. **Публикация** — коммит rolling-squash в `main` плюс сброс кэша jsDelivr.
 
 ## ⏱️ Надёжное расписание ~15 минут
 
@@ -680,7 +705,7 @@ Cron в `schedule:` у GitHub работает «по возможности» �
 ## 🙌 Источники
 
 Спасибо каждому мейнтейнеру вышестоящих источников — mahdibland, peasoft, mahsanet,
-barry-far, roosterkid, 4n0nymou3, ALIILAPRO, Epodonios, V2RAYCONFIGSPOOL,
+barry-far, roosterkid, 4n0nymou3, ALIILAPRO, indelingDanil, BIN-Network, Epodonios, V2RAYCONFIGSPOOL,
 ShadowException, w1770946466 и другим. Этот репозиторий только агрегирует,
 дедуплицирует, проверяет и тестирует общедоступные конфиги. Полный актуальный список
 вместе с состоянием каждого источника лежит в

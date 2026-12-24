@@ -99,7 +99,7 @@
     "title": "The config explorer.",
     "sub": "Every verified config, readable at a glance — filter, copy one, or show it as a QR code.",
     "wsTitle": "Verified configs",
-    "wsSub": "Passed all 3 rounds · fastest first",
+    "wsSub": "Passed all 3 rounds · reachable from Iran first",
     "waiting": "LOADING",
     "search": "Search",
     "searchPh": "Search host, IP, port, SNI…",
@@ -112,7 +112,7 @@
     "clear": "Clear filters",
     "copyFiltered": "Copy filtered",
     "matching": "matching configs",
-    "sorted": "Order = median delay measured from the runner",
+    "sorted": "Order = reachable from Iran first, then steadiness and delay",
     "thProtocol": "PROTOCOL",
     "thServer": "SERVER",
     "thLocation": "LOCATION",
@@ -180,7 +180,7 @@
       ],
       [
         "Which list should I use?",
-        "Start with Verified. Fast is the verified configs whose median delay was under the threshold, and Secure keeps only verified configs with forward secrecy and certificate validation left on. The All / Heavy / Light pools are much larger but mostly untested."
+        "Start with Verified, or with Iran if you are there: it keeps only the verified servers that networks inside Iran could reach. Fast is the verified configs whose median delay was under the threshold, and Secure keeps only verified configs with forward secrecy and certificate validation left on. The All / Heavy / Light pools are much larger but mostly untested."
       ],
       [
         "How is a config verified?",
@@ -192,7 +192,7 @@
       ],
       [
         "Will these configs work on my network?",
-        "Not necessarily. Tests run from the runner location shown on this page. Filtering differs by country and ISP, so a verified config proves it works from there, not from everywhere."
+        "Not necessarily. Tests run from the runner location shown on this page. Filtering differs by country and ISP, so a verified config proves it works from there, not from everywhere. The Iran list adds a second check: measurement points inside Iran must be able to reach the server."
       ],
       [
         "Is it safe? Can the server see my traffic?",
@@ -239,9 +239,10 @@
     "fastFoot": "Verified, median < {ms} ms",
     "configs": "{n} configs",
     "verifiedDesc": "Passed a real request in all 3 rounds. Recommended for everyone.",
+    "iranDesc": "Verified, and networks inside Iran could reach the server. Providers filter differently, so one that is open elsewhere may be closed on yours.",
     "fastDesc": "Verified and median delay under {ms} ms. Best for speed.",
     "secureDesc": "Verified, forward secrecy, certificate validation left on. Best for privacy.",
-    "top100Desc": "The 100 fastest verified configs. A short, light list.",
+    "top100Desc": "100 verified servers, one line each, reachable from Iran first. A short, light list.",
     "metaDesc": "Verified, reaches Muse, Meta AI, Facebook, Instagram and WhatsApp, and Meta itself places it in a country where Muse is offered. Muse is for adults (18+).",
     "allDesc": "Everything collected, deduplicated. Largest list — mostly untested.",
     "heavyDesc": "Only the high-volume upstream sources. Untested.",
@@ -249,6 +250,7 @@
     "countryDesc": "Verified configs whose server is in {name}.",
     "protocolDesc": "Every unique {name} config from the pool. Not tested.",
     "tVerified": "Verified",
+    "tIran": "Iran",
     "tFast": "Fast",
     "tSecure": "Secure",
     "tTop100": "Top 100",

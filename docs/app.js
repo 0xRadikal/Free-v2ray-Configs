@@ -211,6 +211,7 @@
   var FILE_OF = { base64: 'configs_base64.txt', txt: 'configs.txt', clash: 'clash.yaml', singbox: 'singbox.json' };
   var TIERS = {
     verified: { group: 'rec', label: 'tVerified', desc: 'verifiedDesc', tested: true },
+    iran: { group: 'rec', label: 'tIran', desc: 'iranDesc', tested: true },
     fast: { group: 'rec', label: 'tFast', desc: 'fastDesc', tested: true },
     secure: { group: 'rec', label: 'tSecure', desc: 'secureDesc', tested: true },
     top100: { group: 'rec', label: 'tTop100', desc: 'top100Desc', tested: true },

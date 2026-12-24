@@ -31,12 +31,19 @@
 
 ## 🚀 Start here — copy one line
 
-**The Top 100** is the shortest path to a working connection: it is the `verified` list
-sorted by median delay and cut at the 100 fastest, so it is small enough to import
-anywhere and every entry already answered a real request three times.
+**The Top 100** is the shortest path to a working connection: one line per server, every
+entry already answered a real request three times, and servers that networks **inside Iran**
+can reach come first. Operators and address ranges take turns, so one blocked provider never
+takes the whole list down with it.
 
 ```text
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
+```
+
+**In Iran?** Take `iran` — only verified servers that Iranian networks could actually reach:
+
+```text
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt
 ```
 
 Want more than 100 servers? Take the full verified list instead — same standard of proof,
@@ -128,19 +135,20 @@ not necessarily from your network.
 
 ## 🎛️ Choose a tier
 
-Eight tiers are published every run. They are not different sources — they are the **same
+Nine tiers are published every run. They are not different sources — they are the **same
 pool, filtered by how much evidence there is that a config actually works**.
 
 | Tier | What gets in | Plain | Base64 | Clash | Sing-box |
 |:--|:--|:--:|:--:|:--:|:--:|
-| 🏆 **`verified`** | passed a real proxied request in **all 3** rounds — *recommended* | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/singbox.json) |
+| 🏆 **`verified`** | passed a real proxied request in **all 3** rounds, one line per server, reachable from Iran first — *recommended* | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/singbox.json) |
+| 🇮🇷 **`iran`** | `verified` **and** networks **inside Iran** can reach the server: a TCP connection, and from home networks the TLS handshake with the config's own SNI, **and** it carried a 500 kB download. Providers filter differently, so a server open on one network can be closed on yours. Absent until there are readings | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/singbox.json) |
 | ⚡ **`fast`** | `verified` **and** median delay `< 800 ms` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **and** forward secrecy, **and** the link does not disable cert validation | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **and**, in **both** Google rounds, reached gstatic, YouTube and Play (`generate_204`), the Google Maven repo **and Gemini** (not blocked, not CAPTCHA-flagged), **and** Google itself places the exit in a country where Gemini is offered — measured from the CI runner; your Google account must also be eligible. Absent in a round where the test could not run | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
 | 🔵 **`meta`** | made for **[Muse](https://muse.ai/)** and Meta's apps: `verified` **and**, in **both** Meta rounds, reached Muse, Meta AI, Facebook, Instagram and WhatsApp Web, **and** Meta itself places the exit in a country where Muse is offered — measured from the CI runner; Muse is 18+ and your Meta account must also be eligible | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
 | 🌐 **`all`** | everything, deduplicated — largest list, mostly untested | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
-| 📦 **`heavy`** | the 5 high-volume upstreams only | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
-| ⭐ **`light`** | the 8 curated / speed-tested upstreams only | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
+| 📦 **`heavy`** | the 3 high-volume upstreams only | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
+| ⭐ **`light`** | the 10 curated / speed-tested upstreams only | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
 
 **Which format?** `configs_base64.txt` is the classic subscription format and the safest
 default. `configs.txt` is the same list unencoded. `clash.yaml` is a full mihomo/Clash
@@ -155,6 +163,12 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/con
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/singbox.json
+
+# ── iran — verified and reachable from networks inside Iran ─────────────────────
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/clash.yaml
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/singbox.json
 
 # ── fast — verified and median delay < 800 ms ──────────────────────────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt
@@ -198,7 +212,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/config
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json
 
-# ── top 100 — the verified list, sorted by median delay ────────────────────────
+# ── top 100 — one line per server, reachable from Iran first ───────────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
 ```
 
@@ -257,7 +271,7 @@ authoritative, always-current list of protocol files that exist right now is the
 | [`index.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/index.json) | every counter, timestamp, next-update ETA and **every file URL** (raw + mirror) |
 | [`health.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/health.json) | per-source health, converter drops, geo stats, and the full `cascade` test report |
 | [`state.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/state.json) | rolling per-source yield history and auto-disable decisions |
-| [`top100.txt`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt) | the 100 lowest-latency verified configs |
+| [`top100.txt`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt) | 100 verified servers, one line each, reachable from Iran first |
 | [`archive/all_broken.txt`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/archive/all_broken.txt) | what was rejected, and kept visible on purpose (+ `_base64`, + `heavy_broken*`) |
 
 ## 🪞 Mirror (jsDelivr) — only if `raw.githubusercontent.com` is blocked
@@ -404,20 +418,21 @@ stay stable between updates instead of being reshuffled every 15 minutes.
 **One branch — `main`.** Source code and published output live side by side on the
 default branch, which is exactly what a visitor sees when they open the repository.
 
-Machine-generated, refreshed every run (**54 files**):
+Machine-generated, refreshed every run (**58 files**):
 
 ```
 verified/   configs.txt · configs_base64.txt · clash.yaml · singbox.json   passed all 3 L3 rounds
+iran/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + reachable from networks inside Iran
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + median < 800ms
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + forward secrecy
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Google services + Gemini (gstatic · YouTube · Play · Maven · Gemini)
 meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Meta services + a Muse country (Muse · Meta AI · Facebook · Instagram · WhatsApp)
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy, deduplicated
-heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   5 high-volume upstreams
-light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   8 curated upstreams
+heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   3 high-volume upstreams
+light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   10 curated upstreams
 protocols/  vless.txt · vmess.txt · trojan.txt · … (+ *_base64.txt)        split out of all/
 archive/    all_broken.txt · heavy_broken.txt (+ _base64)                  what was rejected
-top100.txt  the 100 lowest-latency verified configs
+top100.txt  100 verified servers, one line each, reachable from Iran first
 index.json  counts · timestamps · protocol breakdown · every file URL
 health.json per-source health · converter drops · geo · the full cascade report
 state.json  rolling per-source yield history and auto-disable decisions
@@ -549,7 +564,7 @@ primary + CDN mirror), and a `link_policy` block stating which one to prefer and
 
 The three always-present categories (`all` / `heavy` / `light`) live under `categories`.
 The verification cascade is published separately under **`cascade_categories`**
-(`verified` / `fast` / `secure` / `google` / `meta`) plus a top-level **`top100`** block,
+(`verified` / `iran` / `fast` / `secure` / `google` / `meta`) plus a top-level **`top100`** block,
 each carrying a one-line machine-readable `criterion` next to its file URLs. They are a separate key on
 purpose: the cascade runs after the main build and is allowed to be skipped, so anything
 that iterates `categories` keeps working unchanged.
@@ -604,11 +619,13 @@ abridged:
 }
 ```
 
-Three details worth knowing:
+Four details worth knowing:
 
 - **`exit_country`** is the country the *test* ran from — the single most important
   caveat when reading any success rate. Only `loc` and `colo` are recorded; the runner's
   IP address is deliberately never published.
+- **`iran`** counts how many verified servers networks inside Iran could reach (`open`), could
+  not reach (`blocked`), or have not been asked about yet (`unknown`).
 - **`dropped`** names the reason each config was rejected, so a source that starts
   emitting garbage becomes visible instead of just quietly shrinking the output.
 - **`per_run_ok` vs `stable`** shows flakiness directly. `stable` counts only configs
@@ -639,7 +656,9 @@ The full technical dashboard (cascade, converter drops, geo resolution) lives at
 2. **Clean** — drop dummy and structurally broken entries (zero UUID,
    `App not supported`, empty proxies, unroutable servers).
 3. **Dedup** — a CDN-aware server-identity fingerprint, so a host behind rotating CDN IPs
-   collapses to a single entry instead of appearing dozens of times.
+   collapses to a single entry instead of appearing dozens of times. Lines that differ only
+   in parameters no client ever sends are one connection, and the tested tiers keep one line
+   per server even when it is listed both by name and by address.
 4. **Brand** — every remark rewritten to `{CC} {flag} | @Raydikalx | {id}` with a
    content-derived `{id}` and an endpoint-locked country label.
 5. **Convert** — per-client schema translation with strict field validation: cipher
@@ -650,8 +669,12 @@ The full technical dashboard (cascade, converter drops, geo resolution) lives at
 6. **Verify** — `sing-box check` + `mihomo -t` on every generated file. **Any failure
    aborts the run.**
 7. **Test** — the L0→L3 cascade actually connects through the proxies, three times, and
-   builds `verified/`, `fast/`, `secure/` and `top100.txt`.
-8. **Publish** — rolling-squash commit to `main`, plus a jsDelivr purge.
+   builds `verified/`, `iran/`, `fast/`, `secure/` and `top100.txt`.
+8. **Ask Iran** — the tests run in the US, where nothing shows what is filtered in Iran. So
+   public measurement points inside Iran ([check-host.net](https://check-host.net),
+   [globalping.io](https://globalping.io)) are asked which servers they can reach. Only
+   addresses, ports and SNI names are sent; readings are kept for a day and refreshed in turn.
+9. **Publish** — rolling-squash commit to `main`, plus a jsDelivr purge.
 
 ## ⏱️ Reliable ~15-minute scheduling
 
@@ -681,10 +704,10 @@ periods. To hold a steady cadence anyway, this repository uses **three layers**:
 ## 🙌 Sources
 
 Thanks to every upstream maintainer. The **13 sources currently aggregated** come from
-iampedii, 4n0nymou3, mahsanet, ALIILAPRO, Au1rxx, Danialsamadi, LalatinaHub, roosterkid, barry-far,
-ShadowException, Delta-Kronecker and Epodonios. Thanks also to V2RAYCONFIGSPOOL,
-whose 9 feeds were removed on 2026-10-15 only because the upstream repository no
-longer exists (every URL and the GitHub API return 404).
+iampedii, 4n0nymou3, mahsanet, ALIILAPRO, Au1rxx, Danialsamadi, LalatinaHub, indelingDanil,
+BIN-Network, roosterkid, barry-far and ShadowException. Thanks also to V2RAYCONFIGSPOOL,
+Delta-Kronecker and Epodonios, whose feeds were removed only because the upstream
+repositories no longer exist (every URL and the GitHub API return 404).
 
 Equally sincere thanks to the maintainers whose feeds this repository **used to** include
 — mahdibland, peasoft and w1770946466. They were retired on 2026-08-27 purely on

@@ -31,11 +31,18 @@
 
 ## 🚀 从这里开始 —— 复制一行就够了
 
-**Top 100** 是通往可用连接的最短路径：它是 `verified` 列表按中位延迟排序后取最快的 100
-条，小到可以导入任何客户端，而且每一条都已经三次回应过真实请求。
+**Top 100** 是通往可用连接的最短路径：每台服务器只占一行，每一条都已经三次回应过真实请求，
+而且**伊朗境内**网络能够连上的服务器排在最前。各运营方与各地址段轮流入选，因此某一家被封锁
+时不会拖垮整份列表。
 
 ```text
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
+```
+
+**身在伊朗？** 请用 `iran` —— 只包含伊朗网络确实连得上的已验证服务器：
+
+```text
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt
 ```
 
 想要超过 100 个服务器？那就取完整的 verified 列表 —— 同样的证据标准，只是更长：
@@ -126,19 +133,20 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 
 ## 🎛️ 选择一个档位（tier）
 
-每次运行都会发布八个档位。它们不是不同的来源 —— 而是**同一个池子，按「有多少证据表明
+每次运行都会发布九个档位。它们不是不同的来源 —— 而是**同一个池子，按「有多少证据表明
 这个配置真的能用」过滤出来的结果**。
 
 | 档位 | 什么样的配置能进 | 纯文本 | Base64 | Clash | Sing-box |
 |:--|:--|:--:|:--:|:--:|:--:|
-| 🏆 **`verified`** | 在**全部 3** 轮中都通过了经由代理的真实请求 —— *推荐* | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/singbox.json) |
+| 🏆 **`verified`** | 在**全部 3** 轮中都通过了经由代理的真实请求；每台服务器一行，伊朗可达者在前 —— *推荐* | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/singbox.json) |
+| 🇮🇷 **`iran`** | `verified` **且****伊朗境内**的网络能连上该服务器：TCP 连接，以及从家庭网络用配置自身的 SNI 完成 TLS 握手，**且**成功传输了 500 kB。各运营商的过滤不同：在一个网络上可用的服务器在你的网络上可能被封。尚无测量结果时该档位不存在 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/singbox.json) |
 | ⚡ **`fast`** | `verified` **且**中位延迟 `< 800 毫秒` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **且**具备前向保密，**且**链接没有关闭证书校验 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **且**在**两轮** Google 测试中都能访问 gstatic、YouTube、Play（`generate_204`）、Google Maven 仓库**以及 Gemini**（未被封锁、未被要求验证码），**且** Google 自身将出口判定在提供 Gemini 的国家/地区 —— 从 CI 运行器测得；您的 Google 账号也须符合条件。测试未能运行的那一轮不会发布 | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
 | 🔵 **`meta`** | 专为 **[Muse](https://muse.ai/)** 与 Meta 服务准备：`verified` **且**在**两轮** Meta 测试中都能访问 Muse、Meta AI、Facebook、Instagram 与 WhatsApp Web，**且** Meta 自身将出口判定在提供 Muse 的国家/地区 —— 从 CI 运行器测得；Muse 仅限 18 岁以上，您的 Meta 账号也须符合条件 | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
 | 🌐 **`all`** | 全部内容，已去重 —— 列表最大，但大部分未经测试 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
-| 📦 **`heavy`** | 只含 5 个大量上游 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
-| ⭐ **`light`** | 只含 8 个精选 / 经过测速的上游 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
+| 📦 **`heavy`** | 只含 3 个大量上游 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
+| ⭐ **`light`** | 只含 10 个精选 / 经过测速的上游 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
 
 **该用哪种格式？** `configs_base64.txt` 是经典的订阅格式，也是最稳妥的默认选择。
 `configs.txt` 是同一份列表的未编码版本。`clash.yaml` 是完整的 mihomo/Clash 配置文件；
@@ -153,6 +161,12 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/con
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/singbox.json
+
+# ── iran —— verified 且可从伊朗境内网络访问 ─────────────────────────────────────
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/clash.yaml
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/singbox.json
 
 # ── fast —— verified 且中位延迟 < 800 毫秒 ──────────────────────────────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt
@@ -196,7 +210,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/config
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json
 
-# ── top 100 —— verified 列表按中位延迟排序 ──────────────────────────────────────
+# ── top 100 —— 每台服务器一行，伊朗可达者在前 ──────────────────────────────────
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
 ```
 
@@ -254,7 +268,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/so
 | [`index.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/index.json) | 全部计数器、时间戳、下次更新预计时间，以及**每个文件的 URL**（raw + 镜像） |
 | [`health.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/health.json) | 逐源健康状况、转换器丢弃数、地理统计，以及完整的 `cascade` 测试报告 |
 | [`state.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/state.json) | 逐源产出量的滚动历史与自动停用决策 |
-| [`top100.txt`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt) | 延迟最低的 100 个 verified 配置 |
+| [`top100.txt`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt) | 100 台 verified 服务器，每台一行，伊朗可达者在前 |
 | [`archive/all_broken.txt`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/archive/all_broken.txt) | 被拒绝的内容，刻意保持可见（另有 `_base64` 与 `heavy_broken*`） |
 
 ## 🪞 镜像（jsDelivr）—— 仅在 `raw.githubusercontent.com` 被封锁时使用
@@ -395,20 +409,21 @@ mihomo -t -f <file>           # mihomo   v1.19.29
 **只有一个分支 —— `main`。** 源代码与发布出来的产物并列放在默认分支上，这正是访客打开
 仓库时看到的内容。
 
-机器生成、每次运行都会刷新（**54 个文件**）：
+机器生成、每次运行都会刷新（**58 个文件**）：
 
 ```
 verified/   configs.txt · configs_base64.txt · clash.yaml · singbox.json   通过全部 3 轮 L3
+iran/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + 可从伊朗境内网络访问
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + 中位 < 800ms
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + 前向保密
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Google 服务 + Gemini（gstatic · YouTube · Play · Maven · Gemini）
 meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Meta 服务 + 提供 Muse 的国家/地区（Muse · Meta AI · Facebook · Instagram · WhatsApp）
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy，已去重
-heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   5 个大量上游
-light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   8 个精选上游
+heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   3 个大量上游
+light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   10 个精选上游
 protocols/  vless.txt · vmess.txt · trojan.txt · … (+ *_base64.txt)        从 all/ 拆分
 archive/    all_broken.txt · heavy_broken.txt (+ _base64)                  被拒绝的内容
-top100.txt  延迟最低的 100 个 verified 配置
+top100.txt  100 台 verified 服务器，伊朗可达者在前
 index.json  各项数量 · 时间戳 · 协议分布 · 每个文件的 URL
 health.json 逐源健康状况 · 转换器丢弃 · 地理信息 · 完整的级联报告
 state.json  逐源产出量的滚动历史与自动停用决策
@@ -566,10 +581,12 @@ README。下面是上面那次快照的对应块（已精简）：
 }
 ```
 
-三个值得知道的细节：
+四个值得知道的细节：
 
 - **`exit_country`** 是*测试*所在的国家 —— 这是解读任何成功率时最重要的保留条件。只
   记录 `loc` 和 `colo`；runner 的 IP 地址刻意从不公布。
+- **`iran`** 统计伊朗境内网络能连上（`open`）、连不上（`blocked`）以及尚未询问（`unknown`）的
+  verified 服务器数量。
 - **`dropped`** 说明每个配置被拒绝的原因，因此某个源开始输出垃圾时会立刻可见，而不是
   让产出无声地缩水。
 - **`per_run_ok` 与 `stable` 的对比**直接展示抖动程度。`stable` 只统计通过了*每一*轮的
@@ -595,7 +612,8 @@ jsDelivr 镜像。字体与二维码库均自托管：没有 CDN、没有追踪�
 2. **清洗** —— 丢弃假的以及结构上损坏的记录（全零 UUID、`App not supported`、空
    proxies、不可路由的服务器）。
 3. **去重** —— 支持 CDN 识别的服务器身份指纹，因此位于轮换 CDN IP 之后的主机会收敛为
-   一条记录，而不是出现几十次。
+   一条记录，而不是出现几十次。只在任何客户端都不会发送的参数上有差别的行，视为同一个连接；
+   经过测试的档位中每台服务器只保留一行，即使它同时以域名和 IP 出现。
 4. **命名** —— 每个备注都被重写为 `{CC} {flag} | @Raydikalx | {id}`，`{id}` 由内容派生，
    国家标签锁定到端点。
 5. **转换** —— 按客户端做 schema 翻译，并严格校验字段：加密方式白名单、SS-2022 密钥
@@ -605,8 +623,11 @@ jsDelivr 镜像。字体与二维码库均自托管：没有 CDN、没有追踪�
 6. **校验** —— 对每个生成文件执行 `sing-box check` + `mihomo -t`。**任何失败都会中止本
    次运行。**
 7. **测试** —— L0→L3 级联真的经由这些代理去连接，跑三次，并据此构建 `verified/`、
-   `fast/`、`secure/` 与 `top100.txt`。
-8. **发布** —— 向 `main` 做滚动压缩提交，并清除 jsDelivr 缓存。
+   `iran/`、`fast/`、`secure/` 与 `top100.txt`。
+8. **询问伊朗** —— 测试在美国运行，那里看不出哪些在伊朗被过滤。因此会向伊朗境内的公共测量点
+   （[check-host.net](https://check-host.net)、[globalping.io](https://globalping.io)）询问能连上
+   哪些服务器。只发送地址、端口和 SNI；结果保留一天并轮流刷新。
+9. **发布** —— 向 `main` 做滚动压缩提交，并清除 jsDelivr 缓存。
 
 ## ⏱️ 可靠的约 15 分钟调度
 
@@ -635,7 +656,7 @@ GitHub 的 `schedule:` cron 是尽力而为的，在繁忙时段经常被延迟�
 ## 🙌 数据来源
 
 感谢每一位上游维护者 —— mahdibland、peasoft、mahsanet、barry-far、roosterkid、
-4n0nymou3、ALIILAPRO、Epodonios、V2RAYCONFIGSPOOL、ShadowException、w1770946466
+4n0nymou3、ALIILAPRO、indelingDanil、BIN-Network、Epodonios、V2RAYCONFIGSPOOL、ShadowException、w1770946466
 以及其他人。本仓库只做聚合、去重、校验与测试，处理的都是公开可得的配置。完整且当前的
 列表连同逐源健康状况都在
 [`health.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/health.json)
