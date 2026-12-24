@@ -262,6 +262,39 @@ authoritative, always-current list of protocol files that exist right now is the
 
 </details>
 
+<a name="-by-country-and-tunnels"></a>
+
+## 🌍 By country, and tunnels
+
+**`Countries/`** groups the verified configs by the country your traffic **comes out in** —
+the one websites see. The exit address is measured during the test; the registered location
+of the server does not count. One file per country, listed in
+[`Countries/index.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/index.json):
+
+```text
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt
+```
+
+**`Tunnels/`** lists servers you enter **inside a filtered country** and that come out
+**abroad**: in through Russia, out in the Netherlands; in through Iran, out in Germany. Your
+own connection stays domestic, and the server carries the traffic across the border. One file
+per entry country, listed in [`Tunnels/index.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Tunnels/index.json). Each
+name shows the way: `DE 🇩🇪 | @Raydikalx | IR➜DE 372CA7`.
+
+| Every tunnel | is checked by |
+|:--|:--|
+| stands in that country | the connection time from inside the country, against Germany |
+| comes out in another one | the exit address seen during the test |
+| works | at least 2 of 3 real requests, 15 s each — the test reaches it from the US, a detour its users do not have |
+
+Working public tunnels are rare. If there is none for a country right now, its file is absent.
+Servers that accept only visitors from their own country cannot be tested from outside, so
+they are not listed.
+
+**A bank or local app refuses to open?** It sees the exit country, and a tunnel does not change
+that. Let the app go around the VPN: in v2rayNG *Per-app settings → Enable per-app → Bypass
+Mode* and tick it, or *Routing Settings → Import predefined rulesets → Iran Whitelist*.
+
 <a name="-machine-readable-metadata"></a>
 
 ## 🧭 Machine-readable metadata
@@ -411,6 +444,10 @@ Every remark is rewritten to `{CC} {flag} | @Raydikalx | {id}`, where `{id}` is
 list**. The same server therefore always gets the same tag, so your client's entry names
 stay stable between updates instead of being reshuffled every 15 minutes.
 
+`{CC}` is the country your traffic **comes out in** for every tested list. The raw pools
+(`all`, `heavy`, `light`, `protocols/`) have not been tested, so there it is only the country
+of the server's address.
+
 ---
 
 # 🗂️ Repository layout
@@ -418,7 +455,7 @@ stay stable between updates instead of being reshuffled every 15 minutes.
 **One branch — `main`.** Source code and published output live side by side on the
 default branch, which is exactly what a visitor sees when they open the repository.
 
-Machine-generated, refreshed every run (**58 files**):
+Machine-generated, refreshed every run (**58 files**, plus one per country):
 
 ```
 verified/   configs.txt · configs_base64.txt · clash.yaml · singbox.json   passed all 3 L3 rounds
@@ -431,6 +468,8 @@ all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   li
 heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   3 high-volume upstreams
 light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   10 curated upstreams
 protocols/  vless.txt · vmess.txt · trojan.txt · … (+ *_base64.txt)        split out of all/
+Countries/  index.json + one .txt per exit country                         verified, by where the traffic comes out
+Tunnels/    index.json + one .txt per entry country                        in inside a filtered country, out abroad
 archive/    all_broken.txt · heavy_broken.txt (+ _base64)                  what was rejected
 top100.txt  100 verified servers, one line each, reachable from Iran first
 index.json  counts · timestamps · protocol breakdown · every file URL
@@ -619,13 +658,15 @@ abridged:
 }
 ```
 
-Four details worth knowing:
+Five details worth knowing:
 
 - **`exit_country`** is the country the *test* ran from — the single most important
   caveat when reading any success rate. Only `loc` and `colo` are recorded; the runner's
   IP address is deliberately never published.
 - **`iran`** counts how many verified servers networks inside Iran could reach (`open`), could
   not reach (`blocked`), or have not been asked about yet (`unknown`).
+- **`exits`** counts how many verified configs showed their exit address (`known`), and how
+  many of them come out in another country than the server's address suggests.
 - **`dropped`** names the reason each config was rejected, so a source that starts
   emitting garbage becomes visible instead of just quietly shrinking the output.
 - **`per_run_ok` vs `stable`** shows flakiness directly. `stable` counts only configs
@@ -660,7 +701,8 @@ The full technical dashboard (cascade, converter drops, geo resolution) lives at
    in parameters no client ever sends are one connection, and the tested tiers keep one line
    per server even when it is listed both by name and by address.
 4. **Brand** — every remark rewritten to `{CC} {flag} | @Raydikalx | {id}` with a
-   content-derived `{id}` and an endpoint-locked country label.
+   content-derived `{id}`. The country is the server's address here; once a config has passed
+   the test, it is the measured exit.
 5. **Convert** — per-client schema translation with strict field validation: cipher
    whitelists, SS-2022 key lengths, uTLS for REALITY, `short-id` / public-key format
    checks, and full transport emission (`ws` / `grpc` / `h2` / `http` / `httpupgrade` /
@@ -669,12 +711,14 @@ The full technical dashboard (cascade, converter drops, geo resolution) lives at
 6. **Verify** — `sing-box check` + `mihomo -t` on every generated file. **Any failure
    aborts the run.**
 7. **Test** — the L0→L3 cascade actually connects through the proxies, three times, and
-   builds `verified/`, `iran/`, `fast/`, `secure/` and `top100.txt`.
+   builds `verified/`, `iran/`, `fast/`, `secure/`, `Countries/` and `top100.txt`.
 8. **Ask Iran** — the tests run in the US, where nothing shows what is filtered in Iran. So
    public measurement points inside Iran ([check-host.net](https://check-host.net),
    [globalping.io](https://globalping.io)) are asked which servers they can reach. Only
    addresses, ports and SNI names are sent; readings are kept for a day and refreshed in turn.
-9. **Publish** — rolling-squash commit to `main`, plus a jsDelivr purge.
+9. **Prove the tunnels** — servers with an entry inside a filtered country get their own test
+   with more patience, and are listed in `Tunnels/` only when both ends are measured.
+10. **Publish** — rolling-squash commit to `main`, plus a jsDelivr purge.
 
 ## ⏱️ Reliable ~15-minute scheduling
 

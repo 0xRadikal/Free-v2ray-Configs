@@ -259,6 +259,35 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/so
 
 </details>
 
+<a name="-by-country-and-tunnels"></a>
+
+## 🌍 按国家/地区，以及隧道
+
+**`Countries/`** 按流量的**出口**所在国家/地区对 verified 配置分组 —— 也就是网站看到的那个国家/地区。
+出口地址在测试过程中实测得出；服务器的注册地不作数。每个国家/地区一个文件，清单见
+[`Countries/index.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/index.json)：
+
+```text
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt
+```
+
+**`Tunnels/`** 列出入口位于**受过滤国家境内**、出口在**境外**的服务器：从俄罗斯进入、在荷兰出口；从伊朗
+进入、在德国出口。你自己的连接留在境内，由服务器把流量带过边界。每个入口国家/地区一个文件，清单见
+[`Tunnels/index.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Tunnels/index.json)。名称会标明路径：
+`DE 🇩🇪 | @Raydikalx | IR➜DE 372CA7`。
+
+| 每条隧道 | 检验方式 |
+|:--|:--|
+| 确实位于该国家/地区 | 从该国境内测得的连接时间，与德国对比 |
+| 出口在另一个国家/地区 | 测试时看到的出口地址 |
+| 可用 | 3 次真实请求至少成功 2 次，每次限 15 秒 —— 测试从美国发起，其用户并没有这段绕路 |
+
+可用的公共隧道很少。如果某个国家/地区当前没有，对应文件就不存在。只接受本国访问者的服务器无法从外部测试，
+因此不会列出。
+
+**银行或本地应用打不开？** 它看到的是出口国家/地区，隧道不会改变这一点。让该应用绕过 VPN：在 v2rayNG 中依次打开
+*Per-app settings → Enable per-app → Bypass Mode*，然后勾选它。
+
 <a name="-machine-readable-metadata"></a>
 
 ## 🧭 机器可读的元数据
@@ -402,6 +431,9 @@ mihomo -t -f <file>           # mihomo   v1.19.29
 服务器永远得到同一个标签，你客户端里的节点名称在两次更新之间保持稳定，而不会每 15 分钟
 被重新打乱一次。
 
+在所有经过测试的列表中，`{CC}` 是流量的**出口**国家/地区。原始池（`all`、`heavy`、`light`、`protocols/`）
+没有测试过，因此那里只是服务器地址所属的国家/地区。
+
 ---
 
 # 🗂️ 仓库结构
@@ -409,7 +441,7 @@ mihomo -t -f <file>           # mihomo   v1.19.29
 **只有一个分支 —— `main`。** 源代码与发布出来的产物并列放在默认分支上，这正是访客打开
 仓库时看到的内容。
 
-机器生成、每次运行都会刷新（**58 个文件**）：
+机器生成、每次运行都会刷新（**58 个文件**，另加每个国家/地区一个）：
 
 ```
 verified/   configs.txt · configs_base64.txt · clash.yaml · singbox.json   通过全部 3 轮 L3
@@ -422,6 +454,8 @@ all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   li
 heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   3 个大量上游
 light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   10 个精选上游
 protocols/  vless.txt · vmess.txt · trojan.txt · … (+ *_base64.txt)        从 all/ 拆分
+Countries/  index.json + 每个出口国家/地区一个 .txt                         verified，按流量出口分组
+Tunnels/    index.json + 每个入口国家/地区一个 .txt                         入口在受过滤国家境内，出口在境外
 archive/    all_broken.txt · heavy_broken.txt (+ _base64)                  被拒绝的内容
 top100.txt  100 台 verified 服务器，伊朗可达者在前
 index.json  各项数量 · 时间戳 · 协议分布 · 每个文件的 URL
@@ -581,12 +615,14 @@ README。下面是上面那次快照的对应块（已精简）：
 }
 ```
 
-四个值得知道的细节：
+五个值得知道的细节：
 
 - **`exit_country`** 是*测试*所在的国家 —— 这是解读任何成功率时最重要的保留条件。只
   记录 `loc` 和 `colo`；runner 的 IP 地址刻意从不公布。
 - **`iran`** 统计伊朗境内网络能连上（`open`）、连不上（`blocked`）以及尚未询问（`unknown`）的
   verified 服务器数量。
+- **`exits`** 统计有多少 verified 配置看到了出口地址（`known`），以及其中有多少的出口国家/地区与服务器
+  地址所示不同。
 - **`dropped`** 说明每个配置被拒绝的原因，因此某个源开始输出垃圾时会立刻可见，而不是
   让产出无声地缩水。
 - **`per_run_ok` 与 `stable` 的对比**直接展示抖动程度。`stable` 只统计通过了*每一*轮的
@@ -615,7 +651,7 @@ jsDelivr 镜像。字体与二维码库均自托管：没有 CDN、没有追踪�
    一条记录，而不是出现几十次。只在任何客户端都不会发送的参数上有差别的行，视为同一个连接；
    经过测试的档位中每台服务器只保留一行，即使它同时以域名和 IP 出现。
 4. **命名** —— 每个备注都被重写为 `{CC} {flag} | @Raydikalx | {id}`，`{id}` 由内容派生，
-   国家标签锁定到端点。
+   此处的国家/地区取自服务器地址；配置通过测试后，改用实测的出口。
 5. **转换** —— 按客户端做 schema 翻译，并严格校验字段：加密方式白名单、SS-2022 密钥
    长度、REALITY 的 uTLS、`short-id`/公钥格式检查，以及完整的传输层输出（`ws` / `grpc`
    / `h2` / `http` / `httpupgrade` / `xhttp`）。客户端无法表达的条目会被**丢弃，而不是
@@ -623,11 +659,13 @@ jsDelivr 镜像。字体与二维码库均自托管：没有 CDN、没有追踪�
 6. **校验** —— 对每个生成文件执行 `sing-box check` + `mihomo -t`。**任何失败都会中止本
    次运行。**
 7. **测试** —— L0→L3 级联真的经由这些代理去连接，跑三次，并据此构建 `verified/`、
-   `iran/`、`fast/`、`secure/` 与 `top100.txt`。
+   `iran/`、`fast/`、`secure/`、`Countries/` 与 `top100.txt`。
 8. **询问伊朗** —— 测试在美国运行，那里看不出哪些在伊朗被过滤。因此会向伊朗境内的公共测量点
    （[check-host.net](https://check-host.net)、[globalping.io](https://globalping.io)）询问能连上
    哪些服务器。只发送地址、端口和 SNI；结果保留一天并轮流刷新。
-9. **发布** —— 向 `main` 做滚动压缩提交，并清除 jsDelivr 缓存。
+9. **验证隧道** —— 入口在受过滤国家境内的服务器会单独接受更有耐心的测试，只有两端都测量过才会列入
+   `Tunnels/`。
+10. **发布** —— 向 `main` 做滚动压缩提交，并清除 jsDelivr 缓存。
 
 ## ⏱️ 可靠的约 15 分钟调度
 

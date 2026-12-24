@@ -227,6 +227,7 @@
     { id: 'singbox', label: 'fSingbox', desc: 'fSingboxd' }
   ];
   var COUNTRY_FILE = /^Countries\/[A-Za-z0-9_.-]+\.txt$/;
+  var TUNNEL_FILE = /^Tunnels\/[A-Za-z0-9_.-]+\.txt$/;
   var PROTO_KEY = /^[a-z0-9]{2,20}$/;
 
   /** Selection -> {format: repo path}. Only formats the pipeline writes appear. */
@@ -235,7 +236,8 @@
     if (sel.kind === 'tier' && TIERS[sel.id]) {
       if (sel.id === 'top100') { out.txt = 'top100.txt'; return out; }
       FULL.forEach(function (f) { out[f] = sel.id + '/' + FILE_OF[f]; });
-    } else if (sel.kind === 'country' && COUNTRY_FILE.test(sel.file || '')) {
+    } else if ((sel.kind === 'country' && COUNTRY_FILE.test(sel.file || '')) ||
+               (sel.kind === 'tunnel' && TUNNEL_FILE.test(sel.file || ''))) {
       out.txt = sel.file;
     } else if (sel.kind === 'protocol' && PROTO_KEY.test(sel.id || '')) {
       out.base64 = 'protocols/' + sel.id + '_base64.txt';
@@ -247,7 +249,7 @@
 
   /* ── state ────────────────────────────────────────────────────────── */
   var S = {
-    idx: null, health: null, countries: null, countriesFailed: false, countriesMethod: 'GeoIP',
+    idx: null, health: null, countries: null, countriesFailed: false, countriesMethod: 'GeoIP', tunnels: [],
     mirrored: false,
     sel: { kind: 'tier', id: 'verified' },
     format: 'base64', pref: 'base64',
@@ -273,19 +275,21 @@
   }
   function selectionCount(sel) {
     if (sel.kind === 'tier') return tierCount(sel.id);
-    if (sel.kind === 'country') return fin(sel.count);
+    if (sel.kind === 'country' || sel.kind === 'tunnel') return fin(sel.count);
     if (sel.kind === 'protocol') return fin(dig(S.idx, ['protocols', sel.id]));
     return null;
   }
   function selectionName(sel) {
     if (sel.kind === 'tier') return t(TIERS[sel.id].label);
     if (sel.kind === 'country') return sel.flag + ' ' + sel.name;
+    if (sel.kind === 'tunnel') return t('tunnelName', { name: sel.name });
     if (sel.kind === 'protocol') return sel.id.toUpperCase();
     return '—';
   }
   function profileName(sel) {
     if (sel.kind === 'tier') return 'Raydikalx ' + sel.id.toUpperCase();
     if (sel.kind === 'country') return 'Raydikalx ' + sel.code;
+    if (sel.kind === 'tunnel') return 'Raydikalx TUNNEL ' + sel.code;
     if (sel.kind === 'protocol') return 'Raydikalx ' + sel.id.toUpperCase();
     return 'Raydikalx';
   }
@@ -295,6 +299,7 @@
       return t(TIERS[sel.id].desc, { ms: ms === null ? '—' : num(ms) });
     }
     if (sel.kind === 'country') return t('countryDesc', { name: sel.name });
+    if (sel.kind === 'tunnel') return t('tunnelDesc', { name: sel.name, exits: sel.exits });
     if (sel.kind === 'protocol') return t('protocolDesc', { name: sel.id.toUpperCase() });
     return '';
   }
@@ -302,6 +307,7 @@
     S.sel = { kind: 'tier', id: id };
     store('tier', id);
     $('hubCountry').value = '';
+    $('hubTunnel').value = '';
     $('hubProtocol').value = '';
     updateHub();
   }
@@ -368,6 +374,7 @@
     renderTierChips();
     renderFormats(files);
     $('hubCountry').classList.toggle('active', S.sel.kind === 'country');
+    $('hubTunnel').classList.toggle('active', S.sel.kind === 'tunnel');
     $('hubProtocol').classList.toggle('active', S.sel.kind === 'protocol');
 
     var path = files[S.format];
@@ -401,9 +408,17 @@
       var c = findCountry(ev.target.value);
       if (c) { pickCountry(c); } else { selectTier('verified'); }
     });
+    $('hubTunnel').addEventListener('change', function (ev) {
+      var c = S.tunnels.filter(function (x) { return x.code === ev.target.value; })[0];
+      if (!c) { selectTier('verified'); return; }
+      S.sel = { kind: 'tunnel', code: c.code, name: c.name, flag: c.flag, file: c.file, count: c.count, exits: c.exits };
+      $('hubCountry').value = '';
+      $('hubProtocol').value = '';
+      updateHub();
+    });
     $('hubProtocol').addEventListener('change', function (ev) {
       var id = ev.target.value;
-      if (PROTO_KEY.test(id)) { S.sel = { kind: 'protocol', id: id }; $('hubCountry').value = ''; updateHub(); }
+      if (PROTO_KEY.test(id)) { S.sel = { kind: 'protocol', id: id }; $('hubCountry').value = ''; $('hubTunnel').value = ''; updateHub(); }
       else selectTier('verified');
     });
   }
@@ -415,15 +430,22 @@
   function pickCountry(c) {
     S.sel = { kind: 'country', code: c.code, name: c.name, flag: c.flag, file: c.file, count: c.count };
     $('hubCountry').value = c.code;
+    $('hubTunnel').value = '';
     $('hubProtocol').value = '';
     updateHub();
   }
   function fillHubSelects() {
-    var hc = $('hubCountry'), hp = $('hubProtocol');
+    var hc = $('hubCountry'), hp = $('hubProtocol'), ht = $('hubTunnel');
     while (hc.options.length > 1) hc.remove(1);
     (S.countries || []).forEach(function (c) {
       hc.appendChild(h('option', { value: c.code, text: c.flag + ' ' + c.name + ' · ' + num(c.count) }));
     });
+    // A tunnel is listed by the country you connect to; its exit is somewhere else.
+    while (ht.options.length > 1) ht.remove(1);
+    S.tunnels.forEach(function (c) {
+      ht.appendChild(h('option', { value: c.code, text: c.flag + ' ' + c.name + ' · ' + num(c.count) }));
+    });
+    $('hubTunnelField').hidden = !S.tunnels.length;
     // Only protocols the pipeline actually published a file for.
     while (hp.options.length > 1) hp.remove(1);
     var pf = obj(dig(S.idx, ['protocol_files'])) || {};
@@ -434,6 +456,7 @@
         hp.appendChild(h('option', { value: k, text: k.toUpperCase() + ' · ' + num(counts[k]) }));
       });
     if (S.sel.kind === 'country') hc.value = S.sel.code;
+    if (S.sel.kind === 'tunnel') ht.value = S.sel.code;
     if (S.sel.kind === 'protocol') hp.value = S.sel.id;
   }
 
@@ -755,14 +778,20 @@
   }
 
   /* ── countries ────────────────────────────────────────────────────── */
-  function normaliseCountries(raw) {
+  function exitNames(raw) {
+    var e = obj(raw) || {};
+    var codes = Object.keys(e).filter(function (k) { return /^[A-Z]{2}$/.test(k); });
+    return codes.slice(0, 4).map(function (k) { return countryName(k, k); }).join(LANG === 'fa' ? '، ' : ', ') +
+      (codes.length > 4 ? ' …' : '');
+  }
+  function normaliseCountries(raw, fileRe) {
     var arr = Array.isArray(dig(raw, ['countries'])) ? raw.countries : [];
     var out = [];
     arr.forEach(function (c) {
       if (!obj(c)) return;
       var code = str(c.code), file = str(c.file), count = fin(c.count);
-      if (!code || !/^[A-Z]{2}$/.test(code) || !file || !COUNTRY_FILE.test(file) || count === null || count < 1) return;
-      out.push({ code: code, file: file, count: count, flag: flagOf(code), name: countryName(code, str(c.name) || code) });
+      if (!code || !/^[A-Z]{2}$/.test(code) || !file || !fileRe.test(file) || count === null || count < 1) return;
+      out.push({ code: code, file: file, count: count, flag: flagOf(code), name: countryName(code, str(c.name) || code), exits: exitNames(c.exits) });
     });
     out.sort(function (a, b) { return b.count - a.count; });
     return out;
@@ -890,12 +919,16 @@
       if (obj(r.body)) S.health = r.body;
     }).catch(function () { /* optional: panels fall back to "—" */ });
     var pCountries = getFile('Countries/index.json', true).then(function (r) {
-      S.countries = normaliseCountries(r.body);
+      S.countries = normaliseCountries(r.body, COUNTRY_FILE);
       S.countriesMethod = /DB-IP/i.test(str(dig(r.body, ['location_method'])) || '') ? 'GeoIP (DB-IP)' : 'GeoIP';
       S.countriesFailed = false;
     }).catch(function () { S.countriesFailed = !S.countries; });
+    // The section exists only while proven tunnels work, so a missing file is not an error.
+    var pTunnels = getFile('Tunnels/index.json', true).then(function (r) {
+      S.tunnels = normaliseCountries(r.body, TUNNEL_FILE);
+    }).catch(function () { S.tunnels = []; });
 
-    loading = Promise.all([pIdx, pHealth, pCountries]).then(function (res) {
+    loading = Promise.all([pIdx, pHealth, pCountries, pTunnels]).then(function (res) {
       loading = null;
       btn.removeAttribute('aria-busy');
       if (!res[0] && !S.idx) {

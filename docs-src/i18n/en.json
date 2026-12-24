@@ -42,7 +42,7 @@
     "secure": "Secure",
     "secureDesc": "Forward secrecy, cert checks on",
     "countries": "Countries",
-    "countriesDesc": "Server locations (GeoIP)",
+    "countriesDesc": "Where your traffic comes out",
     "pool": "Collected pool",
     "poolDesc": "Unique, mostly untested"
   },
@@ -60,8 +60,10 @@
     "groupRecommended": "Recommended — tested",
     "groupPools": "Raw pools — not tested",
     "groupCountry": "By country",
+    "groupTunnel": "Tunnel — country you connect to",
     "groupProtocol": "By protocol",
     "chooseCountry": "Pick a country…",
+    "chooseTunnel": "Pick the entry country…",
     "chooseProtocol": "Pick a protocol…",
     "step2": "Choose a format",
     "mirror": "Use the jsDelivr mirror",
@@ -125,9 +127,9 @@
     "explainBody": "The config carried a real HTTP request to cp.cloudflare.com/generate_204 in all 3 independent rounds of this build. That proves it worked from the test runner — your network may still block it."
   },
   "countries": {
-    "overline": "SERVER LOCATIONS",
+    "overline": "EXIT COUNTRIES",
     "title": "Pick a country.",
-    "sub": "Verified configs grouped by the server's country (GeoIP). Each card is its own subscription.",
+    "sub": "Verified configs grouped by the country your traffic comes out in, measured during the test. Each card is its own subscription.",
     "search": "Search countries",
     "searchPh": "Search country…"
   },
@@ -195,6 +197,10 @@
         "Not necessarily. Tests run from the runner location shown on this page. Filtering differs by country and ISP, so a verified config proves it works from there, not from everywhere. The Iran list adds a second check: measurement points inside Iran must be able to reach the server."
       ],
       [
+        "Why does my bank or a local app refuse to open?",
+        "It sees the exit country of the config. A tunnel changes nothing about that: you enter inside Iran, but come out abroad. Let that app go around the VPN instead. In v2rayNG: Per-app settings → Enable per-app → Bypass Mode, then tick the app. For all Iranian sites: Routing Settings → Import predefined rulesets → Iran Whitelist."
+      ],
+      [
         "Is it safe? Can the server see my traffic?",
         "The server operator can see your IP and connection metadata, and any traffic that is not encrypted end to end. Use HTTPS, prefer the Secure list, and never use these for sensitive accounts. This project does not certify any operator."
       ],
@@ -239,7 +245,7 @@
     "fastFoot": "Verified, median < {ms} ms",
     "configs": "{n} configs",
     "verifiedDesc": "Passed a real request in all 3 rounds. Recommended for everyone.",
-    "iranDesc": "Verified, and networks inside Iran could reach the server. Providers filter differently, so one that is open elsewhere may be closed on yours.",
+    "iranDesc": "Verified, and networks inside Iran could reach the server. The exit is usually in another country. Providers filter differently, so one that is open elsewhere may be closed on yours.",
     "fastDesc": "Verified and median delay under {ms} ms. Best for speed.",
     "secureDesc": "Verified, forward secrecy, certificate validation left on. Best for privacy.",
     "top100Desc": "100 verified servers, one line each, reachable from Iran first. A short, light list.",
@@ -247,10 +253,12 @@
     "allDesc": "Everything collected, deduplicated. Largest list — mostly untested.",
     "heavyDesc": "Only the high-volume upstream sources. Untested.",
     "lightDesc": "Only the curated upstream sources. Untested.",
-    "countryDesc": "Verified configs whose server is in {name}.",
+    "countryDesc": "Verified configs whose traffic comes out in {name}, measured during the test. Websites see that country.",
+    "tunnelName": "Tunnel from {name}",
+    "tunnelDesc": "You connect to a server inside {name} and your traffic comes out abroad ({exits}). Both ends are measured. Made for people in {name}; websites see the exit country.",
     "protocolDesc": "Every unique {name} config from the pool. Not tested.",
     "tVerified": "Verified",
-    "tIran": "Iran",
+    "tIran": "Works from Iran",
     "tFast": "Fast",
     "tSecure": "Secure",
     "tTop100": "Top 100",
@@ -278,7 +286,7 @@
     "readyMirror": "VERIFIED · MIRROR",
     "unavailable": "UNAVAILABLE",
     "copyCountry": "Copy",
-    "countryNote": "{n} countries · {c} verified configs · location by {m}",
+    "countryNote": "{n} countries · {c} verified configs · exit country by {m}",
     "ofPool": "{p} of the pool",
     "fRaw": "Collected",
     "fUnique": "Unique after dedup",
