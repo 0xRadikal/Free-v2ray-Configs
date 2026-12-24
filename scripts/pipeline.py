@@ -381,6 +381,7 @@ def build_buckets(round_result: Dict[str, Any],
                 "unknown": states.count(iranready.UNKNOWN),
                 "carried_traffic": None if carried is None else len(iran),
                 "published": len(iran),
+                "home_tested": sum(iranready.asked_at_home(targets[L], book, now) for L in iran),
                 "in_top": sum(1 for L in top if reach[L].state == iranready.OPEN),
             },
         },
@@ -487,9 +488,11 @@ def write_buckets(out_dir: str, buckets: Dict[str, Any]) -> Dict[str, str]:
         heads[IRAN] = (
             hh[IRAN] +
             f"# @Raydikalx — IRAN READY — {len(buckets[IRAN])} configs\n" + tested +
-            f"# criterion: verified AND networks inside Iran could reach the server\n"
-            f"# (TCP, and for TLS/REALITY the full handshake with the same SNI)\n"
+            f"# criterion: verified AND networks inside Iran could reach the server (TCP)\n"
             f"# AND it carried {CARRY_URLS[1].rsplit('=', 1)[1]} bytes in {CARRY_MS / 1000:g}s.\n"
+            f"# home networks in Iran then try it too, for TLS/REALITY with the full handshake\n"
+            f"# and the same SNI; a server none of them can reach is removed. Tried so far: "
+            f"{(buckets['stats'].get(IRAN) or {}).get('home_tested', 0)} of {len(buckets[IRAN])}.\n"
             f"# readings: check-host.net and globalping.io, at most 24 hours old.\n"
             f"# providers differ: a server open on one network can be closed on yours.\n")
 
@@ -636,8 +639,9 @@ CASCADE_CRITERIA = {
     "fast": "verified AND median delay across all rounds is under the threshold",
     "secure": ("verified AND forward secrecy ((EC)DHE via TLS/REALITY/QUIC) "
                "AND certificate validation not disabled"),
-    IRAN: ("verified AND reachable from networks inside Iran (TCP, plus the TLS "
-           "handshake with the same SNI) AND a 500 kB download in 8 s"),
+    IRAN: ("verified AND reachable from networks inside Iran (TCP) AND a 500 kB download "
+           "in 8 s; home networks in Iran then try the TLS handshake with the same SNI, "
+           "and a server none of them can reach is removed"),
 }
 
 

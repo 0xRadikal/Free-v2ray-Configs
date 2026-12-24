@@ -18666,7 +18666,13 @@ def test_zzz_ir_buckets_put_iran_first_and_never_a_blocked_server_in_the_top() -
     assert pipeline.build_buckets(rr, top_n=9, book=book, now=_IR_NOW)["stats"]["top_short_by"] == 5, \
         "a blocked server never fills an empty place"
     st = b["stats"]
-    assert st["iran"] == {"open": 2, "blocked": 1, "unknown": 2, "carried_traffic": None, "published": 2, "in_top": 2}
+    assert st["iran"] == {"open": 2, "blocked": 1, "unknown": 2, "carried_traffic": None, "published": 2,
+                          "home_tested": 0, "in_top": 2}
+    # رأیِ یک خانه هنوز «آزموده» نیست؛ دو تا هست
+    home = {h: iranready._home_key(iranready.target_of(lines[h], identity.describe(lines[h]))) for h in hosts}
+    asked_home = dict(book, home={home["5.0.0.1"]: _ir_votes(2, 1), home["3.0.0.1"]: _ir_votes(1, 0),
+                                  home["2.0.0.1"]: _ir_votes(1, 0)})
+    assert pipeline.build_buckets(rr, top_n=4, book=asked_home, now=_IR_NOW)["stats"]["iran"]["home_tested"] == 1
     # آزمونِ ترافیک: فقط سرورهای باز، و «انجام نشد» یعنی کسی حذف نمی‌شود
     asked: list = []
     b = pipeline.build_buckets(rr, top_n=4, book=book, now=_IR_NOW,
@@ -18748,6 +18754,7 @@ def test_zzz_ir_files_and_index_appear_only_with_readings() -> None:
     with open(os.path.join(out, "iran", "configs.txt"), encoding="utf-8") as fh:
         text = fh.read()
     assert "IRAN READY — 1 configs" in text and lines["1.0.0.1"] in text and lines["2.0.0.1"] not in text
+    assert "Tried so far: 0 of 1." in text, "no claim about a test that has not happened yet"
     assert index()["iran"]["unique"] == 1 and index()["iran"]["files"]["clash_yaml"] == "https://p/iran/clash.yaml"
     with open(os.path.join(out, "top100.txt"), encoding="utf-8") as fh:
         head = fh.read()

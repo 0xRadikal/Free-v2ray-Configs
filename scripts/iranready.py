@@ -300,6 +300,11 @@ def judge(t: Optional[Target], book: Book, shut: Dict[str, float], now: float) -
     return Reach(UNKNOWN, 0.0, 0)
 
 
+def asked_at_home(t: Optional[Target], book: Book, now: float) -> bool:
+    """خانه‌ها این سرور را آزموده‌اند؟ (سقفشان کوچک است؛ سرورِ تازه شاید هنوز نه.)"""
+    return t is not None and _share(book["home"].get(_home_key(t)), now)[1] >= 2
+
+
 def remember(book: Book, places: Sequence[str]) -> None:
     """یک دورِ دیگر: هر سرورِ `verified` یک امتیاز، بقیه فقط فراموشی."""
     now_ok = set(places)
