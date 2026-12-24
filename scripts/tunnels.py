@@ -84,8 +84,10 @@ FORGET_SECONDS = 7 * 24 * HOUR #: عمرِ یک سطرِ دفتر
 MEMORY = 0.9                   #: مثلِ `iranready.MEMORY`
 
 STANDS_SECONDS = 7 * 24 * HOUR #: سرور جابه‌جا نمی‌شود؛ هفته‌ای یک بار پرسیدن بس است
-ASK_AGAIN_SECONDS = 6 * HOUR   #: وقتی پاسخ روشن نبود
+NOT_HERE_SECONDS = 24 * HOUR   #: عمرِ «آن‌جا نیست»؛ کوتاه‌تر، چون اشتباهش یک تونلِ واقعی را پنهان می‌کند
+ASK_AGAIN_SECONDS = 2 * HOUR   #: وقتی پاسخ روشن نبود
 MARGIN_MS = 15                 #: کمترین اختلافِ سنجیده برای یک تونلِ واقعی ۳۵ بود، برای بقیه ۱۰
+NEAR_MS = 40                   #: از آلمان نزدیک‌تر از این ⇒ سرور در اروپاست (یا نشانیِ مشترکِ جهانی)
 #: سهمِ این ماژول از ۲۵۰ آزمونِ ساعتیِ Globalping؛ بقیه مالِ `iranready.GP_PER_HOUR` است.
 GP_PER_RUN = int(os.environ.get("TUNNEL_GP_PER_RUN", "30"))
 GP_PER_HOUR = int(os.environ.get("TUNNEL_GP_PER_HOUR", "120"))
@@ -181,12 +183,16 @@ def stands_in(inside: Sequence[Optional[float]], far: Optional[float]) -> Option
     حکم از زمانِ اتصال (میلی‌ثانیه): نقطه‌های همان کشور در برابرِ آلمان. `None` یعنی روشن نشد.
 
     سنجش‌ها: ایران ۱ در برابرِ ۷۷ و روسیه ۵۶ در برابرِ ۹۳ (هر دو تونل)؛ ۹۵ در برابرِ ۶ (ثبتِ
-    ایران، ایستاده در اروپا)؛ ۱ در برابرِ ۱۱ (نشانیِ مشترکِ جهانی).
+    ایران، ایستاده در اروپا)؛ ۱ در برابرِ ۱۱ (نشانیِ مشترکِ جهانی). «نه» فقط وقتی که سرور به
+    آلمان نزدیک است: یک نقطهٔ ایران سرورِ ایرانی‌ای را ۷۴ میلی‌ثانیه دور می‌دید (آلمان هم ۷۴) که
+    دو نقطهٔ دیگر ۲ میلی‌ثانیه‌ای می‌دیدند.
     """
     near = [x for x in inside if x is not None]
     if not near or far is None:
         return None
-    return min(near) + MARGIN_MS <= far
+    if min(near) + MARGIN_MS <= far:
+        return True
+    return False if far <= NEAR_MS else None
 
 
 def ask_where(ip: str, port: int, cc: str, *, sleep: Callable[[float], None] = time.sleep,
@@ -228,11 +234,12 @@ def locate(book: Book, wanted: Sequence[Tuple[str, int, str]], *, deadline: floa
            sleep: Callable[[float], None] = time.sleep,
            http: Callable[..., Tuple[int, Any]] = iranready._http) -> int:
     """جای سرورهای تازه را می‌پرسد، تا سقفِ ساعتی؛ تعدادِ پرسیده‌شده‌ها را برمی‌گرداند."""
+    lasts = {1: STANDS_SECONDS, 0: NOT_HERE_SECONDS, None: ASK_AGAIN_SECONDS}
     asked = spent = 0
     used = sum(n for at, n in book["spent"] if clock() - at <= HOUR)
     for ip, port, cc in wanted:
         row = book["stands"].get(ip)
-        if row and clock() - row[0] <= (ASK_AGAIN_SECONDS if row[2] is None else STANDS_SECONDS):
+        if row and clock() - row[0] <= lasts[row[2]]:
             continue
         if (spent + GP_TESTS > min(GP_PER_RUN, GP_PER_HOUR - used) or clock() + 35 > deadline):
             break

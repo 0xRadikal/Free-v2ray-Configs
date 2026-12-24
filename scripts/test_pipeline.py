@@ -18963,6 +18963,7 @@ def test_zzz_tu_a_server_stands_where_it_is_nearest() -> None:
     assert all(tunnels.stands_in(a, b) is True for a, b in yes) and all(tunnels.stands_in(a, b) is False for a, b in no)
     assert tunnels.stands_in([None, None], 80) is None and tunnels.stands_in([], 80) is None
     assert tunnels.stands_in([2.0], None) is None, "half an answer is no answer"
+    assert tunnels.stands_in([73.6, None], 74.1) is None, "far from both: one odd route must not hide a real tunnel"
 
 
 class _TuNet:
@@ -18996,13 +18997,17 @@ def test_zzz_tu_the_location_question_is_small_and_within_the_hourly_limit() -> 
     assert [book["stands"][f"{i}.0.0.1"][1:] for i in (1, 2, 3)] == [["IR", 1], ["IR", 0], ["IR", None]]
     assert net.asked[0] == {"type": "ping", "target": "1.0.0.1", "measurementOptions": {
         "protocol": "TCP", "port": 443, "packets": 3}, "locations": [{"country": "IR", "limit": 2}, {"country": "DE", "limit": 1}]}
+    three = [(f"{i}.0.0.1", 443, "IR") for i in (1, 2, 3)]
     net.now += tunnels.ASK_AGAIN_SECONDS + 60
-    assert ask([(f"{i}.0.0.1", 443, "IR") for i in (1, 2, 3)]) == 1, "only the unclear one is asked again"
+    assert ask(three) == 1, "only the unclear one is asked again so soon"
+    net.now += tunnels.NOT_HERE_SECONDS
+    assert ask(three) == 2, "a 'no' is checked again after a day, a 'yes' after a week"
+    assert tunnels.ASK_AGAIN_SECONDS < tunnels.NOT_HERE_SECONDS < tunnels.STANDS_SECONDS
     many = [(f"9.0.{i}.1", 443, "RU") for i in range(99)]
     assert ask(many) == tunnels.GP_PER_RUN // tunnels.GP_TESTS
     for _ in range(9):
         ask(many)
-    assert sum(n for _, n in book["spent"]) <= 9 + 3 + tunnels.GP_PER_HOUR
+    assert sum(n for at, n in book["spent"] if net.now - at <= 3600) <= tunnels.GP_PER_HOUR
     assert iranready.GP_PER_HOUR + tunnels.GP_PER_HOUR <= 250, "both modules together stay under the service's limit"
     for code, marked in ((422, 1), (400, 1), (429, 0), (0, 0)):
         net, book = _TuNet(code=code), tunnels._empty()
