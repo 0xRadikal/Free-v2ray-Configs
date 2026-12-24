@@ -81,8 +81,10 @@ import filters  # noqa: E402
 import converters  # noqa: E402
 import core  # noqa: E402
 import countries  # noqa: E402
+import exits  # noqa: E402
 import identity  # noqa: E402
 import iranready  # noqa: E402
+import tunnels  # noqa: E402
 import lkg  # noqa: E402
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -230,6 +232,7 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
         ever_ok      : لینک‌هایی که دورِ اول را گذراندند
         delays       : لینکِ پایدار → میانهٔ تأخیر در اجراها
         tls          : لینک → مقدارِ `tls` (ایستا؛ در ۰ از ۳٬۸۴۵ ردیف تغییر کرد)
+        exits        : لینکِ پایدار → IPهای خروجی، یکی از هر دور (`exits.py`)
         flaky_pct    : درصدی از آن‌ها که در دورهای بعد افتادند
     """
     if rounds is None:
@@ -246,6 +249,7 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
     per_run_ok: List[int] = []
     delays: Dict[str, List[int]] = {}
     tls_of: Dict[str, str] = {}
+    exit_ips: Dict[str, List[str]] = {}
 
     current = lines
     for _ in range(rounds):
@@ -272,6 +276,9 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
                 d = realtest.row_delay_ms(row)
                 if d is not None:
                     delays.setdefault(link, []).append(d)
+                ip = (row.get("ip") or "").strip()
+                if ip and ip != realtest.NULL_TOKEN:
+                    exit_ips.setdefault(link, []).append(ip)
         ok_sets.append(ok_now)
         per_run_ok.append(len(ok_now))
         current = [ln for ln in current if ln in ok_now]
@@ -292,6 +299,7 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
         # تنها میانهٔ لینک‌های پایدار معنا دارد؛ بقیه نمونهٔ کامل ندارند.
         "delays": {L: _median_int(delays[L]) for L in stable if L in delays},
         "tls": tls_of,
+        "exits": {L: exit_ips[L] for L in stable if L in exit_ips},
         "flaky_pct": flaky_pct,
     }
 
@@ -772,8 +780,8 @@ def merge_index(out_dir: str, buckets: Dict[str, Any]) -> Optional[str]:
             "count": cstats.get("countries", 0),
             "configs": cstats.get("configs", 0),
             "source": "verified",
-            "criterion": ("verified configs grouped by the server's country "
-                          "(GeoIP); one .txt per country"),
+            "criterion": ("verified configs grouped by the country their traffic comes "
+                          "out in (measured); one .txt per country"),
             "index": f"{primary}/{rel}",
         }
         if mirror:
@@ -830,6 +838,7 @@ def run_pipeline(lines: Iterable[str], out_dir: str,
     t = time.time()
     rr = run_l3_round(open_lines, rounds=rounds, **kwargs)
     l3_s = round(time.time() - t, 2)
+    rr, exit_stats = exits.name_by_exit(rr, l2.get("addrs"), tunnels.proven(out_dir))
 
     book_path = os.path.join(out_dir, iranready.CACHE_DIR, iranready.BOOK_NAME)
     book = iranready.load(book_path)
@@ -868,8 +877,9 @@ def run_pipeline(lines: Iterable[str], out_dir: str,
     # می‌شود ولی **پنهان** نمی‌شود: در stderr می‌آید و در آمار ثبت
     # می‌شود.
     try:
+        # فقط آن‌ها که خروجیشان این دور دیده شد؛ نامِ بقیه هنوز کشورِ نشانیِ سرور است.
         st["countries"] = countries.write_countries(
-            out_dir, buckets["verified"])
+            out_dir, [L for L in buckets["verified"] if L in rr["exits"]])
     except Exception as exc:  # pragma: no cover - گاردِ آخر
         print(f"⚠️ Countries/: {exc}", file=sys.stderr)
         st["countries"] = {"error": str(exc)}
@@ -931,6 +941,7 @@ def run_pipeline(lines: Iterable[str], out_dir: str,
             "same_server_lines_removed": st["same_server"],
         },
         IRAN: st[IRAN],
+        "exits": exit_stats,
         "total_seconds": total_s,
     }
     st["cascade"] = cascade

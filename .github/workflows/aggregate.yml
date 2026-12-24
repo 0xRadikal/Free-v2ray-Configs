@@ -361,7 +361,7 @@ jobs:
         if: steps.gate.outputs.should_run == 'true'
         timeout-minutes: 3
         run: |
-          OUTPUT_PATHS="all heavy light protocols archive index.json health.json verified fast secure iran top100.txt state.json Countries google meta"
+          OUTPUT_PATHS="all heavy light protocols archive index.json health.json verified fast secure iran top100.txt state.json Countries Tunnels google meta"
           HEAD_SHA=$(git rev-parse HEAD)
           if ! timeout 60 git fetch --no-tags --force --depth=1 origin \
                "+refs/heads/$PUBLISH_BRANCH:refs/remotes/origin/$PUBLISH_BRANCH"; then
@@ -987,6 +987,18 @@ jobs:
           restore-keys: |
             iran-reach-
 
+      # ── دفترِ تونل‌ها: چه چیزی کِی آزموده شد و هر سرور کجا ایستاده است ─────────
+      # باید پیش از آبشار بیاید، چون راهِ تونل‌های اثبات‌شده در نامِ `verified/` می‌آید.
+      - name: 🗺️ Restore the tunnel book
+        if: steps.gate.outputs.should_run == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/tunnels/book.json
+          key: tunnel-book-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tunnel-book-
+
       # این گام `verified/` و `fast/` و `secure/` و `iran/` و `top100.txt` را می‌سازد.
       # ورودی‌اش `all/configs.txt`ِ همین دور است (سنجیده شد: `filters` سرآیندِ
       # `#` را خودش می‌اندازد — از ۸۰۲۹ سطر، ۷۹۴۸ ماند و صفر سرآیند رد شد).
@@ -1050,6 +1062,24 @@ jobs:
           nohup nice -n 19 python scripts/iranready.py --out . \
             --deadline-epoch "$DEADLINE" > .cache/iranready/check.log 2>&1 &
           echo "$!" > .cache/iranready/pid
+
+      # ── تونل‌ها: ورودی داخلِ کشورِ فیلترشده، خروجی بیرون ─────────────────────
+      # چرا جدا از آبشار: مهلتِ ۵ ثانیهٔ L3 برای سروری که ما از آمریکا به ایران می‌رسیم و او
+      # دوباره بیرون می‌رود ناعادلانه است (docstringِ `scripts/tunnels.py`). در پس‌زمینه
+      # می‌رود، بیشترش انتظارِ شبکه است، و فقط در `.cache/tunnels` می‌نویسد.
+      - name: 🚇 Test the tunnels (background)
+        if: steps.gate.outputs.should_run == 'true' && steps.settle_cascade.outputs.cascade_fresh == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p .cache/tunnels
+          rm -f .cache/tunnels/result.json
+          DEADLINE=0
+          if [ -n "${JOB_STARTED_EPOCH:-}" ]; then
+            DEADLINE=$((JOB_STARTED_EPOCH + 900))
+          fi
+          nohup nice -n 19 python scripts/tunnels.py test --out . \
+            --deadline-epoch "$DEADLINE" > .cache/tunnels/test.log 2>&1 &
+          echo "$!" > .cache/tunnels/pid
 
       # ── Meta Ready: Muse و سرویس‌های Meta، هم‌زمان با گامِ گوگل ─────────────
       #
@@ -1230,6 +1260,31 @@ jobs:
           path: .cache/iranready/reach.json
           key: iran-reach-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # نتیجهٔ تازه نبود ⇒ `Tunnels/`ِ قبلی می‌ماند (settleِ آبشار آن را برگردانده است).
+      - name: 🚇 Collect the tunnels
+        if: steps.gate.outputs.should_run == 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          PID=$(cat .cache/tunnels/pid 2>/dev/null || true)
+          if [ -n "$PID" ]; then
+            for _ in $(seq 60); do
+              kill -0 "$PID" 2>/dev/null || break
+              sleep 1
+            done
+            kill "$PID" 2>/dev/null || true
+          fi
+          cat .cache/tunnels/test.log 2>/dev/null || echo "no tunnel test this round"
+          python scripts/tunnels.py finish --out .
+
+      - name: 🗺️ Save the tunnel book
+        if: steps.gate.outputs.should_run == 'true' && hashFiles('.cache/tunnels/book.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/tunnels/book.json
+          key: tunnel-book-${{ github.run_id }}-${{ github.run_attempt }}
+
       # ── دروازهٔ اعتبارسنجی: خروجیِ خراب هرگز commit نمی‌شود ───────────────
       #
       # ⚠️ ترتیب مهم است و تصادفی نیست: این گام **بعد** از آبشار می‌آید.
@@ -1349,6 +1404,11 @@ jobs:
               ic = h.get("iran_check") or {}
               print(f"- **asked this round:** check-host {ic.get('check_host')}"
                     f" · globalping {ic.get('globalping')} · waiting {ic.get('waiting')}")
+              ex, tu = c.get("exits") or {}, h.get("tunnels") or {}
+              print(f"- **real exits:** known {ex.get('known')}, unknown {ex.get('unknown')};"
+                    f" {ex.get('not_the_server_country')} come out in another country than the server's")
+              print(f"- **tunnels:** published {tu.get('published')} · tested {tu.get('tested')},"
+                    f" worked {tu.get('worked')} · location unknown {tu.get('location_unknown')}")
               print(f"- **cascade time:** {c['total_seconds']}s")
           # Google Ready و Meta Ready همیشه بلوکِ خود را در health.json می‌نویسند،
           # حتی وقتی رد شده باشند، تا دلیلِ نبودِ پوشه‌شان دیده شود.
@@ -1537,7 +1597,7 @@ jobs:
           #    عبور می‌کند.
           #    `google/` و `meta/` (لایه‌های Google Ready و Meta Ready) به همین
           #    دلیل این‌جا هستند.
-          OUTPUT_PATHS="all heavy light protocols archive index.json health.json verified fast secure iran top100.txt state.json Countries google meta"
+          OUTPUT_PATHS="all heavy light protocols archive index.json health.json verified fast secure iran top100.txt state.json Countries Tunnels google meta"
 
           is_output_path() {
             case "$1" in
@@ -1545,7 +1605,7 @@ jobs:
               verified/*|fast/*|secure/*|iran/*|top100.txt|state.json) return 0 ;;
               google/*) return 0 ;;
               meta/*) return 0 ;;
-              Countries/*) return 0 ;;
+              Countries/*|Tunnels/*) return 0 ;;
               *) return 1 ;;
             esac
           }
@@ -1973,7 +2033,7 @@ jobs:
                   for f in ("configs.txt", "configs_base64.txt", "clash.yaml", "singbox.json"):
                       if os.path.isfile(os.path.join(cat, f)):
                           extra.append(f"{base}/{cat}/{f}")
-              for f in ("top100.txt", "Countries/index.json"):
+              for f in ("top100.txt", "Countries/index.json", "Tunnels/index.json"):
                   if os.path.isfile(f):
                       extra.append(f"{base}/{f}")
               if not extra:

@@ -1355,6 +1355,34 @@ def brand_remark(line: str, idx=None) -> str:
 # راستی‌آزماییِ برند
 # ──────────────────────────────────────────────────────────────────────────────
 
+def rename(line: str, code: str, via: str = "") -> str:
+    """
+    همان کانفیگ با کشوری دیگر در نامش؛ برای کانفیگی که **خروجی‌اش سنجیده شده**.
+
+    `brand_remark` کشورِ نشانیِ سرور را می‌نویسد، چون برای `all/` چیزِ دیگری معلوم نیست.
+    دسته‌های آزموده کشورِ خروجی را می‌نویسند: همان که سایت‌ها می‌بینند. `via` کشورِ
+    ورودیِ یک تونلِ اثبات‌شده است: `DE 🇩🇪 | @Raydikalx | IR➜DE 372CA7`. پرچمِ دوم عمداً
+    نیست، چون خواننده‌های نام (ربات، سایت) اولین کد و پرچم را کشور می‌دانند.
+    """
+    import geo
+    line = line.strip()
+    way = f"{via}➜{code} " if via and via != code else ""
+    name = f"{code} {geo.flag_of(code)} | {BRAND_CHANNEL} | {way}{stable_label(line)}"
+    if line.startswith("vmess://"):
+        text = decode_base64_text(line[8:].split("#")[0].strip())
+        try:
+            obj = json.loads(text) if text is not None else None
+        except ValueError:
+            obj = None
+        if isinstance(obj, dict):
+            obj["ps"] = name
+            if "name" in obj:
+                obj["name"] = name
+            body = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            return f"vmess://{base64.b64encode(body).decode('ascii')}"
+    return f"{line.split('#', 1)[0]}#{name}"
+
+
 def remark_of(line: str) -> str:
     """ریمارکِ قابلِ‌مشاهده‌ی کاربر را برمی‌گرداند (یا رشتهٔ تهی).
 

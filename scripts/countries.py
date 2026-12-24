@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""تفکیکِ کانفیگ‌های **تأییدشده** بر پایهٔ کشور → `Countries/<Name>.txt`.
+"""تفکیکِ کانفیگ‌های **تأییدشده** بر پایهٔ کشورِ **خروجی** → `Countries/<Name>.txt`.
+
+کشور یعنی جایی که ترافیک بیرون می‌آید و سایت‌ها می‌بینند، نه جایی که سرور ایستاده
+است. تا ۲۰۲۶-۱۲-۲۴ برعکس بود، و مالک از فهرستِ «Iran» کانفیگی گرفت که در آلمان بیرون
+می‌آمد: تونل. سنجشِ همان روز: ۲۵۶ از ۳٬۴۱۲ کانفیگ در فهرستِ کشورِ نادرست بودند، از جمله
+۱۴۵ از ۲۷۲ کانفیگِ «United Kingdom» و ۱۹ از ۲۰ کانفیگِ «Russia». نامِ خروجی را
+`exits.py` می‌نویسد؛ تونل‌ها بخشِ خودشان را دارند (`tunnels.py`).
 
 این ماژول یک لایهٔ آزمونِ تازه نیست و هیچ چیزی را از نو نمی‌سنجد؛ تنها
 خروجیِ *همین‌حالا سنجیده‌شدهٔ* آبشار را بر پایهٔ برچسبی که `aggregate.py`
@@ -19,14 +25,13 @@
    **موضوعیت ندارد** و هیچ فایلِ زائدی ساخته نمی‌شود.
 
 ۲) مکان از **برچسبِ خودِ سطر** خوانده می‌شود، نه از شبکه.
-   `aggregate.py` (که پیش از `pipeline.py` اجرا می‌شود — گامِ ۴۴۴ در
-   برابرِ ۶۵۴ ورک‌فلو) هر سطر را با `core.country_for_endpoint` برچسب
-   زده و نتیجه را در remark نوشته: `DE 🇩🇪 | @Raydikalx | tag`.
+   `exits.name_by_exit` کشورِ خروجیِ سنجیده‌شده را در نامِ هر سطرِ آزموده
+   نوشته است: `DE 🇩🇪 | @Raydikalx | tag`. (در `all/` همان جا کشورِ نشانیِ
+   سرور است، چون آن‌ها آزموده نشده‌اند.)
    خواندنِ همان برچسب سه چیز را تضمین می‌کند:
      · **صفر** پرس‌وجویِ DNS و صفر ثانیه هزینهٔ شبکه در این گام؛
-     · سازگاریِ کاملِ نام‌گذاری با `all/` و بقیهٔ خروجی‌ها — اگر مکان
-       را از نو می‌سنجیدیم، هر جابه‌جاییِ DNS بینِ دو گام می‌توانست
-       کانفیگی را در `all/` آلمان و در `Countries/` فرانسه نشان دهد؛
+     · سازگاریِ کاملِ نام‌گذاری با `verified/` و بقیهٔ دسته‌های آزموده:
+       یک کانفیگ نمی‌تواند آن‌جا آلمان و این‌جا فرانسه باشد؛
      · تعیّن (determinism): دو اجرا روی یک ورودی، یک خروجی.
    سنجش روی ۲۰٬۷۵۵ سطرِ زندهٔ هر هفت فایلِ خروجی: **صفر** سطرِ
    تجزیه‌نشده. روی ۱۲۴۶ سطرِ `verified/`: ۱۲۴۶/۱۲۴۶ کدِ کشور.
@@ -83,7 +88,7 @@ import re
 import sys
 import time
 import unicodedata
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -226,10 +231,9 @@ _SAFE_SLUG_RE = re.compile(r"\A[A-Za-z0-9_]{1,%d}\Z" % MAX_SLUG_LEN)
 CRITERION_LINES: Tuple[str, ...] = (
     "# source: verified/ — every config passed a real proxied request "
     "in ALL L3 rounds",
-    "# location: GeoIP (DB-IP Country Lite) on the real network address "
-    "of the server",
-    "# note: this is where the SERVER is, not necessarily where your "
-    "traffic exits",
+    "# country: where the traffic comes OUT, measured in this update "
+    "(DB-IP on the exit address)",
+    "# note: the server itself may stand elsewhere; for tunnels see Tunnels/",
 )
 
 
@@ -594,32 +598,51 @@ def _write_text(path: str, content: str) -> None:
 
 
 def write_countries(out_dir: str, lines: Sequence[str]) -> Dict[str, Any]:
-    """`Countries/` را از سطرهای **تأییدشده** می‌سازد. آمار را برمی‌گرداند.
-
-    هفت گام، به همین ترتیب — و ترتیب مهم است:
-      ۱) گروه‌بندی بر پایهٔ برچسبِ خودِ سطر (بی شبکه)
-      ۲) کنار گذاشتنِ گروه‌های کوچک‌تر از `MIN_PER_COUNTRY`
-      ۳) یافتنِ نامِ کشورها (هدف‌گیری → اسکنِ بودجه‌دار → کدِ ISO)
-      ۴) ساختنِ نامِ فایلِ ایمن + حلِ برخوردِ نام
-      ۵) ★ **جارو** — پیش از نوشتن، تا فایلِ دورِ قبل نماند
-      ۶) نوشتنِ فایل‌ها
-      ۷) نوشتنِ `Countries/index.json`
-    """
-    base = os.path.join(out_dir, COUNTRIES_DIR)
-    started = time.time()
+    """`Countries/` را از سطرهای **تأییدشده** می‌سازد. آمار را برمی‌گرداند."""
     lines = list(lines or [])
+    # گروه‌بندی بر پایهٔ برچسبِ خودِ سطر (بی شبکه)
+    stats = write_folder(out_dir, COUNTRIES_DIR, group_by_country(lines), header=header_for, meta={
+        "source": "verified",
+        "criterion": "passed a real proxied request in ALL L3 rounds",
+        "location_method": "GeoIP (DB-IP Country Lite) on the exit "
+                           "address seen during the test"})
+    # `ln` و نه `l`: قاعدهٔ E741 در `pyproject.toml` فعال است و
+    # سیاستِ نوشتهٔ مخزن «در کد اصلاح شود، نه با ignore» است.
+    stats["input"] = len([ln for ln in lines if (ln or "").strip()])
+    return stats
 
-    # ۱ + ۲
-    groups = group_by_country(lines)
+
+def write_folder(out_dir: str, folder: str, groups: Dict[str, List[str]], *,
+                 header: Callable[[str, str, int], str], meta: Dict[str, Any],
+                 more: Optional[Callable[[str, Sequence[str]], Dict[str, Any]]] = None
+                 ) -> Dict[str, Any]:
+    """یک پوشه با یک فایل برای هر کشور و یک فهرست؛ برای `Countries/` و `Tunnels/`.
+
+    شش گام، به همین ترتیب — و ترتیب مهم است:
+      ۱) کنار گذاشتنِ گروه‌های کوچک‌تر از `MIN_PER_COUNTRY`
+      ۲) یافتنِ نامِ کشورها (هدف‌گیری → اسکنِ بودجه‌دار → کدِ ISO)
+      ۳) ساختنِ نامِ فایلِ ایمن + حلِ برخوردِ نام
+      ۴) ★ **جارو** — پیش از نوشتن، تا فایلِ دورِ قبل نماند
+      ۵) نوشتنِ فایل‌ها
+      ۶) نوشتنِ `index.json`ِ همان پوشه
+
+    `header(name, code, count)` سرآیندِ هر فایل است، `meta` به فهرست می‌رود و
+    `more(code, lines)` چیزی به سطرِ هر کشور در فهرست می‌افزاید.
+    """
+    base = os.path.join(out_dir, folder)
+    started = time.time()
+    groups = dict(groups)
+
+    # ۱
     skipped = {c: len(v) for c, v in groups.items()
                if len(v) < MIN_PER_COUNTRY}
     for code in skipped:
         groups.pop(code, None)
 
-    # ۳
+    # ۲
     names = resolve_names(groups) if groups else {}
 
-    # ۴ — نامِ فایل. برخوردِ نام روی هر ۲۵۱ نامِ پایگاه‌داده سنجیده شد و
+    # ۳ — نامِ فایل. برخوردِ نام روی هر ۲۵۱ نامِ پایگاه‌داده سنجیده شد و
     # صفر بود؛ ولی «سنجیده‌شده صفر» با «ناممکن» یکی نیست: نسخهٔ آیندهٔ
     # پایگاه‌داده می‌تواند دو نام بدهد که به یک slug برسند. در آن حالت
     # به‌جای این‌که یک کشور فایلِ دیگری را بازنویسی کند، کدِ ISO به نام
@@ -629,32 +652,32 @@ def write_countries(out_dir: str, lines: Sequence[str]) -> Dict[str, Any]:
     for code in sorted(groups):
         slug = slug_for(names.get(code, code))
         if not is_safe_slug(slug):
-            log(f"  ⚠️ {COUNTRIES_DIR}: unsafe name for {code} "
+            log(f"  ⚠️ {folder}: unsafe name for {code} "
                 f"({names.get(code)!r}) — using the ISO code")
             slug = code if is_safe_slug(code) else ""
         if not slug:
-            log(f"  ⚠️ {COUNTRIES_DIR}: skipping {code!r}: no safe filename")
+            log(f"  ⚠️ {folder}: skipping {code!r}: no safe filename")
             continue
         filename = f"{slug}.txt"
         if filename in used:
             slug = f"{slug}_{code}"
             filename = f"{slug}.txt"
-            log(f"  ⚠️ {COUNTRIES_DIR}: filename collision — "
+            log(f"  ⚠️ {folder}: filename collision — "
                 f"{code} written as {filename}")
         if filename in used or not is_safe_slug(slug):
-            log(f"  ⚠️ {COUNTRIES_DIR}: skipping {code}: cannot place safely")
+            log(f"  ⚠️ {folder}: skipping {code}: cannot place safely")
             continue
         used[filename] = code
         plan[code] = (filename, slug)
 
-    # ۵ ★
+    # ۴ ★
     pruned = _sweep(base, keep=set(used))
     if pruned:
-        log(f"  🗑️ {COUNTRIES_DIR}: pruned {len(pruned)} stale file(s): "
+        log(f"  🗑️ {folder}: pruned {len(pruned)} stale file(s): "
             f"{', '.join(pruned[:8])}"
             f"{' …' if len(pruned) > 8 else ''}")
 
-    # ۶
+    # ۵
     written: Dict[str, Dict[str, Any]] = {}
     failed: Dict[str, str] = {}
     for code in sorted(plan):
@@ -670,29 +693,27 @@ def write_countries(out_dir: str, lines: Sequence[str]) -> Dict[str, Any]:
             # به‌اندازهٔ تعدادِ خطوطِ سپر متورم می‌شد و با `count`ِ همین
             # کشور در `index.json` — که از `len(group)` می‌آید — تناقض
             # پیدا می‌کرد؛ یعنی دو خروجیِ رسمی دو عددِ مختلف می‌دادند.
-            content = header_for(slug, code, len(group)) + "\n".join(body) + "\n"
+            content = header(slug, code, len(group)) + "\n".join(body) + "\n"
             _write_text(path, content)
         except Exception as exc:
             # همان سیاستِ `write_buckets`: خرابیِ یک فایل، بقیه را زمین
             # نمی‌زند؛ و فایلِ نیمه‌نوشته منتشر نمی‌شود.
-            log(f"  ⚠️ {COUNTRIES_DIR}/{filename}: {exc}")
+            log(f"  ⚠️ {folder}/{filename}: {exc}")
             _remove_if_exists(path)
             failed[code] = str(exc)
             continue
         written[code] = {
-            "file": f"{COUNTRIES_DIR}/{filename}",
+            "file": f"{folder}/{filename}",
             "name": slug.replace("_", " "),
             "code": code,
             "flag": geo.flag_of(code),
             "count": len(group),
+            **(more(code, group) if more else {}),
         }
 
     stats: Dict[str, Any] = {
         "countries": len(written),
         "configs": sum(v["count"] for v in written.values()),
-        # `ln` و نه `l`: قاعدهٔ E741 در `pyproject.toml` فعال است و
-        # سیاستِ نوشتهٔ مخزن «در کد اصلاح شود، نه با ignore» است.
-        "input": len([ln for ln in lines if (ln or "").strip()]),
         "pruned": pruned,
         "skipped_small": skipped,
         "failed": failed,
@@ -701,7 +722,7 @@ def write_countries(out_dir: str, lines: Sequence[str]) -> Dict[str, Any]:
         "seconds": round(time.time() - started, 3),
     }
 
-    # ۷ — فهرست. عامدانه **درونِ همین پوشه** و نه در `index.json`ِ ریشه:
+    # ۶ — فهرست. عامدانه **درونِ همین پوشه** و نه در `index.json`ِ ریشه:
     # تستِ ۹۴۵۴ در `test_pipeline.py` صریحاً
     # `set(index["categories"]) == {"all","heavy","light"}` را قید
     # می‌کند؛ افزودنِ `Countries` به آن مجموعه، آن گاردِ «جهانِ بسته» را
@@ -709,10 +730,7 @@ def write_countries(out_dir: str, lines: Sequence[str]) -> Dict[str, Any]:
     if written:
         index = {
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "source": "verified",
-            "criterion": "passed a real proxied request in ALL L3 rounds",
-            "location_method": "GeoIP (DB-IP Country Lite) on the "
-                               "server's network address",
+            **meta,
             "countries": [written[c] for c in sorted(
                 written, key=lambda c: (-written[c]["count"], c))],
             "stats": {k: stats[k] for k in
@@ -721,16 +739,16 @@ def write_countries(out_dir: str, lines: Sequence[str]) -> Dict[str, Any]:
         try:
             _write_text(os.path.join(base, INDEX_NAME),
                         json.dumps(index, ensure_ascii=False, indent=2) + "\n")
-            stats["index"] = f"{COUNTRIES_DIR}/{INDEX_NAME}"
+            stats["index"] = f"{folder}/{INDEX_NAME}"
         except Exception as exc:
-            log(f"  ⚠️ {COUNTRIES_DIR}/{INDEX_NAME}: {exc}")
+            log(f"  ⚠️ {folder}/{INDEX_NAME}: {exc}")
     else:
         # هیچ کشوری نداریم ⇒ فهرستِ دورِ قبل هم باید برود، وگرنه فایلی را
         # تبلیغ می‌کند که همین حالا جارو شده.
         if _remove_if_exists(os.path.join(base, INDEX_NAME)):
-            log(f"  🗑️ {COUNTRIES_DIR}: pruned stale {INDEX_NAME}")
+            log(f"  🗑️ {folder}: pruned stale {INDEX_NAME}")
 
     stats["files"] = {c: written[c]["file"] for c in written}
-    log(f"  🌍 {COUNTRIES_DIR}: {stats['countries']} countries · "
+    log(f"  🌍 {folder}: {stats['countries']} countries · "
         f"{stats['configs']} configs · {stats['seconds']}s")
     return stats

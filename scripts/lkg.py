@@ -56,20 +56,20 @@ def _service_tier(name: str) -> Dict[str, Any]:
 
 
 #: هر مجموعه: مسیرهای خروجی، کدام‌ها برای «کامل» لازم‌اند، و کلیدهای توصیفی.
-#: `Countries/` و `iran/` اختیاری‌اند: اگر آبشار موفق باشد ولی یکی را نسازد (برای
+#: `Countries/`، `iran/` و `Tunnels/` اختیاری‌اند: اگر آبشار موفق باشد ولی یکی را نسازد (برای
 #: `iran/` یعنی هنوز رأیی از ایران نیست)، تنها همان مسیر از نسخهٔ قبلی برمی‌گردد؛
 #: زمانِ خودش را در index.json یا سرآیندش دارد.
 SETS: Dict[str, Dict[str, Any]] = {
     "cascade": {
-        "paths": ("verified", "fast", "secure", "iran", "top100.txt", "Countries"),
+        "paths": ("verified", "fast", "secure", "iran", "top100.txt", "Countries", "Tunnels"),
         "required": tuple(f"{c}/{f}" for c in ("verified", "fast", "secure")
                           for f in ("configs.txt", "configs_base64.txt",
                                     "clash.yaml", "singbox.json")) + ("top100.txt",),
         "nonempty": "verified/configs.txt",
-        "optional": ("Countries", "iran"),
+        "optional": ("Countries", "iran", "Tunnels"),
         "index_keys": (("cascade_categories", "verified"), ("cascade_categories", "fast"),
                        ("cascade_categories", "secure"), ("cascade_categories", "iran"),
-                       ("top100",), ("countries",)),
+                       ("top100",), ("countries",), ("tunnels",)),
         "health_keys": (("cascade",),),
     },
     "google": _service_tier("google"),
@@ -77,7 +77,8 @@ SETS: Dict[str, Dict[str, Any]] = {
 }
 
 #: بلوکِ index.jsonِ هر مسیرِ اختیاری؛ فقط با خودِ مسیر برمی‌گردد.
-OPTIONAL_INDEX = {"countries": "Countries", "cascade_categories/iran": "iran"}
+OPTIONAL_INDEX = {"countries": "Countries", "cascade_categories/iran": "iran",
+                  "tunnels": "Tunnels"}
 
 #: سنجش (۲۰۲۶-۱۱-۱۷، هر فهرست همان لحظه با آزمونِ L3ِ CI دوباره سنجیده شد):
 #: فهرستِ verifiedِ ۱۵ دقیقه‌ای ۹۲٫۲٪، ۳ ساعته ۹۴٫۶٪، ۶ ساعته ۸۸٫۶٪، ۱۲ ساعته
@@ -264,6 +265,14 @@ def restore_files(out: str, name: str, paths: Optional[List[str]] = None) -> Lis
     return restored
 
 
+def _own_time(folder: str) -> Optional[str]:
+    """زمانِ ساختِ یک پوشهٔ اختیاری: `generated_at`ِ فهرستش، یا سرآیندِ configs.txt."""
+    made = (_load(os.path.join(folder, "index.json")) or {}).get("generated_at")
+    if isinstance(made, str) and re.match(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", made):
+        return f"{made[:10]} {made[11:16]} UTC"
+    return _header_tested(os.path.join(folder, "configs.txt"))
+
+
 def _age_minutes(tested: Optional[str], now: _dt.datetime) -> Optional[int]:
     t = _parse_stamp(tested)
     return int((now - t).total_seconds() // 60) if t else None
@@ -285,8 +294,12 @@ def settle(out: str, name: str, *, producer_ok: bool, reason: str = "",
     if fresh:
         # خروجیِ تازه کامل است. تنها مسیرِ اختیاری‌ای که این دور ساخته نشد از
         # نسخهٔ قبلی برمی‌گردد.
+        # مگر آن‌که خودش هم از `ALERT_AFTER_MINUTES` کهنه‌تر باشد: وقتی سازنده‌اش یک روز
+        # ساکت بوده، ادعای درونِ فایل («رأی‌ها حداکثر ۲۴ ساعته‌اند») دیگر درست نیست.
         for p in spec["optional"]:
-            if not os.path.lexists(os.path.join(out, p)):
+            age = _age_minutes(_own_time(os.path.join(base, "files", p)), now)
+            if (not os.path.lexists(os.path.join(out, p))
+                    and (age is None or age <= ALERT_AFTER_MINUTES)):
                 restored += restore_files(out, name, [p])
         tested = _header_tested(os.path.join(out, spec["nonempty"])) or stamp(now)
         block = {"state": "fresh", "tested_at": tested, "age_minutes": _age_minutes(tested, now) or 0,

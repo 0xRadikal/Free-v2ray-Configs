@@ -177,6 +177,20 @@ HEAVY_SOURCES: List[str] = [
     #    https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt
 ]
 
+# ── فقط برای `Tunnels/` (۶ منبع) ──────────────────────────────────────────────
+# از این فایل‌ها تنها خط‌هایی خوانده می‌شود که نشانیِ سرورشان در یک کشورِ فیلترشده است
+# (`tunnels.ENTRY`)؛ هیچ خطی از آن‌ها به `all/ light/ heavy/ verified/` نمی‌رسد و در شمارِ
+# منابع هم نیستند. انتخاب با سنجشِ ۲۰۲۶-۱۲-۲۴: در ۱٬۶۷۴ فهرستِ عمومیِ ۱۱۷ مخزن ۴۹ تونلِ
+# کارکن بود. ۲۸ تا را منابعِ بالا دارند؛ این ۶ فایلِ کوچک (۶٬۱۰۰ خط) ۱۶ تای دیگر را.
+TUNNEL_SOURCES: List[str] = [
+    "https://raw.githubusercontent.com/bobrinaw/vlessforu/refs/heads/main/working_configs.txt",
+    "https://raw.githubusercontent.com/Diversan313/apex-parser/main/subs/main/alive_full.txt",
+    "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/iran.txt",
+    "https://raw.githubusercontent.com/luxxuria/harvester/main/ping_tested.txt",
+    "https://raw.githubusercontent.com/Mosifree/-FREE2CONFIG/refs/heads/main/Reality",
+    "https://raw.githubusercontent.com/kasesm/Free-Config/main/vless_raw.txt",
+]
+
 
 def all_sources() -> List[str]:
     """LIGHT + HEAVY بدون URL تکراری (ترتیب حفظ می‌شود)."""

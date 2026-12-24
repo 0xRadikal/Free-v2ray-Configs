@@ -374,7 +374,7 @@ def _subscription_files(out_dir: str, categories: List[str]) -> List[str]:
         for name in ("configs.txt", "configs_base64.txt"):
             rels.append(f"{cat}/{name}")
     rels.append("top100.txt")
-    for sub in ("protocols", "Countries"):
+    for sub in ("protocols", "Countries", "Tunnels"):
         for p in glob.glob(os.path.join(out_dir, sub, "*.txt")):
             rels.append(f"{sub}/{os.path.basename(p)}")
     seen = sorted(set(rels))

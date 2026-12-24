@@ -23,6 +23,7 @@ import os
 import re
 import sys
 import threading
+import time
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16502,7 +16503,8 @@ def test_zzz_lkg_workflow_stashes_early_and_settles_always() -> None:
         assert set(spec["paths"]) <= set(out_paths), (name, spec["paths"])
     assert not any(p.startswith(".cache") for p in out_paths), "the stash must never be published"
     assert set(lkg.SETS["cascade"]["paths"]) == (
-        set(pipeline.CATEGORIES) | {pipeline.IRAN, "top100.txt", countries.COUNTRIES_DIR})
+        set(pipeline.CATEGORIES) | {pipeline.IRAN, "top100.txt", countries.COUNTRIES_DIR,
+                                     tunnels.TUNNELS_DIR})
 
 
 def _gr_workflow():
@@ -17945,6 +17947,8 @@ def test_zzz_rb_a_damaged_book_is_an_empty_book_and_an_unwritable_one_costs_noth
 # ══════════════════════════════════════════════════════════════════════════════
 import identity  # noqa: E402
 import iranready  # noqa: E402
+import exits  # noqa: E402
+import tunnels  # noqa: E402
 
 _ID_U = "0b2dd0a8-2f0e-4c0a-9f59-6d6f3a5b1c11"
 _ID_PBK = "SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc"
@@ -18809,7 +18813,8 @@ def test_zzz_ir_an_old_list_from_iran_outlives_a_round_without_readings() -> Non
     assert not os.path.exists(os.path.join(out, "iran"))
     put(("verified", "fast", "secure"))
     doc("index.json", {"cascade_categories": {"verified": {"unique": 5}}})
-    block = lkg.settle(out, "cascade", producer_ok=True)
+    block = lkg.settle(out, "cascade", producer_ok=True,
+                       now=_lkg_dt.datetime(2026, 12, 24, 3, 0, tzinfo=_lkg_dt.timezone.utc))
     assert block["state"] == "fresh" and block["restored_optional"] == ["iran"], block
     cats = doc("index.json")["cascade_categories"]
     assert cats["iran"] == {"unique": 7, "stale": True} and cats["verified"] == {"unique": 5}, cats
@@ -18835,6 +18840,432 @@ def test_zzz_ir_workflow_reads_before_and_asks_after_the_cascade() -> None:
     assert 231 + wait >= iranready.ROUND_SECONDS and wait <= 90 and collect["timeout-minutes"] <= 3, \
         "the round must end by itself before it is stopped"
     assert "iranready.py report" in collect["run"].splitlines()[-1]
+
+
+# ── خروجیِ واقعی، و تونل‌ها ───────────────────────────────────────────────────
+
+class _GeoTable:
+    """`geo.country_of_ip` از یک جدول؛ آزمون به پایگاهِ دادهٔ ماه وابسته نمی‌شود."""
+
+    def __init__(self, **by_code) -> None:
+        self.table = {ip: cc for cc, ips in by_code.items() for ip in ips}
+
+    def __enter__(self) -> "_GeoTable":
+        self.keep, geo.country_of_ip = geo.country_of_ip, self.table.get
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        geo.country_of_ip = self.keep
+
+
+def _tu_line(host: str, name: str = "RU 🇷🇺", port: int = 443, uid: str = _ID_U) -> str:
+    return f"{_id_vless(_ID_REAL, host, port, uid)}#{name} | @Raydikalx | 000000"
+
+
+def test_zzz_ex_the_exit_country_is_what_most_rounds_saw() -> None:
+    with _GeoTable(DE=["1.1.1.1", "1.1.1.2"], NL=["2.2.2.2"]):
+        assert exits.country(["2.2.2.2", "1.1.1.1", "1.1.1.2"]) == "DE"
+        assert exits.country(["2.2.2.2", "1.1.1.1"]) == "NL", "a tie goes to the first seen, always the same way"
+        assert exits.country(["7.7.7.7"]) is None and exits.country([]) is None
+        assert exits.country(["7.7.7.7", "2.2.2.2"]) == "NL"
+
+
+def test_zzz_ex_a_new_name_is_the_same_connection() -> None:
+    lines = [_id_vless(_ID_REAL), _id_vmess(), _id_vmess(name="old"), "trojan://p@1.2.3.4:443?sni=a.example.com",
+             "ss://YWVzLTI1Ni1nY206cA==@1.2.3.4:443", "hysteria2://p@1.2.3.4:443?sni=a.example.com",
+             f"vmess://{_ID_U}@1.2.3.4:443?type=ws"]
+    for raw in lines:
+        line = core.brand_remark(raw)
+        for code, via, want in (("DE", "", "DE 🇩🇪 | @Raydikalx | "), ("DE", "IR", "DE 🇩🇪 | @Raydikalx | IR➜DE "),
+                                ("IR", "IR", "IR 🇮🇷 | @Raydikalx | ")):
+            new = core.rename(line, code, via)
+            name = core.remark_of(new)
+            assert name == want + core.stable_label(raw), (raw[:20], name)
+            assert identity.connection_key(new) == identity.connection_key(raw)
+            assert countries.country_code_of(new) == code and core.is_branded(new)
+            assert core.rename(new, code, via) == new, "naming twice changes nothing"
+            assert new.count("#") <= 1 and "old" not in name
+            if raw == lines[2]:
+                obj = json.loads(base64.b64decode(new[8:]))
+                assert obj["name"] == obj["ps"] == name, "some clients show the second field"
+
+
+def test_zzz_ex_a_round_is_renamed_by_its_exits() -> None:
+    lines, rr = _ir_round(("1.0.0.1", "2.0.0.1", "3.0.0.1"))
+    a, b, c = (f"{lines[h]}#RU 🇷🇺 | @Raydikalx | x" for h in ("1.0.0.1", "2.0.0.1", "3.0.0.1"))
+    rr = dict(rr, stable={a, b, c}, ever_ok={a, b, c, "gone"}, delays={a: 1, b: 2, c: 3}, tls={a: "reality", "gone": "x"},
+              exits={a: ["8.8.8.8"], b: ["9.9.9.9"], c: ["7.7.7.7"]})
+    with _GeoTable(DE=["8.8.8.8"], RU=["9.9.9.9"]):
+        new, stats = exits.name_by_exit(rr, None, {"1.0.0.1": "RU", "2.0.0.1": "RU"})
+    names = {core.remark_of(ln).rsplit(" ", 1)[0]: ln for ln in new["stable"]}
+    assert set(names) == {"DE 🇩🇪 | @Raydikalx | RU➜DE", "RU 🇷🇺 | @Raydikalx |"}, names
+    assert c in new["stable"] and c not in new["exits"], "what was not seen keeps its name and claims nothing"
+    assert len(new["exits"]) == 2 and set(new["exits"]) <= new["stable"]
+    assert sorted(new["delays"].values()) == [1, 2, 3] and set(new["delays"]) == new["stable"]
+    assert "gone" in new["ever_ok"] and "gone" in new["tls"] and len(new["ever_ok"]) == 4
+    assert stats == {"known": 2, "unknown": 1, "not_the_server_country": 1, "through_a_tunnel": 1}, stats
+    with _GeoTable(DE=["8.8.8.8"]):
+        assert exits.name_by_exit(rr)[1]["through_a_tunnel"] == 0, "without proof there is no arrow"
+
+
+def test_zzz_ex_the_rounds_keep_the_exit_addresses() -> None:
+    a, b = _id_vless(_ID_REAL, "1.0.0.1"), _id_vless(_ID_REAL, "2.0.0.1")
+    rows = [[dict(_pl_row(a), ip=ip), dict(_pl_row(b), ip="null")] for ip in ("5.5.5.5", "null", "6.6.6.6")]
+    with _StubL3(rows):
+        rr = pipeline.run_l3_round([a, b], rounds=3)
+    assert rr["exits"] == {a: ["5.5.5.5", "6.6.6.6"]}, rr["exits"]
+
+
+def test_zzz_ex_countries_are_where_the_traffic_comes_out() -> None:
+    """گزارشِ مالک: از فهرستِ «Iran» کانفیگی گرفت که در آلمان بیرون می‌آمد."""
+    lines, _ = _ir_round(("1.0.0.1", "2.0.0.1", "3.0.0.1"))
+    named = [f"{ln}#IR 🇮🇷 | @Raydikalx | x" for ln in lines.values()]
+    out = _tmpdir(prefix="ex_run_")
+    os.makedirs(os.path.join(out, tunnels.CACHE_DIR))
+    with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as fh:
+        json.dump({"primary_base": "https://p", "categories": {}}, fh)
+    with open(os.path.join(out, "health.json"), "w", encoding="utf-8") as fh:
+        json.dump({}, fh)
+    book = dict(tunnels._empty(), stands={"1.0.0.1": [int(time.time()), "IR", 1], "2.0.0.1": [int(time.time()), "IR", 0]})
+    tunnels.save(os.path.join(out, tunnels.CACHE_DIR, tunnels.BOOK_NAME), book, time.time())
+    keep = (reachability.check_lines, pipeline.exit_country, pipeline.carry_traffic)
+    rows = [dict(_pl_row(named[0], tls="reality"), ip="8.8.8.8"), dict(_pl_row(named[1], tls="reality"), ip="8.8.8.8"),
+            dict(_pl_row(named[2], tls="reality"), ip="null")]
+    try:
+        reachability.check_lines = lambda L: {
+            "kept_open": named, "addrs": {}, "stats": {
+                "configs_in": 3, "configs_open": 3, "configs_open_pct": 100.0, "dns_failed": 0, "dns_s": 0, "tcp_s": 0,
+                "fd_before": 1, "fd_after": 1}}
+        pipeline.exit_country = lambda: None
+        with _StubL3([rows] * 3), _GeoTable(DE=["8.8.8.8"], IR=["1.0.0.1", "2.0.0.1", "3.0.0.1"]):
+            pipeline.run_pipeline(named, out)
+    finally:
+        reachability.check_lines, pipeline.exit_country, pipeline.carry_traffic = keep
+    with open(os.path.join(out, "Countries", "index.json"), encoding="utf-8") as fh:
+        doc = json.load(fh)
+    assert [(c["code"], c["count"]) for c in doc["countries"]] == [("DE", 2)], doc["countries"]
+    assert "exit address" in doc["location_method"]
+    with open(os.path.join(out, "verified", "configs.txt"), encoding="utf-8") as fh:
+        names = sorted(core.remark_of(ln.strip())[:34] for ln in fh if "://" in ln and not ln.startswith("#"))
+    assert [n.split("| ")[-1][:6] for n in names if n.startswith("DE")].count("IR➜DE ") == 1, names
+    assert sum(n.startswith("IR 🇮🇷") for n in names) == 1, "an unseen exit keeps the server's country, outside Countries/"
+    with open(os.path.join(out, "health.json"), encoding="utf-8") as fh:
+        assert json.load(fh)["cascade"]["exits"] == {
+            "known": 2, "unknown": 1, "not_the_server_country": 2, "through_a_tunnel": 1}
+    head = countries.header_for("Germany", "DE", 2)
+    assert "comes OUT" in head and "SERVER is" not in head and head.count("\n") == 9
+
+
+def test_zzz_tu_a_server_stands_where_it_is_nearest() -> None:
+    """عددها سنجیده‌اند (۲۰۲۶-۱۲-۲۴)، از نقطه‌های همان کشور و از آلمان."""
+    yes = ([1.3, 1.45], 77), ([55.7, 66.6], 92.7), ([65.9, 71.8], 114.8), ([6.6, None], 147.3), ([46.7, 58.3], 84.6), ([4.1, 4.7], 28.1)
+    no = ([None, 94.6], 5.9), ([17.0, 16.3], 6.9), ([1.28, 8.8], 11.5), ([28.6, None], 26.9)
+    assert all(tunnels.stands_in(a, b) is True for a, b in yes) and all(tunnels.stands_in(a, b) is False for a, b in no)
+    assert tunnels.stands_in([None, None], 80) is None and tunnels.stands_in([], 80) is None
+    assert tunnels.stands_in([2.0], None) is None, "half an answer is no answer"
+
+
+class _TuNet:
+    """Globalpingِ ساختگی: زمانِ اتصال از هر کشور به هر نشانی."""
+
+    def __init__(self, times=None, code: int = 202) -> None:
+        self.times, self.code, self.asked, self.now = times or {}, code, [], float(_IR_NOW)
+
+    def clock(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+    def http(self, url, payload=None, timeout=20.0):
+        if payload is not None:
+            self.asked.append(payload)
+            return (self.code, {"id": str(len(self.asked) - 1), "probesCount": 3}) if self.code == 202 else (self.code, None)
+        p = self.asked[int(url.rsplit("/", 1)[1])]
+        cc = p["locations"][0]["country"]
+        near, far = self.times.get(p["target"], (None, None))
+        row = lambda c, ms: {"probe": {"country": c}, "result": {"stats": {"min": ms}}}
+        return 200, {"status": "finished", "results": [row(cc, near), row(cc, None), row("DE", far)]}
+
+
+def test_zzz_tu_the_location_question_is_small_and_within_the_hourly_limit() -> None:
+    net = _TuNet({"1.0.0.1": (2, 80), "2.0.0.1": (90, 5)})
+    book = tunnels._empty()
+    ask = lambda want: tunnels.locate(book, want, deadline=net.now + 900, clock=net.clock, sleep=net.sleep, http=net.http)
+    assert ask([("1.0.0.1", 443, "IR"), ("1.0.0.1", 80, "IR"), ("2.0.0.1", 443, "IR"), ("3.0.0.1", 443, "IR")]) == 3
+    assert [book["stands"][f"{i}.0.0.1"][1:] for i in (1, 2, 3)] == [["IR", 1], ["IR", 0], ["IR", None]]
+    assert net.asked[0] == {"type": "ping", "target": "1.0.0.1", "measurementOptions": {
+        "protocol": "TCP", "port": 443, "packets": 3}, "locations": [{"country": "IR", "limit": 2}, {"country": "DE", "limit": 1}]}
+    net.now += tunnels.ASK_AGAIN_SECONDS + 60
+    assert ask([(f"{i}.0.0.1", 443, "IR") for i in (1, 2, 3)]) == 1, "only the unclear one is asked again"
+    many = [(f"9.0.{i}.1", 443, "RU") for i in range(99)]
+    assert ask(many) == tunnels.GP_PER_RUN // tunnels.GP_TESTS
+    for _ in range(9):
+        ask(many)
+    assert sum(n for _, n in book["spent"]) <= 9 + 3 + tunnels.GP_PER_HOUR
+    assert iranready.GP_PER_HOUR + tunnels.GP_PER_HOUR <= 250, "both modules together stay under the service's limit"
+    for code, marked in ((422, 1), (400, 1), (429, 0), (0, 0)):
+        net, book = _TuNet(code=code), tunnels._empty()
+        ask([("1.0.0.1", 443, "TM")])
+        assert len(book["stands"]) == marked and not book["spent"], (code, book)
+
+
+def test_zzz_tu_the_plan_and_the_patient_test() -> None:
+    now = float(_IR_NOW)
+    book = dict(tunnels._empty(), lines={"works": [now - 900, now - 900, 3, 4], "old": [now - 9000, 0, 0, 1],
+                                         "older": [now - 99000, now - 99000, 1, 2], "worked": [now - 60, now - 3600, 1, 2]})
+    assert tunnels.plan(["old", "new", "works", "older", "worked"], book, now) == ["works", "worked", "new", "older", "old"]
+    good = {"always": "yyy", "twice": "yny", "late": "nyy", "once": "ynn", "never": "nnn"}
+    asked: list = []
+
+    def probe(lines):
+        asked.append(sorted(lines))
+        ok = [ln for ln in lines if good[ln][len(asked) - 1] == "y"]
+        return {"ok": ok, "rows": {ln: {"ip": "5.5.5.5" if ln != "twice" else "null", "delay": str(len(asked) * 100)} for ln in ok}}
+    clock = lambda: now
+    got = tunnels.works(list(good), frozenset(), probe, deadline=now + 900, clock=clock)
+    assert set(got) == {"always", "twice"} and got["always"] == ([100, 200], ["5.5.5.5"] * 2) and got["twice"][1] == []
+    assert asked == [sorted(good), ["always", "once", "twice"], ["once", "twice"]], asked
+    asked.clear()
+    assert set(tunnels.works(list(good), frozenset({"late"}), probe, deadline=now + 900, clock=clock)) == {"always", "twice", "late"}
+    asked.clear()
+    assert tunnels.works(list(good), frozenset(), probe, deadline=now + 10, clock=clock) == {} and not asked, "no time, no claim"
+    assert tunnels.PATIENCE_MS >= 3 * realtest.MDELAY_MS, "the detour is ours, not the user's"
+
+
+def _tu_run(net, out, *, good=(), extra=(), exits_=None, is_open=None):
+    """یک دورِ کاملِ `tunnels.test` با شبکهٔ ساختگی."""
+    seen: dict = {"dialled": [], "tested": []}
+
+    def dial(lines):
+        seen["dialled"] += lines
+        return {"kept_open": [ln for ln in lines if is_open is None or any(h in ln for h in is_open)],
+                "addrs": {"n1.example.com": ("4.0.0.1",)}}
+
+    def probe(lines):
+        seen["tested"] += lines
+        seen.setdefault("sizes", []).append(len(lines))
+        ok = [ln for ln in lines if any(h in ln for h in good)]
+        return {"ok": ok, "rows": {ln: {"ip": next((ip for h, ip in (exits_ or {}).items() if h in ln), "8.8.8.8"),
+                                        "delay": "900"} for ln in ok}}
+    res = tunnels.test(out, clock=net.clock, sleep=net.sleep, http=net.http, probe=probe, dial=dial,
+                       extra=lambda urls: list(extra))
+    return res, seen
+
+
+def _tu_out(all_lines, verified=()) -> str:
+    out = _tmpdir(prefix="tu_")
+    for cat, lines in (("all", all_lines), ("verified", verified)):
+        os.makedirs(os.path.join(out, cat))
+        with open(os.path.join(out, cat, "configs.txt"), "w", encoding="utf-8") as fh:
+            fh.write("# head\n" + "\n".join(lines) + "\n")
+    for name, doc in (("index.json", {"primary_base": "https://p", "mirror_base": "https://m"}), ("health.json", {"cascade": 1})):
+        with open(os.path.join(out, name), "w", encoding="utf-8") as fh:
+            json.dump(doc, fh)
+    return out
+
+
+def test_zzz_tu_only_proven_tunnels_are_published() -> None:
+    lines = [_tu_line("1.0.0.1"), _tu_line("2.0.0.1", "IR 🇮🇷"), _tu_line("3.0.0.1", "IR 🇮🇷"), _tu_line("5.0.0.1"),
+             _tu_line("6.0.0.1"), _tu_line("7.0.0.1", "DE 🇩🇪"), _tu_line("8.0.0.1")]
+    passed = [core.rename(lines[0], "DE"), core.rename(lines[5], "NL"), _tu_line("6.0.0.1")]
+    out = _tu_out(lines, passed)
+    net = _TuNet({"1.0.0.1": (3, 40), "2.0.0.1": (1, 77), "3.0.0.1": (95, 6), "9.0.0.1": (60, 95)})
+    extra = [_tu_line("9.0.0.1"), _tu_line("7.7.7.7", "US 🇺🇸")]
+    with _GeoTable(TR=["8.8.8.8"], RU=["6.6.6.6"], FI=["7.7.7.1"]):
+        res, seen = _tu_run(net, out, good=("2.0.0.1", "3.0.0.1", "5.0.0.1", "9.0.0.1"), extra=extra,
+                            exits_={"5.0.0.1": "6.6.6.6", "9.0.0.1": "7.7.7.1"})
+        dialled = {ln.split("@")[1].split(":")[0] for ln in seen["dialled"]}
+        assert dialled == {"2.0.0.1", "3.0.0.1", "5.0.0.1", "8.0.0.1", "9.0.0.1"}, \
+            "verified ones have been tested already, other countries are no candidates"
+        got = {(t["entry"], t["exit"], t["line"].split("@")[1].split(":")[0], t["verified"]) for t in res["tunnels"]}
+        assert got == {("RU", "DE", "1.0.0.1", True), ("IR", "TR", "2.0.0.1", False), ("RU", "FI", "9.0.0.1", False)}, got
+        st = res["stats"]
+        assert (st["stand_elsewhere"], st["location_unknown"], st["in_verified"], st["come_out_abroad"]) == (1, 0, 2, 4), st
+        assert all("6.0.0.1" not in t["line"] and "5.0.0.1" not in t["line"] for t in res["tunnels"]), "exit at home is no tunnel"
+        stats = tunnels.finish(out, clock=net.clock)
+    assert stats["countries"] == 2 and sorted(os.listdir(os.path.join(out, "Tunnels")))[-1] == "index.json"
+    with open(os.path.join(out, "Tunnels", "index.json"), encoding="utf-8") as fh:
+        doc = json.load(fh)
+    assert {c["code"]: (c["count"], c["exits"]) for c in doc["countries"]} == {"RU": (2, {"DE": 1, "FI": 1}), "IR": (1, {"TR": 1})}
+    iran = next(c for c in doc["countries"] if c["code"] == "IR")["file"]
+    with open(os.path.join(out, iran), encoding="utf-8") as fh:
+        text = fh.read()
+    assert "TR 🇹🇷 | @Raydikalx | IR➜TR " in text and "# tested: " in text and "THAT country" in text and "1 configs" in text
+    with open(os.path.join(out, "index.json"), encoding="utf-8") as fh:
+        block = json.load(fh)["tunnels"]
+    assert (block["count"], block["configs"], block["index"]) == (2, 3, "https://p/Tunnels/index.json"), block
+    with open(os.path.join(out, "health.json"), encoding="utf-8") as fh:
+        health = json.load(fh)
+    assert health["cascade"] == 1 and health["tunnels"]["published"] == {"IR": 1, "RU": 2}
+    assert not any(ln.split("#")[0] in json.dumps(health) + json.dumps(net.asked) for ln in lines), "no config leaves by the side door"
+    assert tunnels.proven(out, now=net.now) == {"1.0.0.1": "RU", "2.0.0.1": "IR", "9.0.0.1": "RU"}
+
+
+def test_zzz_tu_turns_are_shared_and_remembered() -> None:
+    lines = [_tu_line(f"1.0.{i}.1") for i in range(30)]
+    out, net = _tu_out(lines), _TuNet({f"1.0.{i}.1": (3, 40) for i in range(30)})
+    keep = tunnels.TESTS, tunnels.DIALS
+    try:
+        tunnels.TESTS, tunnels.DIALS = 10, 20
+        with _GeoTable(DE=["8.8.8.8"]):
+            seen_all: list = []
+            for turn in range(4):
+                res, seen = _tu_run(net, out, good=("1.0.3.1:",), is_open=[f"1.0.{i}.1:" for i in range(0, 30, 2)] + ["1.0.3.1:"])
+                assert len(seen["dialled"]) <= 20
+                seen_all += seen["tested"]
+                net.now += 900
+    finally:
+        tunnels.TESTS, tunnels.DIALS = keep
+    assert {ln.split("@")[1].split(":")[0] for ln in seen_all} == {f"1.0.{i}.1" for i in range(0, 30, 2)} | {"1.0.3.1"}, \
+        "every open server gets its turn"
+    assert res["stats"]["never_tested"] == 0 and [t["line"].split("@")[1][:7] for t in res["tunnels"]] == ["1.0.3.1"]
+    book = tunnels.load(os.path.join(out, tunnels.CACHE_DIR, tunnels.BOOK_NAME))
+    assert len(book["lines"]) == 30 and tunnels.steadiness(book, tunnels.line_key(lines[3])) > 0.6 > \
+        tunnels.steadiness(book, tunnels.line_key(lines[4]))
+
+
+def test_zzz_tu_an_open_server_that_had_no_turn_is_still_new() -> None:
+    lines = [_tu_line(f"1.0.{i}.1") for i in range(30)]
+    out, net = _tu_out(lines), _TuNet()
+    keep = tunnels.TESTS
+    try:
+        tunnels.TESTS = 4
+        with _GeoTable(DE=["8.8.8.8"]):
+            res, seen = _tu_run(net, out, is_open=[f"1.0.{i}.1:" for i in range(16)])
+    finally:
+        tunnels.TESTS = keep
+    assert seen["sizes"] == [4] and res["stats"]["open"] == 16, seen["sizes"]
+    assert res["stats"]["never_tested"] == 12, "14 closed and 4 tested ones are done, the other 12 come first next time"
+
+
+def test_zzz_tu_one_line_per_server_even_by_name_and_address() -> None:
+    lines = [_tu_line("4.0.0.1"), _tu_line("n1.example.com")]
+    out, net = _tu_out(lines), _TuNet({"4.0.0.1": (3, 40)})
+    with _GeoTable(DE=["8.8.8.8"]):
+        res, _ = _tu_run(net, out, good=("4.0.0.1", "n1.example.com"))
+    assert len(res["tunnels"]) == 1 and len(net.asked) == 1, res["tunnels"]
+
+
+def test_zzz_tu_a_failed_or_old_test_publishes_nothing_new() -> None:
+    out, net = _tu_out([_tu_line("1.0.0.1")]), _TuNet({"1.0.0.1": (3, 40)})
+    assert tunnels.finish(out, clock=net.clock) is None and not os.path.exists(os.path.join(out, "Tunnels"))
+    with open(os.path.join(out, "health.json"), encoding="utf-8") as fh:
+        assert json.load(fh) == {"cascade": 1, "tunnels": {"status": "no fresh result this round"}}
+    with _GeoTable(DE=["8.8.8.8"]):
+        _tu_run(net, out, good=("1.0.0.1",))
+        assert tunnels.finish(out, clock=net.clock)["configs"] == 1
+        net.now += 3600
+        assert tunnels.finish(out, clock=net.clock) is None, "a result of an earlier round is not fresh"
+        assert os.path.isfile(os.path.join(out, "Tunnels", "index.json")), "and what is published stays"
+        _tu_run(net, out, good=())
+        assert tunnels.finish(out, clock=net.clock)["configs"] == 0
+    assert os.listdir(os.path.join(out, "Tunnels")) == [], "a tunnel that no longer works is not advertised"
+    with open(os.path.join(out, "index.json"), encoding="utf-8") as fh:
+        assert "tunnels" not in json.load(fh)
+
+    def broken(urls):
+        raise OSError("no network")
+    with _GeoTable(DE=["8.8.8.8"]):
+        res = tunnels.test(out, clock=net.clock, sleep=net.sleep, http=net.http, extra=broken,
+                           probe=lambda L: {"ok": [], "rows": {}}, dial=lambda L: {"kept_open": L, "addrs": {}})
+    assert res["stats"]["tested"] == 1, "the extra sources never stop the round"
+
+
+def test_zzz_tu_a_damaged_book_is_an_empty_book() -> None:
+    out = _tmpdir(prefix="tu_book_")
+    path = os.path.join(out, tunnels.CACHE_DIR, tunnels.BOOK_NAME)
+    assert tunnels.load(path) == tunnels._empty() and tunnels.proven(out) == {}
+    good = dict(tunnels._empty(), lines={"a": [1.0, 1.0, 1.0, 1.0]}, stands={"1.1.1.1": [1, "IR", 1]}, spent=[[1.0, 3]])
+    bad = dict(good, lines={"a": [1.0, 1.0, 1.0, 1.0], "b": [1], "c": "x", "d": [1, 2, 3, None]},
+               stands={"1.1.1.1": [1, "IR", 1], "2.2.2.2": [1, 5, 1], "3.3.3.3": "x"}, spent=[[1.0, 3], 7])
+    for doc, want in ((bad, good), (dict(bad, schema=9), tunnels._empty()), ([], tunnels._empty()), ({"schema": 1}, tunnels._empty())):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh)
+        assert tunnels.load(path) == want, doc
+    now = float(_IR_NOW)
+    tunnels.save(path, dict(tunnels._empty(), lines={"old": [now - tunnels.FORGET_SECONDS - 9, 0, 0, 1], "new": [now, 0, 0, 1]},
+                            stands={"1.1.1.1": [now - tunnels.STANDS_SECONDS - 9, "IR", 1]}, spent=[[now - 9999, 3]]), now)
+    book = tunnels.load(path)
+    assert list(book["lines"]) == ["new"] and not book["stands"] and not book["spent"]
+
+
+def test_zzz_tu_the_extra_sources_feed_nothing_else() -> None:
+    urls = sources.TUNNEL_SOURCES
+    assert len(urls) == len(set(urls)) == 6 and not set(urls) & set(sources.all_sources())
+    assert all(re.match(r"https://raw\.githubusercontent\.com/[^/]+/[^/]+/.+[^/]$", u) for u in urls), urls
+    calls: list = []
+    keep = aggregate.fetch_all, tunnels.EXTRA_LINES
+    try:
+        aggregate.fetch_all = lambda L: calls.append(L) or {urls[0]: [
+            "vless://00000000-0000-0000-0000-000000000000@0.0.0.0:443#App not supported",
+            _id_vless(_ID_REAL, "1.0.0.1") + "#ad @spam", _id_vless(_ID_REAL, "1.0.0.1") + "#again"]}
+        got = tunnels.more_lines(urls)
+        tunnels.EXTRA_LINES = 1
+        assert tunnels.more_lines(urls) == [], "a source that suddenly grows does not slow the round down"
+        calls.pop()
+    finally:
+        aggregate.fetch_all, tunnels.EXTRA_LINES = keep
+    assert calls == [urls] and len(got) == 1 and core.is_branded(got[0]) and "spam" not in got[0]
+    assert tunnels.more_lines([]) == []
+    assert {"IR", "RU", "CN"} <= tunnels.ENTRY and not {"DE", "US", "NL"} & tunnels.ENTRY
+
+
+def test_zzz_tu_workflow_order_and_paths() -> None:
+    steps = _gr_workflow()["jobs"]["aggregate"]["steps"]
+    names = [x["name"] for x in steps]
+    at = [next(i for i, n in enumerate(names) if n.startswith(k)) for k in (
+        "🗺️ Restore the tunnel book", "🧬 Verify", "🧯 Settle cascade", "🚇 Test the tunnels", "🟢 Google Ready", "🧯 Settle Meta",
+        "🚇 Collect the tunnels", "🗺️ Save the tunnel book", "🔍 Validate", "🚀 Publish")]
+    assert at == sorted(at), at
+    restore, ask, collect, save = (steps[at[i]] for i in (0, 3, 6, 7))
+    path = "/".join((tunnels.CACHE_DIR, tunnels.BOOK_NAME))
+    assert restore["with"]["path"] == save["with"]["path"] == path and restore["with"]["key"] == save["with"]["key"]
+    assert restore["with"]["restore-keys"].strip() == "tunnel-book-"
+    assert all(x["continue-on-error"] is True for x in (restore, ask, collect, save)), "never blocks publishing"
+    assert "tunnels.py test" in ask["run"] and "nohup" in ask["run"] and "cascade_fresh == 'true'" in ask["if"]
+    assert "rm -f .cache/tunnels/result.json" in ask["run"] and ask["run"].rstrip().endswith("> .cache/tunnels/pid")
+    wait = int(re.search(r"seq (\d+)", collect["run"]).group(1))
+    assert 200 + wait >= tunnels.TEST_SECONDS + 40 and wait <= 90 and collect["timeout-minutes"] <= 3
+    assert "tunnels.py finish" in collect["run"].splitlines()[-1]
+    text = "\n".join(x.get("run", "") for x in steps)
+    assert all(tunnels.TUNNELS_DIR in m.split() for m in re.findall(r'OUTPUT_PATHS="([^"]+)"', text)) and "Tunnels/*" in text
+    assert "Tunnels" in lkg.SETS["cascade"]["optional"] and lkg.OPTIONAL_INDEX["tunnels"] == "Tunnels"
+
+
+def test_zzz_lkg_an_optional_folder_is_not_kept_for_ever() -> None:
+    """سازنده‌ای که یک روز ساکت بوده: ادعای درونِ فایل دیگر درست نیست، پس پوشه می‌رود."""
+    now = _lkg_dt.datetime(2026, 12, 24, 12, 0, tzinfo=_lkg_dt.timezone.utc)
+    for hours, stays in ((2, True), (23, True), (25, False)):
+        out = _tmpdir(prefix="tu_lkg_")
+        made = now - _lkg_dt.timedelta(hours=hours)
+
+        def put(cats) -> None:
+            for c in cats:
+                os.makedirs(os.path.join(out, c), exist_ok=True)
+                for f in ("configs.txt", "configs_base64.txt", "clash.yaml", "singbox.json"):
+                    with open(os.path.join(out, c, f), "w") as fh:
+                        fh.write(f"# tested: {made:%Y-%m-%d %H:%M} UTC\nvless://x\n")
+            with open(os.path.join(out, "top100.txt"), "w") as fh:
+                fh.write("vless://x\n")
+        put(("verified", "fast", "secure", "iran"))
+        for d in ("Countries", "Tunnels"):
+            os.makedirs(os.path.join(out, d))
+            with open(os.path.join(out, d, "index.json"), "w") as fh:
+                json.dump({"generated_at": f"{made:%Y-%m-%dT%H:%M:%SZ}"}, fh)
+        for name, doc in (("index.json", {"tunnels": {"count": 1}, "countries": {"count": 2}}), ("health.json", {})):
+            with open(os.path.join(out, name), "w") as fh:
+                json.dump(doc, fh)
+        lkg.stash(out, "cascade")
+        put(("verified", "fast", "secure"))
+        with open(os.path.join(out, "index.json"), "w") as fh:
+            json.dump({}, fh)
+        block = lkg.settle(out, "cascade", producer_ok=True, now=now)
+        with open(os.path.join(out, "index.json")) as fh:
+            index = json.load(fh)
+        assert sorted(block.get("restored_optional", [])) == (["Countries", "Tunnels", "iran"] if stays else []), (hours, block)
+        assert ("tunnels" in index) is stays and os.path.exists(os.path.join(out, "Tunnels")) is stays, (hours, index)
 
 
 if __name__ == "__main__":
