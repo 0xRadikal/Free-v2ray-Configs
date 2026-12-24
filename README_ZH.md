@@ -271,6 +271,8 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/so
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt
 ```
 
+各网站查询地址所用的数据库不同，偶尔会有某个数据库给出另一个国家/地区。
+
 **`Tunnels/`** 列出入口位于**受过滤国家境内**、出口在**境外**的服务器：从俄罗斯进入、在荷兰出口；从伊朗
 进入、在德国出口。你自己的连接留在境内，由服务器把流量带过边界。每个入口国家/地区一个文件，清单见
 [`Tunnels/index.json`](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Tunnels/index.json)。名称会标明路径：

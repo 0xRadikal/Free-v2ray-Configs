@@ -275,6 +275,9 @@ of the server does not count. One file per country, listed in
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt
 ```
 
+Websites look addresses up in different databases, and now and then one of them names another
+country.
+
 **`Tunnels/`** lists servers you enter **inside a filtered country** and that come out
 **abroad**: in through Russia, out in the Netherlands; in through Iran, out in Germany. Your
 own connection stays domestic, and the server carries the traffic across the border. One file
