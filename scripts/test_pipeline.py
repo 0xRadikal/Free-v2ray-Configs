@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+import threading
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -3076,7 +3077,7 @@ def test_validate_optional_category_absence_does_not_break_the_gate() -> None:
                 yaml.safe_dump({"proxies": [{"name": "n", "type": "socks5",
                                              "server": "1.2.3.4", "port": 1080}]}, f)
         rep = validate.validate_outputs(root)
-        assert sorted(rep["absent_optional"]) == ["fast", "google", "meta",
+        assert sorted(rep["absent_optional"]) == ["fast", "google", "iran", "meta",
                                                   "secure", "verified"], \
             rep["absent_optional"]
         assert rep["summary"]["missing"] == 0, rep["summary"]
@@ -3996,13 +3997,15 @@ def test_pipeline_one_bad_round_cannot_be_ignored():
                                        success=0)])
             else:
                 rounds.append([_pl_row(link)])
-        with _StubL3(rounds):
+        with _StubL3(rounds) as stub:
             res = pipeline.run_l3_round([link], rounds=3)
         assert res["stable"] == set(), \
             (f"a failure in round {bad_index} must disqualify the config, "
              f"but it was called stable")
-        assert res["ever_ok"] == {link}, \
-            "it did work in the other rounds, so ever_ok must still hold it"
+        assert res["ever_ok"] == ({link} if bad_index else set()), \
+            "ever_ok holds what passed the first round"
+        assert stub.calls == bad_index + 1 and len(res["per_run_ok"]) == 3, \
+            "a config that failed once can never be stable, so it is not tested again"
 
 
 def test_pipeline_broken_rows_never_become_stable():
@@ -16498,7 +16501,8 @@ def test_zzz_lkg_workflow_stashes_early_and_settles_always() -> None:
     for name, spec in lkg.SETS.items():
         assert set(spec["paths"]) <= set(out_paths), (name, spec["paths"])
     assert not any(p.startswith(".cache") for p in out_paths), "the stash must never be published"
-    assert set(lkg.SETS["cascade"]["paths"]) == set(pipeline.CATEGORIES) | {"top100.txt", countries.COUNTRIES_DIR}
+    assert set(lkg.SETS["cascade"]["paths"]) == (
+        set(pipeline.CATEGORIES) | {pipeline.IRAN, "top100.txt", countries.COUNTRIES_DIR})
 
 
 def _gr_workflow():
@@ -17934,6 +17938,896 @@ def test_zzz_rb_a_damaged_book_is_an_empty_book_and_an_unwritable_one_costs_noth
         with contextlib.redirect_stderr(io.StringIO()) as err:
             assert _rb_resolve(d, "ab", {"a": "US"}, [])[0] == ["a"]
         assert "could not be written" in err.getvalue()
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# یک سرور، یک خط · از ایران باز · خروجیِ کلاینت‌ها (۲۰۲۶-۱۲-۲۴)
+# ══════════════════════════════════════════════════════════════════════════════
+import identity  # noqa: E402
+import iranready  # noqa: E402
+
+_ID_U = "0b2dd0a8-2f0e-4c0a-9f59-6d6f3a5b1c11"
+_ID_PBK = "SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc"
+
+
+def _id_vmess(**over) -> str:
+    obj = {"v": "2", "ps": "x", "add": "1.2.3.4", "port": "1270", "id": _ID_U, "aid": "0",
+           "scy": "auto", "net": "tcp", "type": "none", "host": "", "path": "", "tls": "tls",
+           "sni": "a.example.com"}
+    obj.update(over)
+    return "vmess://" + base64.b64encode(json.dumps(obj).encode()).decode()
+
+
+def _id_vless(query: str, host: str = "5.6.7.8", port: int = 443, uid: str = _ID_U) -> str:
+    return f"vless://{uid}@{host}:{port}?{query}"
+
+
+_ID_REAL = f"security=reality&type=tcp&sni=www.example.com&pbk={_ID_PBK}&sid=ab"
+
+
+def test_zzz_id_parameters_without_effect_do_not_make_a_second_connection() -> None:
+    """پارامتری که هیچ کلاینتی نمی‌فرستد نباید یک سرور را دو بار منتشر کند."""
+    same = [
+        [_id_vmess(), _id_vmess(host="a.example.com"), _id_vmess(path="/"), _id_vmess(net="raw"),
+         _id_vmess(scy="none"), _id_vmess(fp="chrome"), _id_vmess(ps="y"), _id_vmess(insecure="0")],
+        [_id_vmess(tls="", sni=""), _id_vmess(tls="none", sni="b.example.com"),
+         _id_vmess(tls="", sni="", host="c.example.com")],
+        [_id_vless(_ID_REAL), _id_vless(_ID_REAL + "&host=cloudflare.com&headerType=none"),
+         _id_vless(_ID_REAL + "&fp=random&spx=%2F&path=%2F#other"),
+         _id_vless(_ID_REAL.replace("type=tcp", "type=raw") + "&encryption=none")],
+        [_id_vless("security=tls&type=ws&host=h.example.com&path=%2Fws&sni=h.example.com"),
+         _id_vless("security=tls&type=ws&host=h.example.com&path=%2Fws%3Fed%3D2048&sni=h.example.com"),
+         _id_vless("security=tls&type=ws&host=H.example.com&path=ws&sni=h.example.com&alpn=http%2F1.1")],
+        ["ss://YWVzLTEyOC1nY206cHc@9.9.9.9:8388#a", "ss://YWVzLTEyOC1nY206cHc=@9.9.9.9:8388#b"],
+    ]
+    for group in same:
+        keys = {identity.connection_key(ln) for ln in group}
+        assert len(keys) == 1 and None not in keys, (len(keys), group)
+
+
+def test_zzz_id_everything_that_may_matter_keeps_connections_apart() -> None:
+    """هر تفاوتی که شاید اثر داشته باشد خط را جدا نگه می‌دارد؛ اشتباه یعنی گم‌شدنِ سرور."""
+    ws = "security=tls&type=ws&host=h.example.com&path=%2Fws&sni=h.example.com"
+    apart = [
+        [_id_vmess(), _id_vmess(port="1271"), _id_vmess(add="1.2.3.5"), _id_vmess(sni="b.example.com"),
+         _id_vmess(tls=""), _id_vmess(id=_ID_U.replace("0b2d", "0b2e")), _id_vmess(type="http"),
+         _id_vmess(net="ws"), _id_vmess(insecure="1"), _id_vmess(alpn="h2")],
+        [_id_vless(_ID_REAL), _id_vless(_ID_REAL.replace("sid=ab", "sid=cd")),
+         _id_vless(_ID_REAL.replace("www.example", "ww2.example")),
+         _id_vless(_ID_REAL + "&flow=xtls-rprx-vision"), _id_vless(_ID_REAL + "&headerType=http"),
+         _id_vless(_ID_REAL + "&encryption=mlkem768x25519plus.native.0rtt.x")],
+        [_id_vless(ws), _id_vless(ws.replace("%2Fws", "%2FWS")), _id_vless(ws + "&fm=%7B%7D"),
+         _id_vless(ws.replace("host=h.", "host=i.")), _id_vless(ws.replace("%2Fws", "%2Fws%3Fa%3D1"))],
+        ["ss://YWVzLTEyOC1nY206cHc@9.9.9.9:8388", "ss://YWVzLTEyOC1nY206UFc@9.9.9.9:8388"],
+        ["hysteria2://p@h.example.com:443?sni=a.example.com",
+         "hysteria2://p@h.example.com:443?sni=a.example.com&obfs=salamander&obfs-password=z",
+         "hysteria2://p@h.example.com:443?sni=a.example.com&mport=2000-3000"],
+    ]
+    for group in apart:
+        keys = [identity.connection_key(ln) for ln in group]
+        assert len(set(keys)) == len(group) and None not in keys, keys
+    assert identity.connection_key("vless://broken") is None and identity.connection_key("") is None
+
+
+def test_zzz_id_one_line_per_server_even_when_a_name_hides_the_address() -> None:
+    """گزارشِ مالک: «مخصوصاً IP و پورت» تکراری است. نامی که به همان IP می‌رسد هم همان سرور است."""
+    ip = "ss://YWVzLTEyOC1nY206cHc@82.153.62.190:19999#ip"
+    name = "ss://YWVzLTEyOC1nY206cHc@leviko.example.ir:19999#name"
+    pool = "ss://YWVzLTEyOC1nY206cHc@pool.example.ir:19999#pool"
+    other = _id_vmess(add="82.153.62.190", port="11371")
+    dns = {"leviko.example.ir": ("82.153.62.190",), "pool.example.ir": ("82.153.62.190", "82.153.62.191")}
+    lines = [name, pool, ip, other, "nonsense://x"]
+    got = identity.one_per_server(lines, dns)
+    assert got == [pool, ip, other, "nonsense://x"], got
+    assert [ln for ln in lines if ln in got] == got, "the input order must survive"
+    assert len(identity.one_per_server(lines)) == 5, "without DNS a name stays its own server"
+    # همان نماینده، با هر ترتیبی از ورودی: دفترهای کشورِ گوگل و Meta با لینک کلید می‌خورند
+    twins = [_id_vless(_ID_REAL + x) for x in ("&host=/@Ad", "", "&fp=chrome", "&allowInsecure=1")]
+    assert {tuple(identity.one_per_server(o)) for o in (twins, twins[::-1], twins[2:] + twins[:2])} == {(twins[1],)}
+
+
+def test_zzz_id_cloudflare_edges_are_not_servers() -> None:
+    """پشتِ یک IPِ لبه سرورهای زیادی هست، و یک سرور از لبه‌های زیادی پیداست."""
+    def edge(ip: str, host: str, path: str = "%2Fa", uid: str = _ID_U) -> str:
+        return _id_vless(f"security=tls&type=ws&host={host}&path={path}&sni={host}", ip, 443, uid)
+    assert identity.is_edge("104.17.1.1") and identity.is_edge("2606:4700::1")
+    assert not identity.is_edge("8.8.8.8") and not identity.is_edge("104.17.example.com")
+    two = [edge("104.17.1.1", "a.example.com"), edge("104.17.1.1", "b.example.com")]
+    assert identity.one_per_server(two) == two, "two sites behind one edge address are two servers"
+    users = [edge("104.17.1.1", "a.example.com", uid=_ID_U[:-1] + str(i)) for i in range(6)]
+    assert len(identity.one_per_server(users)) == 1, "six user IDs on one site are one server"
+    doors = [edge("104.17.1.1", "a.example.com", p) for p in ("%2Fa", "%2Fb", "%252F")]
+    assert len(identity.one_per_server(doors)) == 1, "and so are three paths"
+    many = [edge(f"104.17.1.{i}", "a.example.com") for i in range(1, 9)]
+    assert len(identity.one_per_server(many)) == identity.MAX_EDGES
+    best = identity.one_per_server(many, prefer=lambda ln: 0 if "104.17.1.8" in ln else 1)
+    assert many[7] in best, "the caller's preference (reachable from Iran) chooses the edges"
+    raw = _id_vless(_ID_REAL, "104.17.1.1")
+    assert identity.describe(raw).backend is None, "only web transports go through an edge"
+
+
+def test_zzz_id_spread_takes_operators_and_networks_in_turn() -> None:
+    """۹۹ از ۱۰۰ خطِ Top 100 مالِ یک گرداننده بود. نوبتی، ولی هرگز به بهای خالی‌ماندن."""
+    def ss(ip: str, pw: str, port: int = 1) -> str:
+        return "ss://" + base64.b64encode(f"aes-128-gcm:{pw}".encode()).decode() + f"@{ip}:{port}"
+    farm = [ss(f"10.0.{i}.1", "farm") for i in range(6)]
+    block = [ss(f"20.0.0.{i}", f"own{i}") for i in range(1, 4)]
+    lone = [ss("30.0.0.1", "x"), ss("40.0.0.1", "y")]
+    lines = farm + block + lone
+    who = {ln: identity.describe(ln) for ln in lines}
+    got = identity.spread(lines, who, 5)
+    assert got == [farm[0], block[0], *lone, farm[1]], got
+    assert identity.spread(lines, who, 99)[-1] == farm[5] and len(identity.spread(lines, who, 99)) == 11
+    assert identity.spread(farm, who, 6) == farm, "one operator alone still fills the list, best first"
+    again = [ss("30.0.0.1", "z")]                     # همان نشانی و پورت، رمزِ دیگر
+    who[again[0]] = identity.describe(again[0])
+    assert again[0] not in identity.spread(lines + again, who, 99), "an address:port never appears twice"
+    assert identity.spread(["odd"], {"odd": None}, 3) == ["odd"]
+    assert identity.network_of("a.x.workers.dev") != identity.network_of("a.y.workers.dev"), \
+        "a shared domain is not one owner"
+    assert identity.network_of("n1.shop.example.ir") == identity.network_of("n2.shop.example.ir") == "shop.example.ir"
+    assert identity.network_of("example.ir") == "example.ir" and identity.network_of("1.2.3.4") == "1.2.3.0/24"
+
+
+# ── دستهٔ all: همان اتصال، یک بار ─────────────────────────────────────────────
+
+def test_zzz_id_aggregate_keeps_the_readable_twin() -> None:
+    """از خط‌های هم‌ارز مرتب‌ترین می‌ماند، نه اولینِ رسیده؛ بقیه در بایگانیِ تکراری‌ها."""
+    ugly = _id_vless(_ID_REAL + "&fp=chrome&host=cloudflare.com&headerType=none")
+    clean = _id_vless(_ID_REAL)
+    alone = _id_vless(_ID_REAL, "7.7.7.7")
+    r = aggregate.process_category({"u": [ugly, alone, clean]}, ["u"], {})
+    cores = {ln.split("#")[0] for ln in r.unique}
+    assert cores == {clean, alone}, cores
+    assert r.duplicates == [ugly] and r.total_seen == 3
+    out: list = []
+    assert aggregate._one_per_connection(["bad://1", "bad://2"], out) == ["bad://1", "bad://2"] and out == []
+
+
+# ── ترمیمِ لینکِ بدنوشته ───────────────────────────────────────────────────────
+
+def test_zzz_rl_a_badly_written_link_becomes_readable_and_nothing_else_changes() -> None:
+    body = base64.b64encode(json.dumps({"add": "1.2.3.44", "port": 1, "id": _ID_U}).encode()).decode()
+    assert body.endswith("="), "the sample needs padding"
+    b64 = base64.b64encode(b"aes-128-gcm:pw12").decode()
+    assert b64.endswith("==")
+    fixed = {
+        f"vmess://{body}vless#n": f"vmess://{body}#n",
+        f"ss://{b64.replace('=', '%3D')}@1.2.3.4:1#n": f"ss://{b64}@1.2.3.4:1#n",
+        "ss://2022-blake3-aes-256-gcm:a/b+c=:d/e=@1.2.3.4:1?x=@y":
+            "ss://2022-blake3-aes-256-gcm:a%2Fb%2Bc%3D:d%2Fe%3D@1.2.3.4:1?x=@y",
+        _id_vless(_ID_REAL + "&host=cloudflare.com/?TELEGRAM--x&fp=chrome"):
+            _id_vless(_ID_REAL + "&host=cloudflare.com&fp=chrome"),
+        _id_vless(_ID_REAL + "&host=%252F%253FTELEGRAM--x&fp=chrome"): _id_vless(_ID_REAL + "&fp=chrome"),
+        _id_vless("sni=https%3A%2F%2Ft.me%2Fchannel&type=ws"): _id_vless("type=ws"),
+        _id_vless("host=join_us@Channel&type=ws"): _id_vless("type=ws"),
+        _id_vless("security=false&type=tcp"): _id_vless("security=none&type=tcp"),
+    }
+    for bad, good in fixed.items():
+        assert core._repair_link(bad) == good, (bad, core._repair_link(bad))
+        assert core._repair_link(good) == good, "a repaired link must be stable"
+        assert core.extract_valid_lines(bad) == [good], "the repair runs where links enter"
+    for ok in (f"vmess://{body}", f"vmess://{body.rstrip('=')}", "vmess://not=base64", _id_vless(_ID_REAL),
+               _id_vless("type=ws&host=a.com,b.com&path=%2Fx%2Fy&sni=copy_ad_6.example.com"),
+               _id_vless("type=ws&host=a.com:443"), f"ss://{b64}@1.2.3.4:1?plugin=a%2Fb",
+               "ss://aes-128-gcm:plain@1.2.3.4:1", "ss://aes-128-gcm:p%2fw@1.2.3.4:1", "trojan://p%2Fw@h.example.com:443?sni=h.example.com",
+               "hysteria2://a/b@h.example.com:1", "ss://%zz@1.2.3.4:1", "vless://"):
+        assert core._repair_link(ok) == ok, (ok, core._repair_link(ok))
+
+
+# ── خروجیِ Clash و sing-box: هر قاعده با سرورِ زنده اثبات شد ─────────────────
+
+def _cv(line: str):
+    return (converters._to_clash_proxy(converters.parse_proxy(line)),
+            converters._to_singbox_outbound(converters.parse_proxy(line)))
+
+
+def test_zzz_cv_the_http_header_reaches_both_clients() -> None:
+    clash, box = _cv(_id_vmess(type="http", tls="", sni="", host="a.example.com, b.example.com", path="/x,/y"))
+    assert clash["network"] == "http", clash
+    assert clash["http-opts"] == {"method": "GET", "path": ["/x", "/y"],
+                                  "headers": {"Host": ["a.example.com", "b.example.com"]}}
+    assert box["transport"] == {"type": "http", "method": "GET", "path": "/x",
+                                "host": ["a.example.com", "b.example.com"]}
+    clash, box = _cv(_id_vless("type=tcp&headerType=http"))
+    assert clash["http-opts"] == {"method": "GET", "path": ["/"]} and "host" not in box["transport"]
+    clash, box = _cv(_id_vless(_ID_REAL + "&headerType=http&host=a.example.com"))
+    assert clash["network"] == "http" and clash["reality-opts"]["short-id"] == "ab"
+    assert box is None, "with TLS sing-box's http transport is HTTP/2, a different protocol"
+    clash, box = _cv(_id_vless(_ID_REAL + "&headerType=none"))
+    assert clash["network"] == "tcp" and "transport" not in box
+    assert _cv(_id_vmess(net="ws", type="http"))[0]["network"] == "ws", "the header exists on plain TCP only"
+
+
+def test_zzz_cv_vless_encryption_is_written_or_the_node_is_left_out() -> None:
+    key = base64.urlsafe_b64encode(b"k" * 32).decode().rstrip("=")
+    good = f"mlkem768x25519plus.native.0rtt.{key}"
+    clash, box = _cv(_id_vless(f"type=tcp&encryption={good}"))
+    assert clash["encryption"] == good and box is None, "sing-box has no VLESS encryption"
+    assert _cv(_id_vless("type=tcp&encryption=mlkem768x25519plus.bad"))[0] is None, \
+        "a malformed value makes mihomo refuse the whole file"
+    clash, box = _cv(_id_vless("type=tcp&encryption=none"))
+    assert "encryption" not in clash and box is not None
+
+
+def test_zzz_cv_early_data_queries_and_the_final_dot() -> None:
+    def ws(path: str, host: str = "h.example.com", net: str = "ws") -> tuple:
+        c, b = _cv(_id_vmess(net=net, path=path, host=host, tls="", sni=""))
+        return c["ws-opts"], b["transport"]
+    clash, box = ws("/ws?ed=2048")
+    assert clash["path"] == "/ws?ed=2048", "mihomo reads ed itself"
+    assert (box["path"], box["max_early_data"], box["early_data_header_name"]) == (
+        "/ws", 2048, "Sec-WebSocket-Protocol")
+    clash, box = ws("/x?ed#Telegram---AD")
+    assert clash["path"] == box["path"] == "/x" and "max_early_data" not in box
+    clash, box = ws("/a?b=1&ed=99999999999")
+    assert clash["path"] == "/a?b=1&ed=65535" and (box["path"], box["max_early_data"]) == ("/a", 65535), \
+        "a number beyond uint32 makes sing-box refuse the whole file"
+    clash, box = ws("/?TELEGRAM--AD")
+    assert clash["path"] == "/?TELEGRAM--AD" and box["path"] == "/"
+    clash, box = ws("", "a.b.example.ir.")
+    assert clash["headers"]["Host"] == box["headers"]["Host"] == "a.b.example.ir."
+    clash, box = ws("/p?ed=1", "a.b.example.ir.", "httpupgrade")
+    assert clash["v2ray-http-upgrade"] is True and box == {"type": "httpupgrade", "path": "/p", "host": "a.b.example.ir."}
+    c, b = _cv(_id_vless("security=tls&type=ws&host=a.example.ir.&sni=a.example.ir."))
+    assert c["servername"] == b["tls"]["server_name"] == "a.example.ir", "SNI never carries the final dot"
+
+
+def test_zzz_cv_grpc_without_a_service_name_is_left_out() -> None:
+    q = _ID_REAL.replace("type=tcp", "type=grpc")
+    assert _cv(_id_vless(q)) == (None, None)
+    clash, box = _cv(_id_vless(q + "&serviceName=s"))
+    assert clash["grpc-opts"] == {"grpc-service-name": "s"} and box["transport"]["service_name"] == "s"
+    doc = yaml.safe_load(converters.build_clash_yaml([_id_vless(q), _id_vless(q + "&serviceName=s")]))
+    assert len(doc["proxies"]) == 1 and converters.drop_stats()["clash"]["by_reason"] == {"not_expressible": 1}
+
+
+# ── L2 و secure ───────────────────────────────────────────────────────────────
+
+def test_zzz_l2_udp_protocols_are_not_judged_by_a_tcp_handshake() -> None:
+    """Hysteria2 و TUIC روی UDP گوش می‌دهند؛ L2 پیش‌تر سرورِ سالمشان را حذف می‌کرد."""
+    monkey: list = []
+    try:
+        _patch_dns(monkey, {"udp.example": ("203.0.113.1",), "shut.example": ("203.0.113.2",)})
+        probed: list = []
+
+        def connect(ip, port):
+            probed.append((ip, port))
+            return ConnectionRefusedError(111, "x")
+        _patch_connect(monkey, connect)
+        hy, gone = "hysteria2://p@udp.example:443?sni=a.example.com", "hy2://p@missing.example:443"
+        tcp_too = "trojan://p@udp.example:443"
+        res = reachability.check_lines([hy, gone, tcp_too, "trojan://p@shut.example:443"])
+        assert res["kept_open"] == [hy] and res["line_delay"] == [None], res["kept_open"]
+        assert res["stats"]["configs_udp"] == res["stats"]["configs_open"] == 1
+        assert ("203.0.113.1", 443) in probed, "the TCP config on the same port is still probed"
+        probed.clear()
+        assert reachability.check_lines([hy])["kept_open"] == [hy] and probed == []
+        assert reachability.check_lines([hy])["addrs"]["udp.example"] == ("203.0.113.1",)
+    finally:
+        _unpatch(monkey)
+
+
+def test_zzz_sec_vmess_flags_inside_the_json_are_read() -> None:
+    """۳۰ کانفیگِ vmess با `skip-cert-verify: true` در `secure/` بودند."""
+    for over in ({"skip-cert-verify": True}, {"insecure": "1"}, {"allowInsecure": True}, {"allowinsecure": "1"}):
+        assert pipeline.declares_insecure(_id_vmess(**over)), over
+        assert not pipeline.is_secure(_id_vmess(**over), "tls"), over
+    for over in ({}, {"insecure": "0"}, {"skip-cert-verify": False}, {"allowInsecure": ""}):
+        assert pipeline.is_secure(_id_vmess(**over), "tls"), over
+
+
+# ── از ایران باز است؟ ─────────────────────────────────────────────────────────
+
+_IR_NOW = 1_800_000_000
+
+
+def _ir_target(host: str = "1.1.1.1", mode: str = "tcp", name: str = "", net: str = "") -> "iranready.Target":
+    return iranready.Target(host, 443, mode, name, net or identity.network_of(host))
+
+
+def _ir_votes(good: int, bad: int, at: int = _IR_NOW - 60, ms: int = 90) -> dict:
+    return {f"AS{i}": [at, ms if i < good else -1] for i in range(good + bad)}
+
+
+def _ir_book(**parts) -> dict:
+    book = iranready._empty()
+    for k, v in parts.items():
+        book[k] = v
+    return book
+
+
+def test_zzz_ir_targets_ask_for_what_the_filter_sees_and_nothing_secret() -> None:
+    def target(line: str, dns=None):
+        return iranready.target_of(line, identity.describe(line, dns))
+    t = target(_id_vless(_ID_REAL.replace("www.", "WWW.")))
+    assert t == ("5.6.7.8", 443, "tls", "www.example.com", "5.6.7.0/24"), t
+    t = target(_id_vless("type=ws&host=Site.example.ir.&security=none", "9.9.9.9", 80))
+    assert (t.mode, t.name) == ("http", "site.example.ir"), t
+    assert target(_id_vmess(tls="", sni="", type="http", host="a.example.com,b.example.com")).name == "a.example.com"
+    assert target("ss://YWVzLTEyOC1nY206cHc@9.9.9.9:8388").mode == "tcp"
+    assert target(_id_vmess(sni="1.2.3.4")).mode == "tcp", "an IP address is not an SNI"
+    t = target("ss://YWVzLTEyOC1nY206cHc@n.example.ir:8388", {"n.example.ir": ("82.1.2.3",)})
+    assert (t.host, t.network) == ("n.example.ir", "82.1.2.0/24"), "asked by name, judged by range"
+    assert target("hysteria2://p@9.9.9.9:443") is None and iranready.target_of("x", None) is None
+    assert not any(_ID_U in str(f) for f in target(_id_vless(_ID_REAL)))
+
+
+def test_zzz_ir_judgement() -> None:
+    """بازِ TCP بس نیست، یک نقطهٔ کم‌فیلتر «باز» نیست، و بی‌رأی نه باز است نه بسته."""
+    t, key = _ir_target(mode="tls", name="s.example.com"), "1.1.1.1|443"
+    home = f"{key}|tls|s.example.com"
+
+    def state(tcp=None, at_home=None, shut=None):
+        book = _ir_book(tcp={key: tcp} if tcp else {}, home={home: at_home} if at_home else {})
+        return iranready.judge(t, book, shut or {}, _IR_NOW)
+    assert state().state == "unknown" and state(shut={t.network: 1}).state == "blocked"
+    assert state(_ir_votes(1, 6)).state == "blocked" and state(_ir_votes(6, 1)).state == "open"
+    assert state(_ir_votes(2, 0)).state == "unknown", "two answers are too few"
+    assert state(_ir_votes(7, 0), _ir_votes(0, 3)).state == "blocked", "the handshake with its SNI dies"
+    assert state(_ir_votes(7, 0), _ir_votes(0, 1)).state == "open", "one provider alone cannot veto"
+    full, part, none = (state(_ir_votes(7, 0), h).score for h in (_ir_votes(3, 0), _ir_votes(1, 2), None))
+    assert (full, part, none) == (1.0, round((1 + 2 / 3) / 3, 3), 0.6), (full, part, none)
+    assert state(None, _ir_votes(2, 0)).state == "open" and state(None, _ir_votes(0, 2)).state == "blocked"
+    old = _IR_NOW - iranready.OPEN_SECONDS - 60
+    assert state(_ir_votes(7, 0, old)).state == "unknown", "an open reading lives for a day"
+    assert state(_ir_votes(0, 7, old)).state == "blocked", "a blocked one for two"
+    assert state(_ir_votes(0, 7, _IR_NOW - iranready.BLOCKED_SECONDS - 60)).state == "unknown"
+    assert state(_ir_votes(7, 0, ms=140)).ms == 140 and iranready.judge(None, _ir_book(), {}, _IR_NOW).state == "unknown"
+
+
+def test_zzz_ir_a_blocked_address_speaks_for_its_range_an_open_one_does_not() -> None:
+    a, b, c = _ir_target("9.9.9.1"), _ir_target("9.9.9.2"), _ir_target("8.8.8.1")
+    book = _ir_book(tcp={"9.9.9.1|443": _ir_votes(0, 7), "8.8.8.1|443": _ir_votes(7, 0)})
+    shut = iranready.blocked_networks(book, [a, b, c], _IR_NOW)
+    assert set(shut) == {"9.9.9.0/24"} and iranready.judge(b, book, shut, _IR_NOW).state == "blocked"
+    book["tcp"]["9.9.9.3|443"] = _ir_votes(6, 1)
+    assert iranready.blocked_networks(book, [a, b, c], _IR_NOW) == {}, "one open server opens the question again"
+    named = _ir_target("n.example.ir", net="7.7.7.0/24")
+    book = _ir_book(tcp={"n.example.ir|443": _ir_votes(0, 7)})
+    assert set(iranready.blocked_networks(book, [named], _IR_NOW)) == {"7.7.7.0/24"}
+
+
+def test_zzz_ir_the_plan_asks_neighbours_of_open_servers_first_and_blocked_ranges_not_at_all() -> None:
+    hosts = ("1.0.0.1", "1.0.0.2", "2.0.0.1", "3.0.0.1", "3.0.0.2", "4.0.0.1", "5.0.0.1")
+    t = {h: _ir_target(h) for h in hosts}
+    stale = _IR_NOW - iranready.REFRESH_SECONDS - 60
+    book = _ir_book(tcp={"3.0.0.1|443": _ir_votes(7, 0), "4.0.0.1|443": _ir_votes(0, 7, stale),
+                         "5.0.0.1|443": _ir_votes(7, 0, stale)})
+    got = [x.host for x in iranready.plan_tcp(list(t.values()) + [t["1.0.0.1"]], book, _IR_NOW)]
+    assert got == ["3.0.0.2", "5.0.0.1", "1.0.0.1", "2.0.0.1", "1.0.0.2"], got
+    book["skip"] = {"2.0.0.1|443": _IR_NOW - 60, "1.0.0.2|443": _IR_NOW - iranready.OPEN_SECONDS - 60}
+    got = [x.host for x in iranready.plan_tcp(list(t.values()), book, _IR_NOW)]
+    assert got == ["3.0.0.2", "5.0.0.1", "1.0.0.1", "1.0.0.2"], "an address the service refused waits a day"
+    home = [x.host for x in iranready.plan_home(list(t.values()), book, _IR_NOW)]
+    assert home == ["3.0.0.1", "5.0.0.1"], "only servers whose TCP is open are worth a home test"
+    for late, want in ((stale, []), (_IR_NOW - iranready.HOME_REFRESH_SECONDS - 60, ["5.0.0.1"])):
+        book["home"] = {"3.0.0.1|443|tcp|": _ir_votes(3, 0), "5.0.0.1|443|tcp|": _ir_votes(3, 0, late)}
+        assert [x.host for x in iranready.plan_home(list(t.values()), book, _IR_NOW)] == want
+    assert iranready.REFRESH_SECONDS < iranready.HOME_REFRESH_SECONDS < iranready.OPEN_SECONDS, "asked again before it expires"
+
+
+class _IrNet:
+    """check-host و Globalpingِ ساختگی؛ هر درخواست ثبت می‌شود."""
+
+    def __init__(self, open_hosts=(), home=None, ch_code=200, gp_code=202, latency=0.0) -> None:
+        self.open, self.home, self.ch_code, self.gp_code = set(open_hosts), home or {}, ch_code, gp_code
+        self.open |= set(iranready.CONTROLS)
+        self.now, self.log, self.ids, self.born = float(_IR_NOW), [], {}, {}
+        self.latency = latency
+        self.cut = lambda point, second: False      # آیا این نقطه در این ثانیه از دنیا جداست؟
+        self.busy: set = set()                      # مقصدهایی که سرویس می‌گوید «بعداً»
+
+    def clock(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        if threading.current_thread() is threading.main_thread():   # خواننده‌ها کنارِ هم صبر می‌کنند
+            self.now += seconds
+
+    def http(self, url, payload=None, timeout=20.0):
+        self.sleep(self.latency)
+        self.log.append((url, payload))
+        if url.endswith("/nodes/hosts"):
+            if self.ch_code == 0:
+                return 0, None
+            return 200, {"nodes": {f"n{i}.x": {"location": ["ir" if i < 7 else "de", "", ""], "asn": f"AS{i}"}
+                                   for i in range(9)}}
+        if "/check-tcp?" in url:
+            if self.ch_code != 200:
+                return self.ch_code, None
+            host = urllib.parse.unquote(re.search(r"host=([^&]+)", url).group(1)).rsplit(":", 1)[0]
+            if host.startswith("refuse"):
+                return 200, {"error": "invalid_url"}
+            if host in self.busy:
+                return 200, {"error": "limit_exceeded"}
+            self.ids[str(len(self.ids))] = host
+            self.born[str(len(self.ids) - 1)] = self.now
+            return 200, {"ok": 1, "request_id": str(len(self.ids) - 1)}
+        if "/check-result/" in url:
+            if self.now < self.born[url.rsplit("/", 1)[1]] + 8:      # سرویس هنوز می‌سنجد
+                return 200, {f"n{i}.x": None for i in range(7)}
+            asked = url.rsplit("/", 1)[1]
+            good = self.ids[asked] in self.open
+            yes, no = [{"time": 0.09, "address": "x"}], [{"error": "Connection timed out"}]
+            row = {f"n{i}.x": yes if good and not self.cut(i, self.born[asked] - _IR_NOW) else no for i in range(6)}
+            return 200, {**row, "n6.x": None, "n8.x": [{"time": 0.01}]}
+        if payload is not None:
+            if self.gp_code != 202:
+                return self.gp_code, None
+            if payload["target"].startswith("refuse"):
+                return 400, None
+            self.ids[f"g{len(self.ids)}"] = payload
+            return 202, {"id": f"g{len(self.ids) - 1}", "probesCount": payload["limit"]}
+        asked = self.ids[url.rsplit("/", 1)[1]]
+        rows = [{"probe": {"asn": 100 + i}, "result": r} for i, r in enumerate(self.home.get(asked["target"], []))]
+        return 200, {"status": "finished", "results": rows}
+
+
+def test_zzz_ir_check_host_answers_land_in_the_book() -> None:
+    def ask(net, hosts, book, deadline=900, **kw):
+        return iranready.ask_tcp([_ir_target(h) for h in hosts], book, deadline=_IR_NOW + deadline, clock=net.clock,
+                                 sleep=net.sleep, http=net.http, **kw)
+    net, book = _IrNet(open_hosts=["1.0.0.1"]), iranready._empty()
+    assert iranready.ch_nodes(net.http) == {f"n{i}.x": f"AS{i}" for i in range(7)}, "only the points in Iran"
+    got = ask(net, ["1.0.0.1", "2.0.0.1", "refuse.example.ir"], book)
+    assert {k: v for k, v in got.items() if v} == {"asked": 3, "answered": 2, "refused": 1}, got
+    assert set(book["tcp"]) == {"1.0.0.1|443", "2.0.0.1|443"} and set(book["skip"]) == {"refuse.example.ir|443"}
+    assert [v[1] for v in book["tcp"]["1.0.0.1|443"].values()] == [90] * 6, "a silent point is no vote"
+    assert [v[1] for v in book["tcp"]["2.0.0.1|443"].values()] == [-1] * 6
+    urls = [u for u, _ in net.log if "check-tcp" in u]
+    assert "n8.x" not in urls[0] and urls[0].count("node=") == 7
+    many = [f"1.0.{i}.1" for i in range(30)]
+    net = _IrNet(ch_code=403)
+    got = ask(net, many, book)
+    assert 0 < got["asked"] < iranready.GIVE_UP_AFTER and got["down"] == 1, "a service that refuses is left alone"
+    assert set(book["skip"]) == {"refuse.example.ir|443"}, "an error of the service is not the address's fault"
+    net = _IrNet(ch_code=0)
+    assert ask(net, many, book)["down"] == 1 and not [u for u, _ in net.log if "check-tcp" in u], \
+        "without the list of Iranian points it would ask the whole world"
+    # سرعت: هیچ دو درخواستی نزدیک‌تر از CH_GAP نیستند، نه آغازها و نه خواندنِ نتیجه‌ها
+    net, saves = _IrNet(open_hosts=many), []
+    at: list = []
+    plain = net.http
+    net.http = lambda url, payload=None, timeout=20.0: at.append(net.now) or plain(url, payload, timeout)
+    got = ask(net, many, iranready._empty(), checkpoint=lambda: saves.append(1))
+    assert got["answered"] == 30 and len(at) == 61 + 4 * iranready.CONTROLS_ENOUGH and len(saves) == 3
+    assert min(b - a for a, b in zip(at, at[1:])) >= iranready.CH_GAP - 1e-6 and iranready.CH_GAP >= 1.5
+    assert net.now - _IR_NOW < len(at) * iranready.CH_GAP + iranready.CH_WAIT + 5, "it asks on while answers ripen"
+    # ۴۲۹ یعنی صبر و دوباره، نه از دست رفتنِ پاسخ
+    net, busy, rest = _IrNet(open_hosts=many), [0, -1.0], []
+    plain = net.http
+
+    def crowded(url, payload=None, timeout=20.0):
+        busy[0] += 1
+        if busy[1] >= 0:
+            rest.append(net.now - busy[1])
+            busy[1] = -1.0
+        if busy[0] % 7 == 0:
+            busy[1] = net.now
+            return 429, None
+        return plain(url, payload, timeout)
+    net.http = crowded
+    got = ask(net, many, iranready._empty())
+    assert got["answered"] == 30 and got["slowed"] >= 9 and got["down"] == 0, got
+    assert min(rest) >= iranready.CH_BACKOFF, "after a 429 it waits"
+    net = _IrNet(ch_code=429)
+    assert ask(net, many, iranready._empty())["asked"] <= iranready.GIVE_UP_AFTER, "refused for good: stop"
+    for latency in (0.0, 0.7):
+        for deadline in range(5, 135, 5):
+            net, book = _IrNet(latency=latency), iranready._empty()
+            got = ask(net, many, book, deadline=deadline)
+            assert got["asked"] == got["answered"] == len(book["tcp"]) and got["unsure"] == 0, \
+                f"no question without time to read it and the known sites after it: {deadline} s, {got}"
+            assert net.now <= _IR_NOW + deadline, (deadline, net.now - _IR_NOW)
+            assert got["asked"] == 0 if deadline <= 25 else got["asked"] > 0 or deadline < 35, (deadline, got)
+
+
+def test_zzz_ir_a_cut_off_country_is_not_a_blocked_server() -> None:
+    """بسته‌بودن ۴۸ ساعت می‌ماند و به همسایه‌ها می‌رسد؛ پس فقط وقتی که خودِ نقطه به دنیا وصل است."""
+    hosts = [f"1.0.{i}.1" for i in range(40)]
+    half = set(hosts[::2])
+
+    def run(cut, open_hosts=half, **kw):
+        net, book = _IrNet(open_hosts=open_hosts, **kw), iranready._empty()
+        net.cut = cut
+        return iranready.ask_tcp([_ir_target(h) for h in hosts], book, deadline=_IR_NOW + 900, clock=net.clock,
+                                 sleep=net.sleep, http=net.http), book, net
+    got, book, _ = run(lambda point, second: False)
+    assert got["answered"] == len(book["tcp"]) == 40 and got["down"] == got["unsure"] == 0
+    got, book, net = run(lambda point, second: True)
+    assert book == iranready._empty() and got["down"] == 1 and got["asked"] < 10, "cut off from the start: stop"
+    got, book, _ = run(lambda point, second: second > 60)
+    assert got["unsure"] > 20 and 5 < len(book["tcp"]) < 20 and {k.split("|")[0] for k in book["tcp"]} <= half, \
+        "cut off half-way: what was reached stays, what was not reached is not believed"
+    old = {"1.0.0.1|443": _ir_votes(6, 0)}
+    net, book = _IrNet(), _ir_book(tcp=dict(old))
+    net.cut = lambda point, second: second > 12
+    iranready.ask_tcp([_ir_target("1.0.0.1")], book, deadline=_IR_NOW + 900, clock=net.clock, sleep=net.sleep, http=net.http)
+    assert book["tcp"] == old, "an earlier good reading survives"
+    # یک نقطه که راهش میانِ کار قطع شد، رأیِ «نه» ندارد؛ بقیه دارند
+    got, book, _ = run(lambda point, second: point == 0 and second > 60)
+    assert got["unsure"] == 0 and len(book["tcp"]) == 40
+    votes = {k: v for k, v in book["tcp"].items() if k.split("|")[0] not in half}
+    assert votes and all(set(v) == {f"AS{i}" for i in range(1, 6)} for v in votes.values()), votes
+    got, book, _ = run(lambda point, second: point == 0 and second < 40)
+    assert len(book["tcp"]) == 40 and all("AS0" not in v for v in book["tcp"].values()), \
+        "a point that was cut off at the start has no say in this round"
+    got, book, _ = run(lambda point, second: point < 4)
+    assert got["down"] == 1 and not book["tcp"], "two points are too few"
+    got, book, _ = run(lambda point, second: point < 4 and second > 60, open_hosts=())
+    assert got["down"] == 0 and got["unsure"] == 40 and not book["tcp"], "too few points left at the end"
+    # یک شاهدِ بسته یا شلوغ کافی نیست که همه‌چیز بایستد
+    known = iranready.CONTROLS
+    assert len(known) > iranready.CONTROLS_ENOUGH >= 2
+    for shut, busy, down in ((known[:1], (), 0), ((), known[:1], 0), ((), known[:2], 0), ((), known, 1)):
+        net, book = _IrNet(open_hosts=half), iranready._empty()
+        net.open -= set(shut)
+        net.busy = set(busy)
+        got = iranready.ask_tcp([_ir_target(h) for h in hosts], book, deadline=_IR_NOW + 900, clock=net.clock,
+                                sleep=net.sleep, http=net.http)
+        assert got["down"] == down and len(book["tcp"]) == (0 if down else 40), (shut, busy, got)
+        assert not set(known) & {k.split("|")[0] for k in book["tcp"]}, "known sites are not servers"
+
+
+def test_zzz_ir_a_busy_service_costs_a_question_not_a_day() -> None:
+    """سنجشِ ۲۰۲۶-۱۲-۲۴: `limit_exceeded` با کدِ ۲۰۰ می‌آید و گاهی پاسخی اصلاً نمی‌رسد."""
+    hosts = [f"1.0.{i}.1" for i in range(12)]
+
+    def ask(net, book):
+        return iranready.ask_tcp([_ir_target(h) for h in hosts], book, deadline=_IR_NOW + 900, clock=net.clock,
+                                 sleep=net.sleep, http=net.http)
+    net, book = _IrNet(open_hosts=hosts), iranready._empty()
+    net.busy = {"1.0.3.1"}
+    got = ask(net, book)
+    assert got["limited"] == 1 and got["refused"] == 0 and got["answered"] == 11 and not book["skip"], got
+    assert [t.host for t in iranready.plan_tcp([_ir_target(h) for h in hosts], book, net.now)] == ["1.0.3.1"]
+    # بی‌پاسخ: یک بارِ دیگر، و مهلتِ هر درخواست کوتاه است
+    net, book, waits, lose = _IrNet(open_hosts=hosts), iranready._empty(), [], {5, 9, 14, 20}
+    plain, count = net.http, [0]
+
+    def lossy(url, payload=None, timeout=20.0):
+        count[0] += 1
+        waits.append(timeout)
+        if count[0] in lose:
+            net.now += timeout
+            return 0, None
+        return plain(url, payload, timeout)
+    net.http = lossy
+    got = ask(net, book)
+    assert got["lost"] == 4 and got["answered"] == 12 and got["refused"] == 0 and got["down"] == 0, got
+    assert set(waits) == {iranready.CH_TIMEOUT} and iranready.CH_TIMEOUT <= 10
+    assert got["longest_ms"] == int(1000 * iranready.CH_TIMEOUT), "the report shows how slow the service was"
+    net, book, lose, count[0] = _IrNet(open_hosts=hosts), iranready._empty(), set(range(12, 999)), 0
+    plain, net.http = net.http, lossy
+    got = ask(net, book)
+    assert got["down"] == 1 and got["lost"] == 2 * iranready.GIVE_UP_AFTER, "a service that vanished is left alone"
+
+
+def test_zzz_ir_home_networks_are_asked_the_right_question_within_the_hourly_limit() -> None:
+    timing = {"timings": {"tcp": 80}}
+    net = _IrNet(home={
+        "1.0.0.1": [{"status": "finished", "tls": {"protocol": "TLSv1.3"}, "statusCode": 404, **timing},
+                    {"status": "failed", "tls": None, "rawOutput": "Request timed out during the TLS handshake."},
+                    {"status": "in-progress"}],
+        "2.0.0.1": [{"status": "finished", "tls": None, "statusCode": 400, "rawBody": "", **timing},
+                    {"status": "finished", "statusCode": 403, "rawBody": '<iframe src="http://10.10.34.35?type=x">'}],
+        "3.0.0.1": [{"status": "finished", "stats": {"rcv": 2, "avg": 120.6}}, {"status": "finished", "stats": {"rcv": 0}}]})
+    book = iranready._empty()
+    targets = [_ir_target("1.0.0.1", "tls", "s.example.com"), _ir_target("2.0.0.1", "http", "h.example.ir"),
+               _ir_target("3.0.0.1"), _ir_target("refuse.example.ir")]
+    got = iranready.ask_home(targets, book, deadline=_IR_NOW + 900, clock=net.clock, sleep=net.sleep, http=net.http)
+    assert got == {"asked": 4, "answered": 3, "refused": 1, "tests": 9}, got
+    ask = {p["target"]: p for _, p in net.log if p}
+    assert ask["1.0.0.1"]["type"] == "http" and ask["1.0.0.1"]["measurementOptions"] == {
+        "protocol": "HTTPS", "port": 443, "request": {"host": "s.example.com", "path": "/", "method": "HEAD"}}
+    assert ask["2.0.0.1"]["measurementOptions"]["protocol"] == "HTTP"
+    assert ask["2.0.0.1"]["measurementOptions"]["request"]["method"] == "GET"
+    assert ask["3.0.0.1"]["type"] == "ping" and ask["3.0.0.1"]["measurementOptions"]["protocol"] == "TCP"
+    assert all(p["locations"] == [{"country": "IR", "tags": ["eyeball-network"]}] for p in ask.values())
+    votes = {k.split("|")[0]: sorted(v[1] for v in rows.values()) for k, rows in book["home"].items()}
+    assert votes == {"1.0.0.1": [-1, 80], "2.0.0.1": [-1, 80], "3.0.0.1": [-1, 120]}, votes
+    assert list(book["skip"]) == ["refuse.example.ir|443|tcp|"]
+    # سقفِ ساعتی از روی دفتر است، چون هر رانر IPِ دیگری دارد
+    many = [_ir_target(f"9.0.{i}.1") for i in range(99)]
+    book["spent"] = [[_IR_NOW - 1800, iranready.GP_PER_HOUR - 10], [_IR_NOW - 4000, 500]]
+    net = _IrNet()
+    assert iranready.ask_home(many, book, deadline=_IR_NOW + 900, clock=net.clock, sleep=net.sleep,
+                              http=net.http)["asked"] == 10 // iranready.GP_PROBES
+    assert book["spent"][-1][1] == 9
+    net, book = _IrNet(), iranready._empty()
+    assert iranready.ask_home(many, book, deadline=_IR_NOW + 900, clock=net.clock, sleep=net.sleep,
+                              http=net.http)["tests"] == iranready.GP_PER_RUN // 3 * 3
+    net, book = _IrNet(gp_code=429), iranready._empty()
+    assert iranready.ask_home(many, book, deadline=_IR_NOW + 900, clock=net.clock, sleep=net.sleep,
+                              http=net.http)["asked"] == 1, "429 means stop at once"
+    net, book = _IrNet(gp_code=422), iranready._empty()
+    assert iranready.ask_home(many, book, deadline=_IR_NOW + 900, clock=net.clock, sleep=net.sleep,
+                              http=net.http)["asked"] == iranready.GIVE_UP_AFTER and not book["skip"], \
+        "422: no point is online in Iran, which is not the address's fault"
+    assert iranready.GP_PER_RUN * 4 <= iranready.GP_PER_HOUR <= 250, "the service allows 250 tests an hour"
+
+
+def test_zzz_ir_a_whole_check_fills_the_book_and_sends_no_secret() -> None:
+    import tempfile
+    lines = [_id_vless(_ID_REAL, f"1.0.{i}.1") for i in range(3)] + ["ss://YWVzLTEyOC1nY206c2VjcmV0@2.0.0.1:443"]
+    targets = [iranready.target_of(ln, identity.describe(ln)) for ln in lines]
+    with tempfile.TemporaryDirectory(prefix="ir_") as d:
+        assert iranready.check(d, clock=_IrNet().clock)["servers"] == 0, "no cascade output, nothing to do"
+        iranready.write_servers(d, targets)
+        assert iranready.read_servers(d) == targets
+        net = _IrNet(open_hosts=["1.0.1.1", "2.0.0.1"])
+        res = iranready.check(d, clock=net.clock, sleep=net.sleep, http=net.http)
+        assert (res["open"], res["blocked"], res["unknown"], res["waiting"]) == (2, 2, 0, 0), res
+        assert (res["check_host"]["asked"], res["globalping"]["asked"], res["globalping"]["tests"]) == (4, 2, 6), \
+            "what turned out open is asked from home networks in the same round"
+        with open(os.path.join(d, iranready.CACHE_DIR, iranready.BOOK_NAME), encoding="utf-8") as fh:
+            stored = fh.read()
+        sent = json.dumps(net.log) + stored
+        for secret in (_ID_U, _ID_PBK, "c2VjcmV0", "secret"):
+            assert secret not in sent, f"{secret} left the pipeline"
+        before = len(net.log)
+        assert iranready.check(d, clock=net.clock, sleep=net.sleep, http=net.http)["open"] == 2
+        assert not [u for u, _ in net.log[before:] if "check-tcp" in u], "fresh answers are not asked again"
+        keep, net = iranready.CH_CHECKS, _IrNet(open_hosts=["1.0.1.1"])
+        net.now += iranready.BLOCKED_SECONDS * 2
+        try:
+            iranready.CH_CHECKS = 2
+            assert iranready.check(d, clock=net.clock, sleep=net.sleep, http=net.http)["check_host"]["asked"] == 2
+        finally:
+            iranready.CH_CHECKS = keep
+        many = [_ir_target(f"7.0.{i}.1") for i in range(200)]
+        iranready.write_servers(d, many)
+        keep, net = iranready.CH_CHECKS, _IrNet(open_hosts=[t.host for t in many], latency=0.6)
+        net.now += iranready.BLOCKED_SECONDS * 3
+        began = net.now
+        try:
+            iranready.CH_CHECKS = 200
+            res = iranready.check(d, clock=net.clock, sleep=net.sleep, http=net.http)
+        finally:
+            iranready.CH_CHECKS = keep
+        assert net.now - began <= iranready.ROUND_SECONDS and res["check_host"]["asked"] > 60, (net.now - began, res)
+        assert res["globalping"]["asked"] == iranready.GP_PER_RUN // 3, "the homes get their turn in a full round"
+        iranready.write_servers(d, targets)
+        net = _IrNet(ch_code=0, gp_code=0)
+        net.now += iranready.BLOCKED_SECONDS * 6
+        res = iranready.check(d, clock=net.clock, sleep=net.sleep, http=net.http)
+        assert res["unknown"] == 4 and res["check_host"]["answered"] == 0, "both services down costs nothing but age"
+        assert iranready.report(d) is False, "no health.json yet"
+        health = os.path.join(d, "health.json")
+        with open(health, "w", encoding="utf-8") as fh:
+            json.dump({"cascade": 1}, fh)
+        assert iranready.report(d) is True
+        with open(health, encoding="utf-8") as fh:
+            got = json.load(fh)
+        assert got["cascade"] == 1 and got["iran_check"]["unknown"] == 4 and got["iran_check"]["check_host"]["down"] == 1
+        os.unlink(os.path.join(d, iranready.CACHE_DIR, "report.json"))
+        assert iranready.report(d) is False
+        with open(health, encoding="utf-8") as fh:
+            assert json.load(fh)["iran_check"] == {"status": "no report this round"}, "silence must be visible"
+
+
+def test_zzz_ir_a_damaged_book_is_an_empty_book() -> None:
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="ir_") as d:
+        path = os.path.join(d, "x", "reach.json")
+        assert iranready.load(path) == iranready._empty()
+        book = _ir_book(tcp={"a|1": _ir_votes(1, 1), "old|1": _ir_votes(1, 0, _IR_NOW - 10 ** 6)},
+                        seen={"p": [3.0, 4.0], "gone": [0.01, 9.0]}, skip={"s": _IR_NOW, "t": 1.0},
+                        spent=[[_IR_NOW, 3], [_IR_NOW - 9999, 5]])
+        iranready.save(path, book, _IR_NOW)
+        got = iranready.load(path)
+        assert set(got["tcp"]) == {"a|1"} and got["seen"] == {"p": [3.0, 4.0]}, got
+        assert got["skip"] == {"s": _IR_NOW} and got["spent"] == [[_IR_NOW, 3]]
+        for text in ("{", "[]", '{"schema": 99, "tcp": {"a|1": {"AS1": [1, 2]}}}'):
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            assert iranready.load(path) == iranready._empty(), text
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"schema": 1, "tcp": {"a": {"AS1": [1, "2"], "AS2": [1, True], "AS3": [1, 2]}, "b": 3, "c": {}},
+                       "home": [], "skip": {"x": "1"}, "seen": {"p": [1, 0], "q": 1}, "spent": [[1], "x"]}, fh)
+        assert iranready.load(path) == _ir_book(tcp={"a": {"AS3": [1, 2]}})
+
+
+def test_zzz_ir_steady_servers_outrank_newcomers() -> None:
+    book = iranready._empty()
+    for n in range(12):
+        iranready.remember(book, ["always"] + (["flicker"] if n % 2 else []))
+    iranready.remember(book, ["always", "new"])
+    always, new, flicker = (iranready.steadiness(book, p) for p in ("always", "new", "flicker"))
+    assert always > new > flicker and iranready.steadiness(book, "never seen") == 0.5, (always, new, flicker)
+    openly = iranready.Reach("open", 1.0, 100)
+    ranks = [iranready.rank(openly, always, 900), iranready.rank(openly, new, 50),
+             iranready.rank(openly._replace(score=0.4), always, 10), iranready.rank(iranready.Reach("unknown", 0, 0), always, 1),
+             iranready.rank(iranready.Reach("blocked", 0, 0), always, 1)]
+    assert ranks == sorted(ranks), "open by reach and steadiness, then unknown, then blocked"
+
+
+# ── دسته‌ها با رأیِ ایران ──────────────────────────────────────────────────────
+
+def _ir_round(hosts, delays=None):
+    lines = {h: _id_vless(_ID_REAL, h) for h in hosts}
+    delays = delays or {h: 100 + i for i, h in enumerate(hosts)}
+    return lines, {"rounds": 3, "per_run_ok": [len(hosts)] * 3, "stable": set(lines.values()),
+                   "ever_ok": set(lines.values()), "delays": {lines[h]: delays[h] for h in hosts},
+                   "tls": {ln: "reality" for ln in lines.values()}, "flaky_pct": 0.0}
+
+
+def test_zzz_ir_buckets_put_iran_first_and_never_a_blocked_server_in_the_top() -> None:
+    hosts = ("1.0.0.1", "2.0.0.1", "3.0.0.1", "4.0.0.1", "5.0.0.1")
+    lines, rr = _ir_round(hosts)
+    book = _ir_book(tcp={"1.0.0.1|443": _ir_votes(0, 7), "3.0.0.1|443": _ir_votes(7, 0),
+                         "5.0.0.1|443": _ir_votes(7, 0, ms=40)})
+    b = pipeline.build_buckets(rr, top_n=4, book=book, now=_IR_NOW)
+    order = [ln.split("@")[1].split(":")[0] for ln in b["verified"]]
+    assert order == ["5.0.0.1", "3.0.0.1", "2.0.0.1", "4.0.0.1", "1.0.0.1"], order
+    assert b["iran"] == [lines["5.0.0.1"], lines["3.0.0.1"]]
+    assert b["top"] == b["verified"][:4] and lines["1.0.0.1"] not in b["top"]
+    assert pipeline.build_buckets(rr, top_n=9, book=book, now=_IR_NOW)["stats"]["top_short_by"] == 5, \
+        "a blocked server never fills an empty place"
+    st = b["stats"]
+    assert st["iran"] == {"open": 2, "blocked": 1, "unknown": 2, "carried_traffic": None, "published": 2, "in_top": 2}
+    # آزمونِ ترافیک: فقط سرورهای باز، و «انجام نشد» یعنی کسی حذف نمی‌شود
+    asked: list = []
+    b = pipeline.build_buckets(rr, top_n=4, book=book, now=_IR_NOW,
+                               carries=lambda L: asked.append(list(L)) or {lines["3.0.0.1"]})
+    assert asked == [[lines["5.0.0.1"], lines["3.0.0.1"]]] and b["iran"] == [lines["3.0.0.1"]]
+    assert lines["5.0.0.1"] in b["verified"] and lines["5.0.0.1"] not in b["top"]
+    assert len(pipeline.build_buckets(rr, book=book, now=_IR_NOW, carries=lambda L: None)["iran"]) == 2
+    plain = pipeline.build_buckets(rr)
+    assert plain["verified"] == [lines[h] for h in hosts] and plain["iran"] == [], "no readings: by delay, as before"
+
+
+def test_zzz_ir_the_same_server_is_published_once_in_every_bucket() -> None:
+    lines, rr = _ir_round(("1.0.0.1", "2.0.0.1"))
+    twin = lines["1.0.0.1"] + "&fp=random&host=cloudflare.com"
+    for part in ("stable", "ever_ok"):
+        rr[part].add(twin)
+    rr["delays"][twin], rr["tls"][twin] = 1, "reality"
+    b = pipeline.build_buckets(rr)
+    for cat in ("verified", "fast", "secure", "top"):
+        assert sorted(b[cat]) == sorted(lines.values()), (cat, b[cat])
+    assert b["stats"]["same_server"] == 1 and b["stats"]["stable"] == 3
+
+
+def test_zzz_l3_later_rounds_test_only_the_survivors() -> None:
+    """مرده‌ها گران‌ترین‌اند (هر کدام تا سرِ مهلت) و پس از یک شکست هرگز پایدار نمی‌شوند."""
+    good, late, dead = (_id_vless(_ID_REAL, f"1.0.{i}.1") for i in range(3))
+    rounds = [[_pl_row(good, delay=300), _pl_row(late), _pl_row(dead, status="failed", code=-1, success=0)],
+              [_pl_row(good, delay=100), _pl_row(late, status="failed", code=-1, success=0), _pl_row(dead)],
+              [_pl_row(good, delay=200), _pl_row(late), _pl_row(dead)]]
+    with _StubL3(rounds) as stub:
+        res = pipeline.run_l3_round([good, late, dead, good], rounds=3)
+    assert stub.seen_lines == [[good, late, dead, good], [good, late, good], [good, good]], stub.seen_lines
+    assert res["stable"] == {good} and res["ever_ok"] == {good, late} and res["per_run_ok"] == [2, 1, 1], res
+    assert res["delays"] == {good: 200} and res["flaky_pct"] == 50.0
+
+
+def test_zzz_ir_the_traffic_test_never_empties_the_list() -> None:
+    lines = [f"l{i}" for i in range(4)]
+    calls: list = []
+    orig = realtest.test_lines
+    try:
+        def fake(rows, **kw):
+            calls.append(kw)
+            if ok is None:
+                raise realtest.XrayKnifeFailed("x")
+            return {"ok": ok}
+        realtest.test_lines = fake
+        for ok, want in ((lines[:3], set(lines[:3])), (lines[:2], set(lines[:2])), (lines[:1], None), (None, None)):
+            assert pipeline.carry_traffic(lines, threads=7) == want, ok
+        assert calls[0]["test_urls"] == pipeline.CARRY_URLS and calls[0]["threads"] == 7
+        assert calls[0]["mdelay_ms"] == pipeline.CARRY_MS < calls[0]["timeout_ms"], \
+            "a download cut at the deadline must count as too slow, not as finished"
+    finally:
+        realtest.test_lines = orig
+
+
+def test_zzz_ir_files_and_index_appear_only_with_readings() -> None:
+    lines, rr = _ir_round(("1.0.0.1", "2.0.0.1"))
+    out = _tmpdir(prefix="ir_out_")
+    with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as fh:
+        json.dump({"primary_base": "https://p", "mirror_base": "https://m", "categories": {}}, fh)
+
+    def index() -> dict:
+        with open(os.path.join(out, "index.json"), encoding="utf-8") as fh:
+            return json.load(fh)["cascade_categories"]
+    b = pipeline.build_buckets(rr)
+    pipeline.write_buckets(out, b)
+    pipeline.merge_index(out, b)
+    assert not os.path.exists(os.path.join(out, "iran")) and "iran" not in index()
+    os.makedirs(os.path.join(out, "iran"))               # بازمانده‌ای از پیش، بی رأیِ این دور
+    with open(os.path.join(out, "iran", "configs.txt"), "w", encoding="utf-8") as fh:
+        fh.write("old\n")
+    pipeline.merge_index(out, b)
+    assert "iran" not in index(), "a leftover folder is not this round's list"
+    b = pipeline.build_buckets(rr, book=_ir_book(tcp={"1.0.0.1|443": _ir_votes(7, 0)}), now=_IR_NOW)
+    pipeline.write_buckets(out, b)
+    pipeline.merge_index(out, b)
+    assert sorted(os.listdir(os.path.join(out, "iran"))) == ["clash.yaml", "configs.txt", "configs_base64.txt", "singbox.json"]
+    with open(os.path.join(out, "iran", "configs.txt"), encoding="utf-8") as fh:
+        text = fh.read()
+    assert "IRAN READY — 1 configs" in text and lines["1.0.0.1"] in text and lines["2.0.0.1"] not in text
+    assert index()["iran"]["unique"] == 1 and index()["iran"]["files"]["clash_yaml"] == "https://p/iran/clash.yaml"
+    with open(os.path.join(out, "top100.txt"), encoding="utf-8") as fh:
+        head = fh.read()
+    assert "1 of them were reached from networks inside Iran" in head and "sorted by median delay" not in head
+
+
+def test_zzz_ir_the_cascade_hands_over_targets_and_remembers_servers() -> None:
+    lines, rr = _ir_round(("1.0.0.1", "2.0.0.1"))
+    out = _tmpdir(prefix="ir_run_")
+    keep = (reachability.check_lines, pipeline.exit_country)
+    rows = [_pl_row(ln, tls="reality") for ln in lines.values()]
+    try:
+        reachability.check_lines = lambda L: {
+            "kept_open": list(lines.values()), "addrs": {}, "stats": {
+                "configs_in": 2, "configs_open": 2, "configs_open_pct": 100.0, "dns_failed": 0, "dns_s": 0, "tcp_s": 0,
+                "fd_before": 1, "fd_after": 1}}
+        pipeline.exit_country = lambda: None
+        for n in (1, 2):
+            with _StubL3([rows] * 3):
+                pipeline.run_pipeline(list(lines.values()), out)
+    finally:
+        reachability.check_lines, pipeline.exit_country = keep
+    assert {t.host for t in iranready.read_servers(out)} == {"1.0.0.1", "2.0.0.1"}
+    book = iranready.load(os.path.join(out, iranready.CACHE_DIR, iranready.BOOK_NAME))
+    assert book["seen"]["1.0.0.1|443"] == [1.9, 1.9], book["seen"]
+
+
+def test_zzz_ir_an_old_list_from_iran_outlives_a_round_without_readings() -> None:
+    """`iran/` اختیاری است: اگر این دور ساخته نشود نسخهٔ قبلی با `stale` می‌ماند."""
+    out = _tmpdir(prefix="ir_lkg_")
+
+    def put(cats) -> None:
+        for c in cats:
+            os.makedirs(os.path.join(out, c), exist_ok=True)
+            for f in ("configs.txt", "configs_base64.txt", "clash.yaml", "singbox.json"):
+                with open(os.path.join(out, c, f), "w") as fh:
+                    fh.write("# tested: 2026-12-24 01:00 UTC\nvless://x\n")
+        with open(os.path.join(out, "top100.txt"), "w") as fh:
+            fh.write("vless://x\n")
+
+    def doc(name, value=None):
+        path = os.path.join(out, name)
+        if value is not None:
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(value, fh)
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    put(("verified", "fast", "secure", "iran"))
+    doc("index.json", {"cascade_categories": {"iran": {"unique": 7}, "verified": {"unique": 9}}})
+    doc("health.json", {})
+    lkg.stash(out, "cascade")
+    assert not os.path.exists(os.path.join(out, "iran"))
+    put(("verified", "fast", "secure"))
+    doc("index.json", {"cascade_categories": {"verified": {"unique": 5}}})
+    block = lkg.settle(out, "cascade", producer_ok=True)
+    assert block["state"] == "fresh" and block["restored_optional"] == ["iran"], block
+    cats = doc("index.json")["cascade_categories"]
+    assert cats["iran"] == {"unique": 7, "stale": True} and cats["verified"] == {"unique": 5}, cats
+    assert os.path.isfile(os.path.join(out, "iran", "configs.txt"))
+
+
+def test_zzz_ir_workflow_reads_before_and_asks_after_the_cascade() -> None:
+    steps = _gr_workflow()["jobs"]["aggregate"]["steps"]
+    names = [x["name"] for x in steps]
+    at = {k: next(i for i, n in enumerate(names) if n.startswith(k)) for k in (
+        "🗺️ Restore the readings from Iran", "🧬 Verify", "🧯 Settle cascade", "🇮🇷 Ask", "🇮🇷 Collect",
+        "🗺️ Save the readings from Iran", "🔍 Validate", "🚀 Publish")}
+    assert list(at.values()) == sorted(at.values()), at
+    restore, ask, collect, save = (steps[at[k]] for k in (
+        "🗺️ Restore the readings from Iran", "🇮🇷 Ask", "🇮🇷 Collect", "🗺️ Save the readings from Iran"))
+    path = "/".join((iranready.CACHE_DIR, iranready.BOOK_NAME))
+    assert restore["with"]["path"] == save["with"]["path"] == path
+    assert restore["with"]["key"] == save["with"]["key"] and restore["with"]["restore-keys"].strip() == "iran-reach-"
+    assert all(x["continue-on-error"] is True for x in (restore, ask, collect, save)), "never blocks publishing"
+    assert "iranready.py" in ask["run"] and ask["run"].rstrip().endswith("> .cache/iranready/pid") and "nohup" in ask["run"]
+    assert "cascade_fresh == 'true'" in ask["if"]
+    wait = int(re.search(r"seq (\d+)", collect["run"]).group(1))
+    assert 231 + wait >= iranready.ROUND_SECONDS and wait <= 90 and collect["timeout-minutes"] <= 3, \
+        "the round must end by itself before it is stopped"
+    assert "iranready.py report" in collect["run"].splitlines()[-1]
 
 
 if __name__ == "__main__":

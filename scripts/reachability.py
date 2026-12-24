@@ -77,6 +77,15 @@ L2 برای این هست که L3 گران است. هر آزمونِ واقعی�
 ۳ تکرار **فقط IPv6** داشت و `AF_INET` هر سه بار `gaierror` داد. برای
 برچسبِ کشور از‌دست‌رفتنش بی‌اهمیت است؛ برای «آیا وصل می‌شود؟» یک نتیجهٔ
 نادرست است. پس این‌جا `AF_UNSPEC` لازم است و واگذاری ممکن نیست.
+
+──────────────────────────────────────────────────────────────────────────────
+پروتکل‌های UDP از این لایه رد می‌شوند، نه حذف
+──────────────────────────────────────────────────────────────────────────────
+Hysteria2 و TUIC روی QUIC (یعنی UDP) گوش می‌دهند و لازم نیست درگاهِ TCPشان باز
+باشد. دست‌دادنِ TCP دربارهٔ آن‌ها چیزی نمی‌گوید، ولی تا ۲۰۲۶-۱۲-۲۴ همین‌جا حذفشان
+می‌کرد: از ۱۴۱ کانفیگ ۱۸ تا می‌گذشتند و تنها **یکی** به `verified/` می‌رسید، در حالی
+که آزمونِ واقعیِ همان لحظه روی هر ۱۴۱ تا **۶** کانفیگِ سالم پیدا کرد. پس اگر نامشان در
+DNS باشد مستقیم به L3 می‌روند؛ L3 خودش داوری می‌کند.
 """
 from __future__ import annotations
 
@@ -110,6 +119,9 @@ DNS_TIMEOUT = float(os.environ.get("L2_DNS_TIMEOUT", "4"))
 
 #: بیشترین نشانیِ آزمودنی برای هر میزبان (بندِ ۴ سند: ۳ → ۹۹٫۵٪ بازیابی).
 ADDR_CAP = int(os.environ.get("L2_ADDR_CAP", "3"))
+
+#: پروتکل‌هایی که روی UDP گوش می‌دهند (آخرین بندِ سند).
+UDP_SCHEMES = frozenset({"hysteria2", "hy2", "tuic"})
 
 #: مرزِ ایمنِ fd. اگر conc از این بالاتر بزند، پیش از سوختن هشدار می‌دهیم.
 _FD_HEADROOM = 200
@@ -472,28 +484,35 @@ def check_lines(lines: Iterable[str]) -> Dict[str, Any]:
     فقط به نقطهٔ پایانی — وگرنه بندهای بعدیِ آبشار نمی‌دانند چه بنویسند.
 
     افزوده‌ها بر خروجیِ `check_endpoints`:
-        kept_open   : سطرهایی که نقطهٔ پایانی‌شان باز بود
-        line_delay  : اندیسِ سطر در `kept_open` → تأخیرِ میلی‌ثانیه
+        kept_open   : سطرهایی که نقطهٔ پایانی‌شان باز بود، و سطرهای UDP
+        line_delay  : اندیسِ سطر در `kept_open` → تأخیرِ میلی‌ثانیه (UDP: None)
         filter      : آمارِ L0/L1 از `filters.py`
     """
     import filters
 
     pre = filters.filter_lines(lines)
-    res = check_endpoints(pre["endpoints"])
+    udp = {i for i, line in enumerate(pre["kept"])
+           if line.split("://", 1)[0].strip().lower() in UDP_SCHEMES}
+    res = check_endpoints([ep for ep in pre["endpoints"]
+                           if any(i not in udp for i in pre["ep_to_lines"][ep])])
+    unresolved = {pre["line_endpoint"][i][0] for i in udp} - set(res["addrs"])
+    if unresolved:
+        res["addrs"].update(resolve_hosts(unresolved)[0])
 
     kept_open: List[str] = []
-    line_delay: List[int] = []
+    line_delay: List[Optional[int]] = []
     for ep, idxs in pre["ep_to_lines"].items():
-        if ep in res["open"]:
-            for i in idxs:
+        for i in idxs:
+            if (res["addrs"].get(ep[0]) if i in udp else ep in res["open"]):
                 kept_open.append(pre["kept"][i])
-                line_delay.append(res["open"][ep])
+                line_delay.append(None if i in udp else res["open"][ep])
 
     res["kept_open"] = kept_open
     res["line_delay"] = line_delay
     res["filter"] = pre["stats"]
     res["stats"]["configs_in"] = pre["stats"]["input"]
     res["stats"]["configs_open"] = len(kept_open)
+    res["stats"]["configs_udp"] = sum(1 for d in line_delay if d is None)
     res["stats"]["configs_open_pct"] = (
         round(100.0 * len(kept_open) / pre["stats"]["input"], 2)
         if pre["stats"]["input"] else 0.0

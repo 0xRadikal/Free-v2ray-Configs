@@ -56,23 +56,28 @@ def _service_tier(name: str) -> Dict[str, Any]:
 
 
 #: هر مجموعه: مسیرهای خروجی، کدام‌ها برای «کامل» لازم‌اند، و کلیدهای توصیفی.
-#: `Countries/` اختیاری است: اگر آبشار موفق باشد ولی آن را نسازد، تنها همان
-#: مسیر از نسخهٔ قبلی برمی‌گردد (index.jsonِ خودش `generated_at` دارد).
+#: `Countries/` و `iran/` اختیاری‌اند: اگر آبشار موفق باشد ولی یکی را نسازد (برای
+#: `iran/` یعنی هنوز رأیی از ایران نیست)، تنها همان مسیر از نسخهٔ قبلی برمی‌گردد؛
+#: زمانِ خودش را در index.json یا سرآیندش دارد.
 SETS: Dict[str, Dict[str, Any]] = {
     "cascade": {
-        "paths": ("verified", "fast", "secure", "top100.txt", "Countries"),
+        "paths": ("verified", "fast", "secure", "iran", "top100.txt", "Countries"),
         "required": tuple(f"{c}/{f}" for c in ("verified", "fast", "secure")
                           for f in ("configs.txt", "configs_base64.txt",
                                     "clash.yaml", "singbox.json")) + ("top100.txt",),
         "nonempty": "verified/configs.txt",
-        "optional": ("Countries",),
+        "optional": ("Countries", "iran"),
         "index_keys": (("cascade_categories", "verified"), ("cascade_categories", "fast"),
-                       ("cascade_categories", "secure"), ("top100",), ("countries",)),
+                       ("cascade_categories", "secure"), ("cascade_categories", "iran"),
+                       ("top100",), ("countries",)),
         "health_keys": (("cascade",),),
     },
     "google": _service_tier("google"),
     "meta": _service_tier("meta"),
 }
+
+#: بلوکِ index.jsonِ هر مسیرِ اختیاری؛ فقط با خودِ مسیر برمی‌گردد.
+OPTIONAL_INDEX = {"countries": "Countries", "cascade_categories/iran": "iran"}
 
 #: سنجش (۲۰۲۶-۱۱-۱۷، هر فهرست همان لحظه با آزمونِ L3ِ CI دوباره سنجیده شد):
 #: فهرستِ verifiedِ ۱۵ دقیقه‌ای ۹۲٫۲٪، ۳ ساعته ۹۴٫۶٪، ۶ ساعته ۸۸٫۶٪، ۱۲ ساعته
@@ -333,7 +338,7 @@ def _annotate(out: str, name: str, block: Dict[str, Any], meta: Dict[str, Any], 
                 saved = meta.get("index" if fname == "index.json" else "health") or {}
                 for key, value in saved.items():
                     keys = tuple(key.split("/"))
-                    if keys[0] == "countries" and "Countries" not in block.get("restored", []):
+                    if key in OPTIONAL_INDEX and OPTIONAL_INDEX[key] not in block.get("restored", []):
                         continue
                     if isinstance(value, dict):
                         value = dict(value, stale=True, tested_at=block["tested_at"])
@@ -345,11 +350,12 @@ def _annotate(out: str, name: str, block: Dict[str, Any], meta: Dict[str, Any], 
                     _set(doc, keys, value)
             elif fresh and block.get("restored_optional"):
                 saved = meta.get("index" if fname == "index.json" else "health") or {}
-                if "countries" in saved and "Countries" in block["restored_optional"]:
-                    v = saved["countries"]
-                    if isinstance(v, dict):
-                        v = dict(v, stale=True)
-                    doc["countries"] = v
+                for key, path_name in OPTIONAL_INDEX.items():
+                    if key in saved and path_name in block["restored_optional"]:
+                        v = saved[key]
+                        if isinstance(v, dict):
+                            v = dict(v, stale=True)
+                        _set(doc, tuple(key.split("/")), v)
             _dump(path, doc)
     except Exception as exc:  # noqa: BLE001
         print(f"⚠️ lkg: could not annotate index/health for {name}: {type(exc).__name__}: {exc}",

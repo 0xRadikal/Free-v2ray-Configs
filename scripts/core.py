@@ -1532,6 +1532,71 @@ def _repair_control_chars(line: str) -> str:
     return repaired
 
 
+# ── ترمیمِ لینکِ سالمی که بد نوشته شده ─────────────────────────────────────────
+# بعضی خط‌ها سرورِ سالمی دارند ولی Xray آن‌ها را نمی‌خواند، پس در L3 «broken»
+# می‌شدند و هرگز به `verified/` نمی‌رسیدند. سنجشِ زنده (۲۰۲۶-۱۲-۲۴) روی ۴٬۳۰۰ خط از
+# `all/`: ۱۷۶ خطِ broken، ۱۰۸ تا با همین قاعده‌ها خوانا شدند، ۴۸ تا همان لحظه کار
+# کردند و ۲۷ سرورشان در `verified/` نبود. چهار شکلِ دیده‌شده:
+#
+#   host=cloudflare.com/?TELEGRAM---…    تبلیغِ چسبیده به نامِ میزبان
+#   ss://…aXdOND0%3D@…                   `=`ِ base64 به شکلِ `%3D`
+#   ss://2022-…:Cg2D/kKF…=@…             `/` و `+`ِ خام در رمز (url.Parseِ Go می‌شکند)
+#   vmess://…In0=vless                   نامِ خطِ بعد، چسبیده به انتهای base64
+#
+# و `security=false` که Xray مقدارِ ناشناخته می‌داند و معنایش همان `none` است.
+# ترمیم بی‌اتلاف است: هیچ مقداری که کلاینت به کار می‌بَرَد عوض نمی‌شود.
+_VMESS_TAIL_RE = re.compile(r"^(vmess://[A-Za-z0-9+/_-]+={1,2})[A-Za-z0-9+/_-]+$")
+#: نویسه‌ای که در هیچ نامِ میزبانی نیست. `,` و `:` عمداً نیامده‌اند (فهرستِ نام‌ها،
+#: درگاهِ چسبیده) و `_` هم نه: نامِ زیرخط‌دار واقعاً در DNS پیدا می‌شود.
+_NOT_A_HOST_RE = re.compile(r"""[/@?\s<>|{}"\\]""")
+
+
+def _repair_ss_userinfo(head: str) -> str:
+    authority, q_sep, query = head[5:].partition("?")
+    userinfo, at, host = authority.rpartition("@")
+    if not at or not ("%" in userinfo or "/" in userinfo or "+" in userinfo):
+        return head
+    plain = urllib.parse.unquote(userinfo)
+    if ":" in (decode_base64_text(plain) or ""):
+        userinfo = plain
+    elif ":" in plain and ("/" in userinfo or "+" in userinfo):
+        method, _, password = plain.partition(":")
+        userinfo = f"{method}:{urllib.parse.quote(password, safe=':')}"
+    return f"ss://{userinfo}@{host}{q_sep}{query}"
+
+
+def _repair_query_values(head: str) -> str:
+    base, q_sep, query = head.partition("?")
+    out: List[str] = []
+    for item in query.split("&"):
+        key, eq, value = item.partition("=")
+        name = key.strip().lower()
+        if name in ("host", "sni") and value:
+            text = urllib.parse.unquote(urllib.parse.unquote(value))
+            if _NOT_A_HOST_RE.search(text):
+                value = text.split("/", 1)[0].strip()
+                if not _is_plausible_fronting_host(value):
+                    continue
+        elif name == "security" and value.strip().lower() == "false":
+            value = "none"
+        out.append(key + eq + value)
+    return base + q_sep + "&".join(out)
+
+
+def _repair_link(line: str) -> str:
+    """لینکِ بدنوشته را به شکلی برمی‌گرداند که کلاینت‌ها می‌خوانند (بندِ بالا)."""
+    head, sep, remark = line.partition("#")
+    if head.startswith("vmess://"):
+        m = _VMESS_TAIL_RE.match(head)
+        if m and (decode_base64_text(m.group(1)[8:]) or "").lstrip().startswith("{"):
+            head = m.group(1)
+    elif head.startswith("ss://"):
+        head = _repair_ss_userinfo(head)
+    elif head.startswith(("vless://", "trojan://")):
+        head = _repair_query_values(head)
+    return head + sep + remark
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # 🩹 نرمال‌سازیِ `packetEncoding` — سازگاریِ Hiddify / sing-box
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1717,10 +1782,12 @@ def extract_valid_lines(content: str) -> List[str]:
     # روی کوئریِ **تمیزشده** کار می‌کند. پس از sanitizer هیچ مرحله‌ای بایتِ کنترلی
     # بازنمی‌گرداند ⇒ هر خطی که از این تابع بیرون می‌آید، تضمیناً بدونِ بایتِ
     # کنترلیِ خام است و `packetEncoding`ِ ساقط‌کنندهٔ sing-box هم ندارد.
+    # `_repair_link` پس از پاک‌سازیِ بایتِ کنترلی می‌آید و خودش بایتِ کنترلی نمی‌سازد:
+    # `host`ِ بازشده فقط اگر نامِ میزبانِ درستی باشد نوشته می‌شود.
     return [
         line for raw in content.splitlines()
-        if (line := _normalize_packet_encoding(
-            _repair_control_chars(_repair_amp_separator(raw.strip()))))
+        if (line := _normalize_packet_encoding(_repair_link(
+            _repair_control_chars(_repair_amp_separator(raw.strip())))))
         and is_proxy_config(line)
     ]
 

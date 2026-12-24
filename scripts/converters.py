@@ -32,9 +32,10 @@ import ipaddress
 import json
 import re
 import urllib.parse
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import core
+import mihomo_compat
 
 # ══════════════════════════════════════════════════════════════════════════════
 # 🔒 برند — تنها یک منبعِ حقیقت
@@ -817,6 +818,29 @@ def _clean_sni(raw: Any) -> str:
     return s
 
 
+def _host_header(raw: Any) -> str:
+    """
+    مقدارِ سرآیندِ `Host`: همان نامِ پاک‌شده، ولی با نقطهٔ پایانی اگر منبع داشت.
+
+    نقطهٔ پایانی در SNI ممنوع است (`_clean_sni`)، ولی در `Host` بخشی از نام است و
+    سرور آن را حرف‌به‌حرف می‌سنجد. سنجشِ زنده (۲۰۲۶-۱۲-۲۴) روی سه سرورِ
+    `google.whatsapp.snapp.torob.….`: Xray هر سه بار وصل شد، mihomo و sing-box
+    با نامِ بی‌نقطه ۰ از ۳ و با نقطه ۳ از ۳.
+    """
+    name = _clean_sni(raw)
+    return name + "." if name and str(raw or "").strip().endswith(name + ".") else name
+
+
+def _http_hosts(raw: Any) -> str:
+    """فهرستِ `Host`ِ سرآیندِ http (با کاما)، پس از پاک‌سازیِ تک‌تکِ نام‌ها."""
+    return ",".join(h for h in map(_host_header, str(raw or "").split(",")) if h)
+
+
+def _http_header(network: str, kind: Any) -> bool:
+    """TCPِ ساده با سرآیندِ ساختگیِ HTTP (`headerType=http`؛ در vmess: `type=http`)."""
+    return network in ("tcp", "raw", "none", "") and str(kind or "").strip().lower() == "http"
+
+
 def _truthy(v: Any) -> bool:
     """
     تفسیرِ پرچم‌های متنیِ «آری/نه» در URI.
@@ -947,6 +971,9 @@ def parse_proxy(line: str) -> Optional[Dict[str, Any]]:
                 # مسیر نشان داد. اکنون هر ورودیِ نامِ‌میزبان از یک دروازه می‌گذرد.
                 "sni": _clean_sni(obj.get("sni") or obj.get("host")),
                 "host": _clean_sni(obj.get("host")),
+                "host_header": _host_header(obj.get("host")),
+                "http_header": _http_header(str(obj.get("net") or "tcp").lower(), obj.get("type")),
+                "http_hosts": _http_hosts(obj.get("host")),
                 "path": str(obj.get("path") or ""),
                 # در vmess فیلد type برای grpc به‌عنوان serviceName استفاده می‌شود
                 # و path معمولاً حامل آن است. fp نیز در برخی تولیدکننده‌ها هست.
@@ -974,6 +1001,10 @@ def parse_proxy(line: str) -> Optional[Dict[str, Any]]:
                 "reality": (q.get("security") or "").lower() == "reality",
                 "sni": _clean_sni(q.get("sni") or q.get("host")),
                 "host": _clean_sni(q.get("host")),
+                "host_header": _host_header(q.get("host")),
+                "http_header": _http_header((q.get("type") or "tcp").lower(), q.get("headerType")),
+                "http_hosts": _http_hosts(q.get("host")),
+                "encryption": "" if (q.get("encryption") or "none") == "none" else q["encryption"],
                 "path": q.get("path") or "",
                 "flow": q.get("flow") or "",
                 "pbk": q.get("pbk") or "",
@@ -995,6 +1026,9 @@ def parse_proxy(line: str) -> Optional[Dict[str, Any]]:
                 "network": (q.get("type") or "tcp").lower(),
                 "sni": _clean_sni(q.get("sni") or q.get("host")),
                 "host": _clean_sni(q.get("host")),
+                "host_header": _host_header(q.get("host")),
+                "http_header": _http_header((q.get("type") or "tcp").lower(), q.get("headerType")),
+                "http_hosts": _http_hosts(q.get("host")),
                 "path": q.get("path") or "",
                 "tls": True,  # trojan همیشه TLS
                 "fp": q.get("fp") or "",
@@ -1268,6 +1302,38 @@ def _safe_transport_path(raw: Any) -> str:
     return _BAD_PCT_ESCAPE_RE.sub("%25", raw if isinstance(raw, str) else "")
 
 
+#: بیشترین early-data که می‌نویسیم. sing-box آن را uint32 می‌خواند و عددِ بزرگ‌تر
+#: کلِ فایل را رد می‌کند؛ در پیکرهٔ زنده بزرگ‌ترین مقدار ۲۵۶۰ است.
+_MAX_EARLY_DATA = 65535
+
+
+def _web_path(raw: Any) -> Tuple[str, str, int]:
+    """
+    `path`ِ ws/httpupgrade/http ⇒ (مسیر، کوئریِ باقی‌مانده، early-data).
+
+    در لینک‌ها `?ed=N` بخشی از مسیر نیست: Xray آن را برمی‌دارد و N بایتِ نخست را در
+    سرآیندِ `Sec-WebSocket-Protocol` می‌فرستد. `#…` هم (تبلیغِ چسبیده به مسیر) هرگز
+    به سرور نمی‌رسد. سنجشِ زنده (۲۰۲۶-۱۲-۲۴) روی سرورهایی که در Xray کار می‌کردند:
+
+        مسیر                      sing-box: پیش ← پس       mihomo: پیش ← پس
+        `/ws?ed=2048` (۱۱ سرور)    ۰ از ۳۳  ← ۳۳ از ۳۳      بی‌تغییر (خودش می‌فهمد)
+        `/x?ed`، `/x?ed#…` (۵)     ۰ از ۱۵  ← ۱۰ از ۱۵      ۵ ← ۱۰
+        `/?TELEGRAM--…` (۶)        ۰ از ۱۸  ← ۱۷ از ۱۸      بی‌تغییر
+
+    sing-box علامتِ `?` را `%3F` می‌فرستد، پس کوئری در آن گفتنی نیست و بریده می‌شود.
+    """
+    text = (raw if isinstance(raw, str) else "").split("#", 1)[0]
+    path, _, query = text.partition("?")
+    early, keep = 0, []
+    for part in query.split("&"):
+        key, _, value = part.partition("=")
+        if key == "ed":
+            early = min(int(value), _MAX_EARLY_DATA) if value.isdecimal() and value.isascii() else 0
+        elif part:
+            keep.append(part)
+    return path, "&".join(keep), early
+
+
 def _sanitize_xhttp_mode(raw: Any) -> str:
     """`mode`ِ xhttp را به مقداری می‌رساند که mihomo می‌پذیرد، وگرنه تهی.
 
@@ -1301,22 +1367,45 @@ def _reality_params(p: Dict[str, Any]) -> Optional[tuple]:
     return pbk, sid
 
 
-def _clash_transport_opts(p: Dict[str, Any], out: Dict[str, Any]) -> None:
+def _grpc_service(p: Dict[str, Any]) -> str:
+    """serviceName ممکن است در پارامترِ خودش یا در path آمده باشد."""
+    return p.get("servicename") or (p.get("path") or "").lstrip("/")
+
+
+def _clash_transport_opts(p: Dict[str, Any], out: Dict[str, Any]) -> bool:
     """گزینه‌های transport را به دیکشنری پروکسی Clash اضافه می‌کند.
 
     اسکیمای هر بخش از ساختارهای واقعی mihomo v1.19 استخراج شده است
     (adapter/outbound/vless.go: WSOptions / GrpcOptions / XHTTPOptions / HTTP2Options).
+
+    `False` یعنی این transport در mihomo گفتنی نیست و نود باید کنار برود: gRPCِ
+    بی‌`serviceName` را Xray با مسیرِ `//Tun` می‌زند، ولی mihomo و sing-box نامِ
+    پیش‌فرضِ خودشان را می‌گذارند (سنجش: ۲ سرور، Xray ۳ از ۳، هر سه شکلِ دیگر ۰).
     """
     raw = (p.get("network") or "").lower()
     net = _clash_network(raw)
-    host = p.get("host") or p.get("sni") or ""
+    host = p.get("host_header") or p.get("host") or p.get("sni") or ""
     # قرینهٔ sing-box. mihomo این را در `-t` قبول می‌کند ولی در زمانِ اتصال
     # «parse url % error: invalid URL escape» می‌دهد ⇒ نودِ بی‌صدا مرده. پس همان
     # ترمیم این‌جا هم لازم است، وگرنه Clash نودی را منتشر می‌کند که وصل نمی‌شود.
     path = _safe_transport_path(p.get("path")) or "/"
     out["network"] = net
 
+    if net == "tcp" and p.get("http_header"):
+        # سرآیندِ ساختگیِ HTTP گم می‌شد و نود هرگز وصل نمی‌شد. سنجشِ زنده روی هر ۱۱
+        # کانفیگِ `verified/` با این سرآیند: پیش ۰ از ۳۳، پس ۳۲ از ۳۳.
+        hosts = [h for h in (p.get("http_hosts") or "").split(",") if h]
+        out["network"] = "http"
+        out["http-opts"] = {"method": "GET",
+                            "path": [x for x in path.split(",") if x] or ["/"]}
+        if hosts:
+            out["http-opts"]["headers"] = {"Host": hosts}
+        return True
     if net == "ws":
+        # `ed`ِ عددی را mihomo خودش از مسیر می‌خواند؛ `#…` و `ed`ِ تهی را نه.
+        base, query, early = _web_path(path)
+        query = "&".join(x for x in (query, f"ed={early}" if early else "") if x)
+        path = (base or "/") + (f"?{query}" if query else "")
         ws: Dict[str, Any] = {"path": path}
         if host:
             ws["headers"] = {"Host": host}
@@ -1326,8 +1415,9 @@ def _clash_transport_opts(p: Dict[str, Any], out: Dict[str, Any]) -> None:
             ws["v2ray-http-upgrade-fast-open"] = True
         out["ws-opts"] = ws
     elif net == "grpc":
-        # serviceName ممکن است در پارامتر serviceName یا در path آمده باشد.
-        svc = p.get("servicename") or (p.get("path") or "").lstrip("/")
+        svc = _grpc_service(p)
+        if not svc:
+            return False
         out["grpc-opts"] = {"grpc-service-name": svc}
     elif net == "xhttp":
         xh: Dict[str, Any] = {"path": path}
@@ -1359,6 +1449,7 @@ def _clash_transport_opts(p: Dict[str, Any], out: Dict[str, Any]) -> None:
             ho["headers"] = {"Host": [host]}
         out["http-opts"] = ho
     # net == "tcp" → هیچ بخش transport لازم نیست
+    return True
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -1377,14 +1468,20 @@ def _to_clash_proxy(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                    "udp": True, "tls": p["tls"]}
             if p["sni"]:
                 out["servername"] = p["sni"]
-            _clash_transport_opts(p, out)
-            return out
+            return out if _clash_transport_opts(p, out) else None
         if t == "vless":
             out = {**base, "type": "vless", "uuid": p["uuid"], "udp": True,
                    "tls": p["tls"]}
             flow = _sanitize_flow(p.get("flow", ""))
             if flow:
                 out["flow"] = flow
+            enc = p.get("encryption") or ""
+            if enc:
+                # رمزنگاریِ خودِ VLESS (پساکوانتومی). بی این کلید سرور دست‌دادن را رد
+                # می‌کند؛ مقدارِ ناسالم کلِ فایل را در mihomo می‌سوزاند.
+                if mihomo_compat._vless_encryption_reason({"encryption": enc}):
+                    return None
+                out["encryption"] = enc
             if p["sni"]:
                 out["servername"] = p["sni"]
             if p.get("reality"):
@@ -1399,8 +1496,7 @@ def _to_clash_proxy(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 out["client-fingerprint"] = fp
             elif p.get("reality"):
                 out["client-fingerprint"] = DEFAULT_UTLS_FINGERPRINT
-            _clash_transport_opts(p, out)
-            return out
+            return out if _clash_transport_opts(p, out) else None
         if t == "trojan":
             out = {**base, "type": "trojan", "password": p["password"], "udp": True}
             if p["sni"]:
@@ -1408,8 +1504,7 @@ def _to_clash_proxy(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             fp = (p.get("fp") or "").lower()
             if fp in UTLS_FINGERPRINTS:
                 out["client-fingerprint"] = fp
-            _clash_transport_opts(p, out)
-            return out
+            return out if _clash_transport_opts(p, out) else None
         if t == "shadowsocks":
             out = {**base, "type": "ss", "cipher": p["cipher"], "password": p["password"], "udp": True}
             pl = p.get("plugin")
@@ -1644,16 +1739,31 @@ def _singbox_transport(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     آن به TCP باعث می‌شود کاربر کانفیگی بگیرد که هرگز وصل نمی‌شود.
     """
     raw = (p.get("network") or "").lower()
-    host = p.get("host") or p.get("sni") or ""
+    host = p.get("host_header") or p.get("host") or p.get("sni") or ""
     # ترمیمِ percent-escapeِ ناقص: در sing-box، ws/httpupgrade/http مسیر را با
     # `url.Parse` می‌خوانند و یک `%`ِ تنها **کلِ سند** را رد می‌کند (نه فقط این
     # نود را). توضیحِ کاملِ حادثه و سنجش‌ها بالای `_safe_transport_path`.
-    path = _safe_transport_path(p.get("path")) or "/"
+    path, _, early = _web_path(_safe_transport_path(p.get("path")))
+    path = path or "/"
 
+    if p.get("http_header"):
+        # همان سرآیندِ ساختگیِ HTTP. با TLS یا REALITY، transportِ `http`ِ sing-box
+        # می‌شود HTTP/2 که پروتکلِ دیگری است ⇒ گفتنی نیست (سنجش: بی‌TLS ۲۳ از ۲۴، با
+        # REALITY ۰ از ۳).
+        if p.get("tls"):
+            return False  # type: ignore[return-value]
+        tr: Dict[str, Any] = {"type": "http", "method": "GET", "path": path.split(",")[0] or "/"}
+        hosts = [h for h in (p.get("http_hosts") or "").split(",") if h]
+        if hosts:
+            tr["host"] = hosts
+        return tr
     if raw in ("", "tcp", "raw", "none"):
         return None                      # بدون transport
     if raw in ("ws", "websocket"):
-        tr: Dict[str, Any] = {"type": "ws", "path": path}
+        tr = {"type": "ws", "path": path}
+        if early:
+            tr["max_early_data"] = early
+            tr["early_data_header_name"] = "Sec-WebSocket-Protocol"
         if host:
             tr["headers"] = {"Host": host}
         return tr
@@ -1663,8 +1773,9 @@ def _singbox_transport(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             tr["host"] = host
         return tr
     if raw in ("grpc", "gun"):
-        svc = p.get("servicename") or (p.get("path") or "").lstrip("/")
-        return {"type": "grpc", "service_name": svc}
+        svc = _grpc_service(p)
+        # بی‌نام: دلیل در `_clash_transport_opts`
+        return {"type": "grpc", "service_name": svc} if svc else False  # type: ignore[return-value]
     if raw in ("h2", "http"):
         tr = {"type": "http", "path": path}
         if host:
@@ -1736,6 +1847,8 @@ def _to_singbox_outbound(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if t == "vless":
             if p.get("reality") and _reality_params(p) is None:
                 return None    # REALITY خراب → کل فایل را می‌شکند
+            if p.get("encryption"):
+                return None    # رمزنگاریِ VLESS در sing-box نیست ⇒ نود هرگز وصل نمی‌شود
             ob = {"type": "vless", "tag": p["name"], "server": p["server"],
                   "server_port": p["port"], "uuid": p["uuid"]}
             flow = _sanitize_flow(p.get("flow", ""))

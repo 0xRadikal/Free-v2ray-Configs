@@ -70,7 +70,7 @@ CORE_CATEGORIES = ("all", "heavy", "light")
 #: `google` و `meta` (لایه‌های `googleready.py` و `metaready.py`) هم همین قاعده
 #: را دارند: تنها وقتی ساخته می‌شوند که آزمونشان در همان اجرا کامل شده باشد، و
 #: پوشه اتمیک نوشته می‌شود؛ پس «حاضر ولی ناقص» یعنی باگ و باید دروازه را بشکند.
-OPTIONAL_CATEGORIES = ("verified", "fast", "secure", "google", "meta")
+OPTIONAL_CATEGORIES = ("verified", "fast", "secure", "iran", "google", "meta")
 
 #: سازگاریِ عقب‌رو: هر مصرف‌کنندهٔ بیرونیِ `CATEGORIES` باید کار کند.
 CATEGORIES = CORE_CATEGORIES + OPTIONAL_CATEGORIES

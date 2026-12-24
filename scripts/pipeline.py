@@ -8,10 +8,11 @@
     L0/L1  filters.py       حذفِ ساختاریِ بی‌شبکه + یکتاسازیِ نقطهٔ پایانی
     L2     reachability.py  دست‌دادنِ TCP
     L3     realtest.py      آزمونِ واقعیِ پروکسی با xray-knife
-    ↓
-    verified/ · fast/ · secure/ · top100.txt
+    ↓      identity.py      از هر سرور یک خط
+           iranready.py     رأیِ شبکه‌های ایران (از دورهای پیش، در cache)
+    verified/ · fast/ · secure/ · iran/ · top100.txt
 
-چهار تصمیمِ **سنجیده** که این فایل را شکل می‌دهند:
+پنج تصمیمِ **سنجیده** که این فایل را شکل می‌دهند:
 
 ۱) «پایدار» = موفق در **همهٔ** اجراهای یک دور، با **۳** اجرا.
    سنجش (B4b، ۵ اجرای کامل، **در سندباکس**): موفق‌ها ۵۰۱/۴۷۳/۳۶۳/۴۴۲/۴۷۳ —
@@ -52,6 +53,13 @@
 
 ۴) `secure` = **محرمانگیِ پیشرو**، نه «هر رمزنگاری». مستندِ کاملِ استدلال و سه
    اثباتِ اجراشده در `PHASE_B_PLAN.md` بندِ B7؛ خلاصه در `has_forward_secrecy`.
+
+۵) `top100` «کم‌ترین تأخیر» **نیست**. تأخیر از رانرِ آمریکا سنجیده می‌شود، پس
+   نزدیک‌ترین سرورها به رانر بالا می‌آمدند: در انتشارِ ۲۰۲۶-۱۲-۲۴، ۹۹ از ۱۰۰ تا مالِ
+   یک گرداننده در آمریکا بودند و از ۲۵ تای آزموده فقط یکی در ایران کاملاً باز بود.
+   اکنون اول سرورهایی می‌آیند که از ایران باز و پایدارند، و از هر گرداننده و هر
+   محدوده نوبتی برداشته می‌شود (`identity.spread`). سرورِ بسته در ایران هرگز به آن راه
+   ندارد؛ جای خالی را سرورهای بی‌رأی پر می‌کنند.
 """
 
 from __future__ import annotations
@@ -62,8 +70,8 @@ import os
 import statistics
 import sys
 import time
-from typing import Any, Dict, Iterable, List, Optional, Sequence
-from urllib.parse import parse_qs, unquote, urlsplit
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set
+from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -73,6 +81,8 @@ import filters  # noqa: E402
 import converters  # noqa: E402
 import core  # noqa: E402
 import countries  # noqa: E402
+import identity  # noqa: E402
+import iranready  # noqa: E402
 import lkg  # noqa: E402
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -109,6 +119,18 @@ _TRUEISH = frozenset({"1", "true", "yes", "on"})
 
 CATEGORIES = ("verified", "fast", "secure")
 
+#: دسته‌ای که تنها وقتی ساخته می‌شود که رأیی از ایران هست.
+IRAN = "iran"
+
+#: آزمونِ «ترافیکِ واقعی» برای سرورهای بازِ ایران: یک صفحه از شبکهٔ گوگل و نیم‌مگابایت
+#: دانلود، هر کدام در ۸ ثانیه. سنجش (۲۰۲۶-۱۲-۲۴): از ۱۹۱ سرورِ بازِ ایران که کمتر از یک
+#: ساعت پیش از سه دورِ L3 گذشته بودند، ۲۶ تا یک مگابایت را در ۹ ثانیه نرساندند. بیشترِ
+#: کسانی که یک بار رد و بارِ بعد قبول می‌شدند کُند نبودند (۰٫۶ تا ۲ ثانیه)، پس یک تلاشِ
+#: دوباره دارند.
+CARRY_URLS = ("https://www.gstatic.com/generate_204",
+              "https://speed.cloudflare.com/__down?bytes=500000")
+CARRY_MS = int(os.environ.get("IRAN_CARRY_MS", "8000"))
+
 
 class StabilityError(RuntimeError):
     """دورِ آزمون نتوانست هیچ اجرای معتبری تولید کند — خطای محیط، نه داده."""
@@ -122,17 +144,14 @@ def scheme_of(link: str) -> str:
     return link.split("://", 1)[0].strip().lower() if "://" in link else ""
 
 
-def _query(link: str) -> Dict[str, str]:
-    try:
-        raw = parse_qs(urlsplit(link).query)
-    except ValueError:
-        return {}
-    return {k.strip().lower(): (v[0] if v else "") for k, v in raw.items()}
-
-
 def declares_insecure(link: str) -> bool:
-    """آیا خودِ لینک اعتبارسنجیِ گواهی را غیرفعال می‌کند؟"""
-    q = _query(link)
+    """
+    آیا خودِ لینک اعتبارسنجیِ گواهی را غیرفعال می‌کند؟
+
+    JSONِ vmess هم خوانده می‌شود: تا ۲۰۲۶-۱۲-۲۴ فقط queryِ لینک دیده می‌شد و ۳۰
+    کانفیگِ vmess با `skip-cert-verify: true` در `secure/` منتشر می‌شدند.
+    """
+    q = identity.params(link)
     for key in INSECURE_KEYS:
         if unquote(q.get(key, "")).strip().lower() in _TRUEISH:
             return True
@@ -197,16 +216,21 @@ def _rows_of(result: Dict[str, Any]) -> List[Dict[str, str]]:
 def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
                  **kwargs: Any) -> Dict[str, Any]:
     """
-    L3 را `rounds` بار روی همان ورودی اجرا می‌کند و پایداری را می‌سنجد.
+    L3 را `rounds` بار اجرا می‌کند و پایداری را می‌سنجد.
+
+    هر دور فقط قبول‌شده‌های دورِ قبل را می‌آزماید: «پایدار» یعنی موفق در **همهٔ**
+    دورها، پس خطی که یک بار رد شد دیگر نمی‌تواند پایدار شود. آزمودنِ دوباره‌اش فقط
+    وقت می‌برد، و گران‌ترین‌ها همین‌ها بودند: از حدودِ ۷٬۵۰۰ خط ۴٬۰۰۰ تا مرده‌اند و هر
+    کدام تا مهلتِ ۵ ثانیه‌ای معطل می‌کند.
 
     خروجی:
         rounds       : تعدادِ اجراهای انجام‌شده
         per_run_ok   : تعدادِ موفقِ هر اجرا (برای تلمتری و کشفِ رگرسیون)
         stable       : لینک‌هایی که در **همهٔ** اجراها پذیرفته شدند
-        ever_ok      : لینک‌هایی که دست‌کم یک بار پذیرفته شدند
+        ever_ok      : لینک‌هایی که دورِ اول را گذراندند
         delays       : لینکِ پایدار → میانهٔ تأخیر در اجراها
         tls          : لینک → مقدارِ `tls` (ایستا؛ در ۰ از ۳٬۸۴۵ ردیف تغییر کرد)
-        flaky_pct    : درصدِ لرزان از میانِ هرچه کار کرد
+        flaky_pct    : درصدی از آن‌ها که در دورهای بعد افتادند
     """
     if rounds is None:
         rounds = L3_ROUNDS
@@ -223,8 +247,14 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
     delays: Dict[str, List[int]] = {}
     tls_of: Dict[str, str] = {}
 
+    current = lines
     for _ in range(rounds):
-        res = realtest.test_lines(lines, **kwargs)
+        if not current:
+            ok_sets.append(set())
+            per_run_ok.append(0)
+            continue
+        res = realtest.test_lines(current, **kwargs)
+        asked = set(current)
         # قرارداد سنجیده‌شده: `realtest` مقدارِ `rows` را **نقشهٔ لینک→ردیف**
         # می‌دهد (خطِ ۳۹۳: `"rows": by_link`). پیمایشِ مستقیمِ یک dict کلیدها را
         # می‌دهد که رشته‌اند، نه ردیف. این اشتباه در اجرای واقعی با
@@ -234,7 +264,7 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
         ok_now = set()
         for row in _rows_of(res):
             link = (row.get("link") or "").strip()
-            if not link:
+            if link not in asked:
                 continue
             tls_of.setdefault(link, realtest.row_tls(row))
             if realtest.is_row_genuinely_ok(row):
@@ -244,6 +274,7 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
                     delays.setdefault(link, []).append(d)
         ok_sets.append(ok_now)
         per_run_ok.append(len(ok_now))
+        current = [ln for ln in current if ln in ok_now]
 
     if not ok_sets:
         raise StabilityError("no L3 run produced a result set")
@@ -267,36 +298,67 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
 
 def build_buckets(round_result: Dict[str, Any],
                   fast_ms: Optional[int] = None,
-                  top_n: Optional[int] = None) -> Dict[str, Any]:
+                  top_n: Optional[int] = None,
+                  addrs: Optional[Dict[str, Sequence[str]]] = None,
+                  book: Optional[Dict[str, Any]] = None,
+                  carries: Optional[Callable[[Sequence[str]], Optional[Set[str]]]] = None,
+                  now: Optional[float] = None) -> Dict[str, Any]:
     """
-    از نتیجهٔ دور، سه سبد + `top100` را می‌سازد.
+    از نتیجهٔ دور، سه سبد + `iran` + `top100` را می‌سازد؛ از هر سرور یک خط.
 
-    مرتب‌سازی همه‌جا بر **میانهٔ تأخیر** است و برای تأخیرهای مساوی بر خودِ
-    لینک — تا خروجی **بازتولیدپذیر** باشد و در git تفاوتِ کاذب نسازد.
+    ترتیب همه‌جا: باز از ایران، بی‌رأی، بسته (`iranready.rank`)؛ در هر گروه پایداری و
+    میانهٔ تأخیر، و برای تساوی خودِ لینک، تا خروجی **بازتولیدپذیر** باشد و در git
+    تفاوتِ کاذب نسازد. بی دفتر (`book=None`) همه بی‌رأی‌اند ⇒ ترتیب همان تأخیر است.
+
+    `carries` سرورهای باز را یک بار دیگر با ترافیکِ واقعی می‌آزماید؛ `None` برگرداند
+    یعنی آزمون انجام نشد و کسی حذف نمی‌شود.
     """
     if fast_ms is None:
         fast_ms = FAST_THRESHOLD_MS
     if top_n is None:
         top_n = TOP_N
+    now = time.time() if now is None else now
+    book = iranready._empty() if book is None else book
 
     delays = round_result["delays"]
     tls_of = round_result["tls"]
     stable = round_result["stable"]
 
+    servers = {L: identity.describe(L, addrs) for L in stable}
+    targets = {L: iranready.target_of(L, servers[L]) for L in stable}
+    shut = iranready.blocked_networks(book, [t for t in targets.values() if t], now)
+    reach = {L: iranready.judge(targets[L], book, shut, now) for L in stable}
+
     # کانفیگِ پایدارِ بی‌تأخیر نداریم، ولی اگر پیش آمد نباید خاموش گم شود.
-    ranked = sorted(stable, key=lambda L: (delays.get(L, 10 ** 9), L))
+    def order(L: str) -> Any:
+        place = iranready.place_key(servers[L]) if servers[L] else L
+        return iranready.rank(reach[L], iranready.steadiness(book, place),
+                              delays.get(L, 10 ** 9)) + (delays.get(L, 10 ** 9), L)
 
-    verified = ranked
-    fast = [L for L in ranked if delays.get(L, 10 ** 9) < fast_ms]
-    secure = [L for L in ranked if is_secure(L, tls_of.get(L, ""))]
-    top = ranked[:top_n]
+    unique = identity.one_per_server(
+        sorted(stable), addrs, prefer=lambda L: (iranready._ORDER[reach[L].state], -reach[L].score))
+    verified = sorted(unique, key=order)
+    fast = [L for L in verified if delays.get(L, 10 ** 9) < fast_ms]
+    secure = [L for L in verified if is_secure(L, tls_of.get(L, ""))]
 
+    open_ = [L for L in verified if reach[L].state == iranready.OPEN]
+    carried = carries(open_) if carries and open_ else None
+    iran = [L for L in open_ if carried is None or L in carried]
+    top = identity.spread(iran, servers, top_n)
+    if len(top) < top_n:
+        waiting = [L for L in verified if reach[L].state == iranready.UNKNOWN]
+        top += identity.spread(waiting, servers, top_n - len(top))
+
+    states = [reach[L].state for L in verified]
     return {
         "verified": verified,
         "fast": fast,
         "secure": secure,
+        IRAN: iran,
         "top": top,
         "delays": delays,
+        "servers": servers,
+        "targets": targets,
         "stats": {
             "rounds": round_result["rounds"],
             "per_run_ok": round_result["per_run_ok"],
@@ -305,14 +367,46 @@ def build_buckets(round_result: Dict[str, Any],
             "flaky_pct": round_result["flaky_pct"],
             "fast_threshold_ms": fast_ms,
             "verified": len(verified),
+            "same_server": len(stable) - len(verified),
             "fast": len(fast),
             "secure": len(secure),
             "top": len(top),
             "top_short_by": max(0, top_n - len(top)),
+            "top_operators": len({servers[L].operator for L in top if servers[L]}),
             "median_delay_ms": (_median_int(sorted(delays.values()))
                                 if delays else None),
+            IRAN: {
+                "open": states.count(iranready.OPEN),
+                "blocked": states.count(iranready.BLOCKED),
+                "unknown": states.count(iranready.UNKNOWN),
+                "carried_traffic": None if carried is None else len(iran),
+                "published": len(iran),
+                "in_top": sum(1 for L in top if reach[L].state == iranready.OPEN),
+            },
         },
     }
+
+
+def carry_traffic(lines: Sequence[str], **kwargs: Any) -> Optional[Set[str]]:
+    """
+    کدام خط‌ها یک صفحه و نیم‌مگابایت را در `CARRY_MS` می‌رسانند. `None` اگر آزمون
+    نشد، یا اگر بیش از نیمی رد شدند: آن‌وقت مقصد یا رانر مشکل دارد، نه سرورها.
+    """
+    try:
+        # مهلتِ درخواست عمداً بزرگ‌تر از سقفِ تأخیر است: xray-knife خطای خواندنِ بدنه را
+        # نادیده می‌گیرد و دانلودی را که سرِ مهلت بریده شده `ok` می‌نویسد (۵ مورد با
+        # دقیقاً ۸۰۰۰ میلی‌ثانیه دیده شد)؛ این‌طور همان دانلود «کُند» و رد می‌شود.
+        res = realtest.test_lines(lines, test_urls=CARRY_URLS, mdelay_ms=CARRY_MS,
+                                  timeout_ms=CARRY_MS + 500, retries=1, **kwargs)
+    except Exception as exc:  # noqa: BLE001
+        print(f"⚠️ {IRAN}/: traffic test skipped: {exc}", file=sys.stderr)
+        return None
+    good = set(res["ok"])
+    if 2 * len(good) < len(lines):
+        print(f"⚠️ {IRAN}/: only {len(good)} of {len(lines)} carried traffic; "
+              f"test ignored", file=sys.stderr)
+        return None
+    return good
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -386,8 +480,20 @@ def write_buckets(out_dir: str, buckets: Dict[str, Any]) -> Dict[str, str]:
             f"# shadowsocks is decryptable by anyone who reads the link, so it\n"
             f"# is NOT listed here even though it is encrypted on the wire.\n"),
     }
+    cats = CATEGORIES
+    if buckets.get(IRAN):
+        cats += (IRAN,)
+        hh[IRAN] = core.hiddify_profile_header("IRAN READY")
+        heads[IRAN] = (
+            hh[IRAN] +
+            f"# @Raydikalx — IRAN READY — {len(buckets[IRAN])} configs\n" + tested +
+            f"# criterion: verified AND networks inside Iran could reach the server\n"
+            f"# (TCP, and for TLS/REALITY the full handshake with the same SNI)\n"
+            f"# AND it carried {CARRY_URLS[1].rsplit('=', 1)[1]} bytes in {CARRY_MS / 1000:g}s.\n"
+            f"# readings: check-host.net and globalping.io, at most 24 hours old.\n"
+            f"# providers differ: a server open on one network can be closed on yours.\n")
 
-    for cat in CATEGORIES:
+    for cat in cats:
         path = os.path.join(out_dir, cat, "configs.txt")
         # سپرِ `#` — توضیحِ کامل در core.py، بخشِ «سپرِ `#`». عامدانه اینجا و نه
         # داخلِ `_write_lines`: آن تابع پایین‌تر برای بدنهٔ yaml/json هم به کار
@@ -432,8 +538,11 @@ def write_buckets(out_dir: str, buckets: Dict[str, Any]) -> Dict[str, str]:
     short = st["top_short_by"]
     top_head = (
         core.hiddify_profile_header(f"TOP {len(buckets['top'])}") +
-        f"# @Raydikalx — TOP {len(buckets['top'])} — sorted by median delay\n" + tested +
-        f"# every entry passed a real proxied request in all {rounds} runs.\n")
+        f"# @Raydikalx — TOP {len(buckets['top'])} — one line per server, "
+        f"{st.get('top_operators', 0)} operators\n" + tested +
+        f"# every entry passed a real proxied request in all {rounds} runs.\n"
+        f"# {(st.get(IRAN) or {}).get('in_top', 0)} of them were reached from networks inside "
+        f"Iran; servers known to be blocked there are left out.\n")
     if short:
         # اعلامِ صریح به‌جای پرکردنِ مصنوعی. کاربر باید بداند استخر کوچک بود.
         top_head += (f"# NOTE: only {len(buckets['top'])} configs met the bar "
@@ -527,6 +636,8 @@ CASCADE_CRITERIA = {
     "fast": "verified AND median delay across all rounds is under the threshold",
     "secure": ("verified AND forward secrecy ((EC)DHE via TLS/REALITY/QUIC) "
                "AND certificate validation not disabled"),
+    IRAN: ("verified AND reachable from networks inside Iran (TCP, plus the TLS "
+           "handshake with the same SNI) AND a 500 kB download in 8 s"),
 }
 
 
@@ -600,7 +711,9 @@ def merge_index(out_dir: str, buckets: Dict[str, Any]) -> Optional[str]:
     )
 
     cascade: Dict[str, Any] = {}
-    for cat in CATEGORIES:
+    for cat in CATEGORIES + (IRAN,):
+        if cat == IRAN and not buckets.get(IRAN):
+            continue                          # نسخهٔ قبلی را `lkg` تبلیغ می‌کند
         cat_dir = os.path.join(out_dir, cat)
         files: Dict[str, str] = {}
         for fname, key in file_keys:
@@ -624,8 +737,9 @@ def merge_index(out_dir: str, buckets: Dict[str, Any]) -> Optional[str]:
     if os.path.exists(os.path.join(out_dir, top_name)):
         top_block: Dict[str, Any] = {
             "count": len(buckets.get("top", [])),
-            "criterion": ("verified configs sorted by median delay "
-                          "(fastest first); never padded with untested ones"),
+            "criterion": ("verified servers, one line each: reachable from Iran first, "
+                          "operators and networks taken in turn; none known to be "
+                          "blocked there, never padded with untested ones"),
             "url": f"{primary}/{top_name}",
         }
         if mirror:
@@ -713,8 +827,22 @@ def run_pipeline(lines: Iterable[str], out_dir: str,
     rr = run_l3_round(open_lines, rounds=rounds, **kwargs)
     l3_s = round(time.time() - t, 2)
 
-    buckets = build_buckets(rr, fast_ms=fast_ms, top_n=top_n)
+    book_path = os.path.join(out_dir, iranready.CACHE_DIR, iranready.BOOK_NAME)
+    book = iranready.load(book_path)
+    buckets = build_buckets(rr, fast_ms=fast_ms, top_n=top_n, addrs=l2.get("addrs"),
+                            book=book, carries=lambda L: carry_traffic(L, **kwargs))
     paths = write_buckets(out_dir, buckets)
+    try:
+        # هدف‌ها برای گامِ پس‌زمینه (متنوع‌ترین‌ها جلوتر) و یک دورِ پایداریِ دیگر.
+        spread = identity.spread(buckets["verified"], buckets["servers"],
+                                 len(buckets["verified"]))
+        iranready.write_servers(out_dir, [buckets["targets"][L] for L in spread
+                                          if buckets["targets"][L]])
+        iranready.remember(book, [iranready.place_key(buckets["servers"][L]) for L in spread
+                                  if buckets["servers"][L]])
+        iranready.save(book_path, book, time.time())
+    except OSError as exc:                    # دفتر فقط ترتیب را بهتر می‌کند
+        print(f"⚠️ {iranready.CACHE_DIR}: {exc}", file=sys.stderr)
     st = buckets["stats"]
     st["l2"] = l2["stats"]
     buckets["paths"] = paths
@@ -794,8 +922,11 @@ def run_pipeline(lines: Iterable[str], out_dir: str,
             "secure": st["secure"],
             "top": st["top"],
             "top_short_by": st["top_short_by"],
+            "top_operators": st["top_operators"],
             "fast_threshold_ms": st["fast_threshold_ms"],
+            "same_server_lines_removed": st["same_server"],
         },
+        IRAN: st[IRAN],
         "total_seconds": total_s,
     }
     st["cascade"] = cascade
@@ -830,8 +961,10 @@ def _main(argv: Sequence[str]) -> int:
     print(f"→ rounds={st['rounds']} per_run_ok={st['per_run_ok']} "
           f"ever_ok={st['ever_ok']} stable={st['stable']} "
           f"flaky={st['flaky_pct']}%")
-    print(f"→ verified={st['verified']} fast={st['fast']} "
-          f"secure={st['secure']} top={st['top']}")
+    print(f"→ verified={st['verified']} (same server: -{st['same_server']}) "
+          f"fast={st['fast']} secure={st['secure']} "
+          f"top={st['top']} from {st['top_operators']} operators")
+    print(f"→ iran: {st[IRAN]}")
     if st["top_short_by"]:
         print(f"⚠️ top file is {st['top_short_by']} short of {TOP_N} — "
               f"published unpadded")

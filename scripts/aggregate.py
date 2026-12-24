@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import core  # noqa: E402
 import converters  # noqa: E402
+import identity  # noqa: E402
 import mihomo_compat  # noqa: E402
 import state as memory  # noqa: E402
 from sources import LIGHT_SOURCES, HEAVY_SOURCES  # noqa: E402
@@ -307,6 +308,32 @@ def _note_mihomo_fatal(r: "CategoryResult", line: str) -> bool:
     return True
 
 
+def _one_per_connection(lines: List[str], duplicates: List[str]) -> List[str]:
+    """
+    خط‌هایی که **همان** اتصال را می‌سازند یکی می‌شوند (`identity.connection_key`).
+
+    `core.dedup_key` دو خط را فقط با خروجیِ یکسان یکی می‌داند، پس ۱٬۷۱۲ خط از
+    ۱۳٬۰۷۲ خطِ `all/` (۲۰۲۶-۱۲-۲۴) فقط در پارامتری فرق داشتند که هیچ کلاینتی
+    نمی‌فرستد. از هر گروه مرتب‌ترین خط می‌ماند، نه اولین: از ۱٬۱۲۴ گروهِ چندتایی، در ۵۴
+    گروه نتیجهٔ آزمون به شکلِ نوشتنِ لینک بسته بود (`security=false`، تبلیغ در `host`).
+    """
+    best: Dict[str, str] = {}
+    key_of: Dict[str, Optional[str]] = {}
+    for line in lines:
+        key = key_of[line] = identity.connection_key(line)
+        if key is not None and (key not in best
+                                or identity.tidiness(line) < identity.tidiness(best[key])):
+            best[key] = line
+    out: List[str] = []
+    for line in lines:
+        key = key_of[line]
+        if key is None or best[key] == line:
+            out.append(line)
+        else:
+            duplicates.append(line)
+    return out
+
+
 def process_category(
     per_source: Dict[str, List[str]],
     source_urls: List[str],
@@ -353,6 +380,7 @@ def process_category(
                 raw_unique.append(line)
             else:
                 r.duplicates.append(line)
+    raw_unique = _one_per_connection(raw_unique, r.duplicates)
 
     # برندینگ یکتاها + شمارش پروتکل‌ها
     #

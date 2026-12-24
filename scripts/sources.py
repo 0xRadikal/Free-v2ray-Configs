@@ -39,9 +39,19 @@ sources.py — منابع کانفیگ رایگان.
 `all_sources()` فقط عضوهای زندهٔ لیست‌ها را برمی‌گرداند. پس عددِ بالا همیشه
 «تعدادِ منابعِ فعال» است، نه تعدادِ خطوطِ فایل.
 
-آخرین اعتبارسنجی همهٔ URLهای زیر: ۱۵ اکتبر ۲۰۲۶ — هر ۱۳ منبع HTTP 200
-برگرداندند (۹ منبعِ `V2RAYCONFIGSPOOL` در همین تاریخ حذف و ۳ منبع افزوده شدند؛ پایین را
-ببینید).
+آخرین اعتبارسنجی همهٔ URLهای زیر: ۲۴ دسامبر ۲۰۲۶ — هر ۱۳ منبع HTTP 200
+برگرداندند (دو منبعِ مرده در همین تاریخ حذف و دو منبع افزوده شدند؛ پایین را ببینید).
+
+بازنگریِ ۲۴ دسامبر ۲۰۲۶ — معیارِ تازه: «از ایران باز است؟»
+──────────────────────────────────────────────────────────
+تا این تاریخ منبع‌ها با «چند کانفیگِ پایدارِ یکتا» سنجیده می‌شدند، از رانرِ آمریکا. ولی از
+حدودِ ۲٬۹۰۰ سرورِ یکتای `verified/` تنها ۱۹۱ تا از ایران باز بودند (`iranready.py`). پس ۵۱
+مخزن با ۳۴٬۲۳۸ سرورِ ندیده از همان آبشار گذشتند و زنده‌ها از ایران هم پرسیده شدند:
+۱٬۵۳۹ زنده، ۱۷۲ باز. دو منبع ۱۳۹ تای آن‌ها را دارند. عددها: `docs/source-audit-20261224.md`.
+
+حذف در همین تاریخ: `Delta-Kronecker/V2ray-Config` و `Epodonios/v2ray-configs`. هر دو
+مخزن پاک شده‌اند (raw، صفحهٔ GitHub و API هر سه 404؛ هیچ‌کدام از دو حساب مخزنِ عمومیِ
+دیگری ندارد) و `state.py` هم مدت‌ها پیش غیرفعالشان کرده بود.
 
 حذفِ ۱۵ اکتبر ۲۰۲۶ — `V2RAYCONFIGSPOOL/V2RAY_SUB` (۹ URL)
 ────────────────────────────────────────────────────────
@@ -74,7 +84,7 @@ sources.py — منابع کانفیگ رایگان.
 from __future__ import annotations
 from typing import List
 
-# ── سبک / با کیفیت (۸ منبع فعال) ──────────────────────────────────────────────
+# ── سبک / با کیفیت (۱۰ منبع فعال) ──────────────────────────────────────────────
 # نکته: چهار آدرس mci/sub_2..4 و mtn/sub_2..4 که قبلاً اینجا بودند حذف شدند؛
 # همهٔ آن‌ها HTTP 200 با بدنهٔ صفر بایت برمی‌گرداندند (منبع مرده ولی نامرئی).
 # سه منبعِ کامنت‌شدهٔ زیر عمداً پاک نشده‌اند: دلیلِ سنجیده‌شدهٔ کنارشان تنها
@@ -124,6 +134,12 @@ LIGHT_SOURCES: List[str] = [
     "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
     "https://raw.githubusercontent.com/Danialsamadi/v2go/main/AllConfigsSub.txt",
     "https://raw.githubusercontent.com/LalatinaHub/LatinaSub/main/result/sub",
+    # ── افزوده ۲۰۲۶-۱۲-۲۴ — به‌خاطرِ سرورهایی که از ایران بازند ──────────────────
+    # indelingDanil (شاخهٔ `output`): ۱٬۷۷۳ سرورِ ندیده، ۸۷۰ زنده، **۱۱۳ باز از ایران** —
+    # بیش از هر منبعِ دیگر. خودش با Xray می‌آزماید؛ مجوزِ MIT.
+    # BIN-Network: فقط ۳۷ سرور، ولی ۲۶ تا باز از ایران و جای دیگری نبودند.
+    "https://raw.githubusercontent.com/indelingDanil/MyAppVPN-subs/output/all.txt",
+    "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt",
     # ── غیرفعال ۲۰۲۶-۰۸-۲۷ (کامنت، نه حذف) ───────────────────────────────────
     # w1770946466/Auto_proxy/Long_term_subscription_num — دلیلِ قاطع:
     # آخرین کامیتِ **همین مسیر** در بالادست `2024-03-20T18:13:17Z` است
@@ -135,7 +151,7 @@ LIGHT_SOURCES: List[str] = [
     # "https://raw.githubusercontent.com/w1770946466/Auto_proxy/main/Long_term_subscription_num",
 ]
 
-# ── انبوه / حجم بالا (۵ منبع) ─────────────────────────────────────────────────
+# ── انبوه / حجم بالا (۳ منبع) ─────────────────────────────────────────────────
 HEAVY_SOURCES: List[str] = [
     "https://raw.githubusercontent.com/roosterkid/openproxylist/refs/heads/main/V2RAY_RAW.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Config/refs/heads/main/All_Configs_base64_Sub.txt",
@@ -156,8 +172,9 @@ HEAVY_SOURCES: List[str] = [
     # (بالاترینِ HEAVY). ۵۲۷ کانفیگِ پایدارِ یکتا که در `all/configs.txt` نبودند
     # ⇒ سودِ خالصِ تعویض +۵۱۸. فایلِ اصلی از کدِ خودِ بالادست تعیین شد:
     # `writer.go:192 writeFile(cfg.Output.MainFile, all)` + `main.go:106`.
-    "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/all_configs.txt",
-    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
+    # ── حذف ۲۰۲۶-۱۲-۲۴: مخزن 404 است (دلیل در docstring). URLها برای سابقه:
+    #    https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/all_configs.txt
+    #    https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt
 ]
 
 

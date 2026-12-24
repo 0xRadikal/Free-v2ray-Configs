@@ -361,7 +361,7 @@ jobs:
         if: steps.gate.outputs.should_run == 'true'
         timeout-minutes: 3
         run: |
-          OUTPUT_PATHS="all heavy light protocols archive index.json health.json verified fast secure top100.txt state.json Countries google meta"
+          OUTPUT_PATHS="all heavy light protocols archive index.json health.json verified fast secure iran top100.txt state.json Countries google meta"
           HEAD_SHA=$(git rev-parse HEAD)
           if ! timeout 60 git fetch --no-tags --force --depth=1 origin \
                "+refs/heads/$PUBLISH_BRANCH:refs/remotes/origin/$PUBLISH_BRANCH"; then
@@ -972,7 +972,22 @@ jobs:
 
       # ── آبشارِ چهارلایه: برچسبِ «کار می‌کند» فقط با آزمونِ واقعی ───────────
       #
-      # این گام `verified/` و `fast/` و `secure/` و `top100.txt` را می‌سازد.
+      # ── رأیِ شبکه‌های ایران از دورهای پیش ────────────────────────────────────
+      # آبشار از رانرِ آمریکا می‌آزماید و نمی‌بیند چه چیزی در ایران بسته است؛ این دفتر
+      # آن را می‌گوید (چرا و چگونه: docstringِ `scripts/iranready.py`). باید **پیش از**
+      # آبشار بیاید، چون ترتیبِ `verified/`، `top100.txt` و خودِ `iran/` از آن است.
+      # نبودش خطا نیست: همه «بی‌رأی» می‌شوند و `iran/`ِ قبلی می‌ماند.
+      - name: 🗺️ Restore the readings from Iran
+        if: steps.gate.outputs.should_run == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/iranready/reach.json
+          key: iran-reach-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            iran-reach-
+
+      # این گام `verified/` و `fast/` و `secure/` و `iran/` و `top100.txt` را می‌سازد.
       # ورودی‌اش `all/configs.txt`ِ همین دور است (سنجیده شد: `filters` سرآیندِ
       # `#` را خودش می‌اندازد — از ۸۰۲۹ سطر، ۷۹۴۸ ماند و صفر سرآیند رد شد).
       #
@@ -1018,6 +1033,23 @@ jobs:
               b=$(basename "$p"); [ -e "$b" ] || mv "$p" "$b"
             done
           }
+
+      # ── پرسیدن از ایران برای دورِ بعد، در پس‌زمینه ────────────────────────────
+      # تنها نشانی و پورت و SNIِ سرورها پرسیده می‌شود، با سقفِ ساعتیِ خودمان. نتیجه به
+      # همین انتشار نمی‌رسد (۱۵ دقیقه بعد به کار می‌آید)، پس نه چیزی به طولِ دور
+      # می‌افزاید و نه شکستش چیزی را نگه می‌دارد.
+      - name: 🇮🇷 Ask networks in Iran (background)
+        if: steps.gate.outputs.should_run == 'true' && steps.settle_cascade.outputs.cascade_fresh == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p .cache/iranready
+          DEADLINE=0
+          if [ -n "${JOB_STARTED_EPOCH:-}" ]; then
+            DEADLINE=$((JOB_STARTED_EPOCH + 930))
+          fi
+          nohup nice -n 19 python scripts/iranready.py --out . \
+            --deadline-epoch "$DEADLINE" > .cache/iranready/check.log 2>&1 &
+          echo "$!" > .cache/iranready/pid
 
       # ── Meta Ready: Muse و سرویس‌های Meta، هم‌زمان با گامِ گوگل ─────────────
       #
@@ -1171,6 +1203,33 @@ jobs:
           path: .cache/metaready/regions.json
           key: meta-regions-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # معمولاً تا این‌جا تمام شده (یک دور خودش در `ROUND_SECONDS` تمام می‌شود)؛ اگر نه،
+      # حداکثر ۹۰ ثانیه فرصت دارد. اگر باز هم قطع شود «باز»های این دور نوشته شده‌اند و
+      # بقیه دورِ بعد دوباره پرسیده می‌شوند.
+      - name: 🇮🇷 Collect the answers from Iran
+        if: steps.gate.outputs.should_run == 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          PID=$(cat .cache/iranready/pid 2>/dev/null || true)
+          if [ -n "$PID" ]; then
+            for _ in $(seq 90); do
+              kill -0 "$PID" 2>/dev/null || break
+              sleep 1
+            done
+            kill "$PID" 2>/dev/null || true
+          fi
+          cat .cache/iranready/check.log 2>/dev/null || echo "no Iran check this round"
+          python scripts/iranready.py report --out .
+
+      - name: 🗺️ Save the readings from Iran
+        if: steps.gate.outputs.should_run == 'true' && hashFiles('.cache/iranready/reach.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/iranready/reach.json
+          key: iran-reach-${{ github.run_id }}-${{ github.run_attempt }}
+
       # ── دروازهٔ اعتبارسنجی: خروجیِ خراب هرگز commit نمی‌شود ───────────────
       #
       # ⚠️ ترتیب مهم است و تصادفی نیست: این گام **بعد** از آبشار می‌آید.
@@ -1280,7 +1339,16 @@ jobs:
                     f" ({pct(l3['ever_ok'])}% of the pool) — flaky"
                     f" {l3['flaky_pct']}%")
               print(f"- **published:** verified={b['verified']}"
-                    f" fast={b['fast']} secure={b['secure']} top={b['top']}")
+                    f" fast={b['fast']} secure={b['secure']} top={b['top']}"
+                    f" (from {b.get('top_operators', '?')} operators;"
+                    f" {b.get('same_server_lines_removed', '?')} repeated servers left out)")
+              ir = c.get("iran") or {}
+              print(f"- **from Iran:** open={ir.get('open')} blocked={ir.get('blocked')}"
+                    f" unknown={ir.get('unknown')} · published in iran/: {ir.get('published')}"
+                    f" · in top100: {ir.get('in_top')}")
+              ic = h.get("iran_check") or {}
+              print(f"- **asked this round:** check-host {ic.get('check_host')}"
+                    f" · globalping {ic.get('globalping')} · waiting {ic.get('waiting')}")
               print(f"- **cascade time:** {c['total_seconds']}s")
           # Google Ready و Meta Ready همیشه بلوکِ خود را در health.json می‌نویسند،
           # حتی وقتی رد شده باشند، تا دلیلِ نبودِ پوشه‌شان دیده شود.
@@ -1457,7 +1525,7 @@ jobs:
 
           # مسیرهایی که «خروجیِ تولیدشده» محسوب می‌شوند. هر چیزِ دیگری «سورس»
           # است و ربات هرگز نباید آن را عقب ببرد.
-          # ⚠️ دسته‌های آبشار (`verified/ fast/ secure/ top100.txt`) باید
+          # ⚠️ دسته‌های آبشار (`verified/ fast/ secure/ iran/ top100.txt`) باید
           #    این‌جا باشند، وگرنه تولید می‌شوند و **بی‌صدا دور ریخته
           #    می‌شوند**: درختِ snapshot فقط همین مسیرها را stage می‌کند و از
           #    `$ANCHOR` شروع می‌شود، پس هر چیزِ فهرست‌نشده هرگز منتشر
@@ -1469,12 +1537,12 @@ jobs:
           #    عبور می‌کند.
           #    `google/` و `meta/` (لایه‌های Google Ready و Meta Ready) به همین
           #    دلیل این‌جا هستند.
-          OUTPUT_PATHS="all heavy light protocols archive index.json health.json verified fast secure top100.txt state.json Countries google meta"
+          OUTPUT_PATHS="all heavy light protocols archive index.json health.json verified fast secure iran top100.txt state.json Countries google meta"
 
           is_output_path() {
             case "$1" in
               all/*|heavy/*|light/*|protocols/*|archive/*|index.json|health.json) return 0 ;;
-              verified/*|fast/*|secure/*|top100.txt|state.json) return 0 ;;
+              verified/*|fast/*|secure/*|iran/*|top100.txt|state.json) return 0 ;;
               google/*) return 0 ;;
               meta/*) return 0 ;;
               Countries/*) return 0 ;;
@@ -1958,7 +2026,8 @@ jobs:
                   return None
 
           probes = ["index.json", "all/configs.txt"] + [
-              f for f in ("google/configs.txt", "meta/configs.txt") if os.path.isfile(f)]
+              f for f in ("iran/configs.txt", "google/configs.txt", "meta/configs.txt")
+              if os.path.isfile(f)]
           agree = 0
           for f in probes:
               m_raw = md5_of(f"https://raw.githubusercontent.com/{repo_slug}/{branch}/{f}")
