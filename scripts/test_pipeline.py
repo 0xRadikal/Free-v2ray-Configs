@@ -16147,6 +16147,41 @@ def test_zzz_gr_only_gemini_supported_countries_are_published() -> None:
         assert not os.path.exists(os.path.join(root, "google"))
 
 
+def test_zzz_gr_the_next_update_asks_only_for_what_it_does_not_know_yet() -> None:
+    """پنل در هر دور زنده سنجیده می‌شود؛ فقط کشور از دفتر می‌آید."""
+    import tempfile
+    a, b, c = _GR_LINKS
+    asked: list = []
+    quota = googleready.GEO_REFRESH
+
+    def update(now, answers, ip="1.1.1.1", **ep):
+        row = {L: {"endpoints": _gr_ep(**ep.get(n, {})), "ip": ip} for n, L in zip("abc", _GR_LINKS)}
+        return googleready.run(root, rounds=2, reference=_gr_ref_ok, clock=lambda: now,
+                               round_fn=lambda lines, limit: row, geo_fn=_rb_reader(answers, asked))
+    with tempfile.TemporaryDirectory(prefix="gr_") as root:
+        _gr_tree(root)
+        try:
+            googleready.GEO_REFRESH = 0
+            block = update(_MR_NOW, {a: "US", b: "RU"})
+            assert (block["ready"], block["geo"]["read_now"]) == (1, 2), block
+            block = update(_MR_NOW + 900, {a: "US", b: "US", c: "MX"})
+            assert asked == [[a, b, c], [c]], "known answers, good or bad, are not asked again"
+            assert (block["status"], block["ready"]) == ("published", 2), block
+            assert block["geo"]["dropped_unsupported_country"] == {"RU": 1}, block
+            body = open(os.path.join(root, "google", "configs.txt"), encoding="utf-8").read()
+            assert a in body and b not in body and c in body and "within the last 24 hours" in body
+            block = update(_MR_NOW + 1800, {}, a={"youtube": "error"})
+            assert (block["ready"], asked[-1]) == (1, [c]), "a known country never saves a config that fails the panel"
+            googleready.GEO_REFRESH = 1
+            update(_MR_NOW + 2700, {a: "US", c: "MX"})
+            assert asked[-1] == [a], "the oldest good answer is read again"
+            googleready.GEO_REFRESH = 0
+            assert update(_MR_NOW + 3600, {a: "US"}, ip="2.2.2.2")["ready"] == 1
+            assert asked[-1] == [a, c], "a new exit IP needs a new answer"
+        finally:
+            googleready.GEO_REFRESH = quota
+
+
 def test_zzz_gr_no_geo_phase_without_time_for_it() -> None:
     import tempfile
     called = []
@@ -17423,51 +17458,6 @@ def test_zzz_mr_probe_stops_after_two_equal_answers_and_forgives_one_failure() -
         "both steps run at the same time"
 
 
-def test_zzz_mr_a_reading_is_reused_until_it_is_old_or_the_exit_ip_is_new() -> None:
-    """سنجش: پس از ۳۲ ساعت کشورِ ۰ از ۳۵۳ و IPِ خروجِ ۰ از ۳۱۳ کانفیگ عوض شده بود."""
-    now, key = _MR_NOW, metaready.config_key
-    soft, hard = metaready.REGION_SOFT_SECONDS, metaready.REGION_HARD_SECONDS
-    assert 0 < soft < hard <= 24 * 3600, "never longer than what was measured"
-
-    def entry(age, ips=("1.1.1.1",)):
-        return {"cc": "US", "at": now - age, "ips": list(ips)}
-    ages = {"new": None, "fresh": 60, "old": soft + 60, "older": soft + 600, "expired": hard + 1,
-            "future": -5}
-    book = {key(n): entry(a) for n, a in ages.items() if a is not None}
-    book[key("moved")] = entry(60, ("2.2.2.2",))
-    book[key("unseen")] = entry(60, ())
-    links = ["fresh", "old", "new", "older", "expired", "moved", "future", "unseen"]
-    ips = {n: ["1.1.1.1"] for n in links}
-    assert metaready.plan_readings(links, ips, book, now) == [
-        "new", "expired", "moved", "future", "unseen", "older", "old"], \
-        "configs without a valid reading come first, then the oldest readings"
-    assert metaready.plan_readings(["fresh"], {"fresh": []}, book, now) == [], \
-        "no exit IP seen this round is no reason to read again"
-    assert key("vless://a@h:1?x=1#one") == key("vless://a@h:1?x=1#two") != key("vless://a@h:1?x=2#one"), \
-        "the display name changes every round, the config does not"
-
-
-def test_zzz_mr_a_damaged_book_is_an_empty_book() -> None:
-    import tempfile
-    with tempfile.TemporaryDirectory(prefix="mr_") as d:
-        path = os.path.join(d, "sub", metaready.BOOK_NAME)
-        good = {"cc": "US", "at": _MR_NOW - 60, "ips": []}
-        assert metaready.load_book(path) == {}
-        metaready.save_book(path, {"a": good, "b": dict(good, at=_MR_NOW - metaready.REGION_HARD_SECONDS - 1)},
-                            _MR_NOW)
-        assert metaready.load_book(path) == {"a": good}, "expired readings must not pile up"
-        for text in ("{not json", "[]", '{"entries": {"a": {"cc": "US", "at": 1, "ips": []}}}',
-                     json.dumps({"source": "https://other/", "entries": {"a": good}})):
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(text)
-            assert metaready.load_book(path) == {}, text
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump({"source": metaready.REGION_URL, "entries": {
-                "a": good, "b": 1, "c": {"cc": None, "at": 1, "ips": []}, "d": {"cc": "US"},
-                "e": dict(good, ips=[["1.2.3.4"]])}}, fh)
-        assert metaready.load_book(path) == {"a": good}
-
-
 def test_zzz_mr_only_muse_countries_are_published_and_unknown_is_left_out() -> None:
     import tempfile
     a, b, c = _GR_LINKS
@@ -17477,7 +17467,7 @@ def test_zzz_mr_only_muse_countries_are_published_and_unknown_is_left_out() -> N
         assert (block["status"], block["panel_ready"], block["ready"]) == ("published", 3, 1), block
         g = block["geo"]
         assert (g["kept_by_country"], g["dropped_unsupported_country"], g["dropped_unknown"],
-                g["not_read"]) == ({"US": 1}, {"RU": 1}, 1, {"fetch_failed": 1}), g
+                g["not_read"]) == ({"US": 1}, {"RU": 1}, {"fetch_failed": 1}, {"fetch_failed": 1}), g
         assert _mr_finish(root)["status"] == "published"
         mdir = os.path.join(root, "meta")
         assert sorted(os.listdir(mdir)) == ["clash.yaml", "configs.txt", "configs_base64.txt", "singbox.json"]
@@ -17513,20 +17503,27 @@ def test_zzz_mr_the_background_test_writes_only_in_its_own_folder() -> None:
 def test_zzz_mr_the_next_round_reads_only_what_it_does_not_know_yet() -> None:
     import tempfile
     a, b, c = _GR_LINKS
-    asked = []
-
-    def region(links, deadline, clock):
-        asked.append(list(links))
-        return _gr_geo({b: "RU", c: None} if len(asked) == 1 else {c: "JP"})(links, deadline, clock)
+    asked: list = []
+    quota = metaready.REGION_REFRESH
+    assert 0 < quota <= 100, "a slow background test would hold up the whole update"
     with tempfile.TemporaryDirectory(prefix="mr_") as root:
         _gr_tree(root)
-        ready = [_mr_test(root, region_fn=region, clock=lambda t=t: t)["ready"]
-                 for t in (_MR_NOW, _MR_NOW + 900, _MR_NOW + 1800)]
-        assert asked == [[a, b, c], [c]], "known answers, good or bad, are not asked again"
-        assert ready == [1, 2, 2], ready
-        assert _mr_test(root, region_fn=region, round_fn=_mr_all_ok(ip="8.8.8.8"),
-                        clock=lambda: _MR_NOW + 2700)["ready"] == 3 and asked[-1] == [a, b, c], \
-            "a new exit IP needs a new answer"
+        try:
+            metaready.REGION_REFRESH = 0
+            first = _mr_test(root, region_fn=_rb_reader({a: "US", b: "RU"}, asked))
+            again = [_mr_test(root, region_fn=_rb_reader({a: "US", b: "US", c: "JP"}, asked), clock=lambda t=t: t)
+                     for t in (_MR_NOW + 900, _MR_NOW + 1800)]
+            assert asked == [[a, b, c], [c]], "known answers, good or bad, are not asked again"
+            assert [r["ready"] for r in [first] + again] == [1, 2, 2]
+            metaready.REGION_REFRESH = 1
+            assert _mr_test(root, region_fn=_rb_reader({a: "US"}, asked),
+                            clock=lambda: _MR_NOW + 2700)["ready"] == 2 and asked[-1] == [a], "the oldest good answer"
+            metaready.REGION_REFRESH = 0
+            assert _mr_test(root, region_fn=_rb_reader({a: "US"}, asked), round_fn=_mr_all_ok(ip="8.8.8.8"),
+                            clock=lambda: _MR_NOW + 3600)["ready"] == 1 and asked[-1] == [a, c], \
+                "a new exit IP needs a new answer"
+        finally:
+            metaready.REGION_REFRESH = quota
 
 
 def test_zzz_mr_whatever_goes_wrong_nothing_is_published_and_the_reason_is_told() -> None:
@@ -17758,17 +17755,23 @@ def test_zzz_mr_workflow_start_step_returns_at_once_and_names_the_running_test()
             os.kill(pid, signal.SIGKILL)
 
 
-def test_zzz_mr_workflow_keeps_the_region_book_between_runs() -> None:
+def test_zzz_rb_workflow_keeps_both_books_between_runs() -> None:
     steps = _gr_workflow()["jobs"]["aggregate"]["steps"]
-    load, save = [next(s for s in steps if s["name"] == f"🗺️ {verb} Meta region readings")
-                  for verb in ("Restore", "Save")]
-    path = f"{metaready.WORK_DIR}/{metaready.BOOK_NAME}"
-    assert load["with"]["path"] == save["with"]["path"] == path, "only the book, never result.json or pid"
-    key = save["with"]["key"]
-    assert "github.run_id" in key and "github.run_attempt" in key, "cache keys can never be written twice"
-    assert key.startswith(load["with"]["restore-keys"].strip())
-    assert load["uses"].startswith("actions/cache/restore@") and save["uses"].startswith("actions/cache/save@")
-    assert path in save["if"], "no book, nothing to save"
+    ids = [s.get("id") for s in steps]
+    for tier, path, reads, settled in (
+            ("Google", googleready.BOOK_PATH, "google", "settle_google"),
+            ("Meta", f"{metaready.WORK_DIR}/{metaready.BOOK_NAME}", "meta_test", "settle_meta")):
+        at = {verb: next(i for i, s in enumerate(steps) if s["name"] == f"🗺️ {verb} {tier} region readings")
+              for verb in ("Restore", "Save")}
+        assert at["Restore"] < ids.index(reads) < ids.index(settled) < at["Save"], (tier, at)
+        load, save = steps[at["Restore"]], steps[at["Save"]]
+        assert load.get("continue-on-error") is save.get("continue-on-error") is True, tier
+        assert load["with"]["path"] == save["with"]["path"] == path, "only the book, never another working file"
+        key = save["with"]["key"]
+        assert "github.run_id" in key and "github.run_attempt" in key, "cache keys can never be written twice"
+        assert key.startswith(load["with"]["restore-keys"].strip()) and key.startswith(tier.lower())
+        assert load["uses"].startswith("actions/cache/restore@") and save["uses"].startswith("actions/cache/save@")
+        assert path in save["if"], "no book, nothing to save"
 
 
 def test_zzz_mr_workflow_publishes_and_classifies_meta_as_output() -> None:
@@ -17805,6 +17808,132 @@ def test_zzz_mr_job_summary_tells_the_state_of_both_service_tiers() -> None:
     out = show({"meta": dict(meta, stale=True, tested_at="T"), "meta_attempt": {"status": "failed", "reason": "why"}})
     assert "serving last-known-good (tested T) · this round: failed (why)" in out and "Google" not in out, out
     assert "Meta Ready — skipped (r)" in show({"meta": {"status": "skipped", "reason": "r"}})
+
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# دفترِ کشورها — `regionbook.py` (مشترکِ Google Ready و Meta Ready)
+# ══════════════════════════════════════════════════════════════════════════════
+
+import regionbook  # noqa: E402
+
+_RB_SOURCE = "https://who.example/"
+_RB_ALLOWED = frozenset({"US", "JP"})
+
+
+def _rb_reader(answers, asked):
+    """خواننده‌ای که پرسش‌ها را در `asked` نگه می‌دارد؛ کشورِ نبوده ⇒ خواندنِ ناموفق."""
+    def read(links, deadline_epoch, clock):
+        asked.append(list(links))
+        return {L: {"gl": answers.get(L), "why": "ok" if answers.get(L) else "fetch_failed", "tries": 1}
+                for L in links}
+    return read
+
+
+def _rb_resolve(root: str, links, answers, asked, *, now: float = _MR_NOW, ip: str = "1.1.1.1", refresh: int = 0):
+    """`resolve` بی شبکه: همهٔ کانفیگ‌ها در هر دو دور از `ip` بیرون رفته‌اند."""
+    return regionbook.resolve(
+        list(links), [{L: {"ip": ip} for L in links}] * 2, path=os.path.join(root, "deep", "book.json"),
+        source=_RB_SOURCE, allowed=_RB_ALLOWED, refresh=refresh, read=_rb_reader(answers, asked),
+        deadline_epoch=0.0, clock=lambda: now)
+
+
+def test_zzz_rb_a_reading_is_reused_until_it_expires_or_the_exit_ip_is_new() -> None:
+    now, key, limit = _MR_NOW, regionbook.config_key, regionbook.MAX_AGE_SECONDS
+    assert 0 < limit <= 24 * 3600, "never longer than what was measured"
+
+    def entry(age, cc="US", ips=("1.1.1.1",)):
+        return {"cc": cc, "at": now - age, "ips": list(ips)}
+    book = {key(n): e for n, e in {
+        "fresh": entry(60), "old": entry(limit - 60), "expired": entry(limit + 1), "future": entry(-5),
+        "moved": entry(60, ips=("2.2.2.2",)), "unseen": entry(60, ips=()),
+        "bad": entry(limit - 1, "RU"), "bad moved": entry(60, "RU", ("2.2.2.2",)),
+        "bad expired": entry(limit + 1, "RU")}.items()}
+    links = ["fresh", "old", "new", "expired", "moved", "future", "unseen", "bad", "bad moved", "bad expired"]
+    ips = {n: ["1.1.1.1"] for n in links}
+    missing = ["new", "expired", "moved", "future", "unseen", "bad expired"]
+    assert regionbook.plan(links, ips, book, _RB_ALLOWED, 0, now) == missing
+    assert regionbook.plan(links, ips, book, _RB_ALLOWED, 1, now) == missing + ["old"], "then the oldest good one"
+    assert regionbook.plan(links, ips, book, _RB_ALLOWED, 9, now) == missing + ["old", "fresh"], \
+        "a wrong country is not asked again before it expires"
+    assert regionbook.plan(["fresh"], {"fresh": []}, book, _RB_ALLOWED, 0, now) == [], \
+        "no exit IP seen this round is no reason to read again"
+    assert key("vless://a@h:1?x=1#one") == key("vless://a@h:1?x=1#two") != key("vless://a@h:1?x=2#one"), \
+        "the display name changes every round, the config does not"
+    rounds = [{"a": {"ip": "null"}}, {"a": {"ip": "3.3.3.3"}}, {"a": {}}, {}, {"a": {"ip": "1.1.1.1"}}]
+    assert regionbook.exit_ips("a", rounds) == ["1.1.1.1", "3.3.3.3"], "xray-knife writes null when it saw none"
+
+
+def test_zzz_rb_every_update_refreshes_a_fixed_share_and_new_configs_never_wait() -> None:
+    """بی سهمیه، همهٔ رأی‌های هم‌سن در یک دور تازه می‌شدند و همان یک دور دوباره کُند می‌شد."""
+    old, new = [f"old{i}" for i in range(500)], [f"new{i}" for i in range(400)]
+    book = {regionbook.config_key(L): {"cc": "US", "at": _MR_NOW - 5000 + i, "ips": []} for i, L in enumerate(old)}
+    todo = regionbook.plan(old + new, {}, book, _RB_ALLOWED, 120, _MR_NOW)
+    assert todo == new + old[:120], (len(todo), todo[:2], todo[-2:])
+    for tier, quota in (("google", googleready.GEO_REFRESH), ("meta", metaready.REGION_REFRESH)):
+        updates = regionbook.MAX_AGE_SECONDS / 900      # هر ۱۵ دقیقه یک دور
+        assert quota * updates >= 1.5 * 4000, f"{tier}: a list of today's size would expire before its turn"
+
+
+def test_zzz_rb_one_wrong_country_keeps_a_config_out_for_a_day() -> None:
+    """
+    سنجش: همان کانفیگ در یک نشست `PL RU PL` و نیم ساعت بعد `PL PL PL` داد (دو IPِ
+    خروجی). بی این قاعده، بختِ سه خواندنِ خوب آن را ساعت‌ها در فهرست نگه می‌داشت.
+    """
+    import tempfile
+    asked: list = []
+    with tempfile.TemporaryDirectory(prefix="rb_") as root:
+        assert _rb_resolve(root, ["x"], {"x": "RU"}, asked)[0] == []
+        for hours, ip in ((1, "1.1.1.1"), (12, "2.2.2.2"), (24, "1.1.1.1")):
+            ready, geo = _rb_resolve(root, ["x"], {"x": "US"}, asked, now=_MR_NOW + hours * 3600, ip=ip, refresh=9)
+            assert ready == [] and geo["dropped_unsupported_country"] == {"RU": 1}, (hours, geo)
+        assert asked == [["x"]]
+        assert _rb_resolve(root, ["x"], {"x": "US"}, asked, now=_MR_NOW + 86401)[0] == ["x"], "not for ever"
+        assert _rb_resolve(root, ["x"], {"x": "RU"}, asked, now=_MR_NOW + 90000, refresh=9)[0] == [], \
+            "a good answer never protects against a later bad one"
+
+
+def test_zzz_rb_a_failed_refresh_keeps_the_reading_until_it_expires() -> None:
+    import tempfile
+    asked: list = []
+    with tempfile.TemporaryDirectory(prefix="rb_") as root:
+        assert _rb_resolve(root, "abc", {"a": "US", "b": "RU"}, asked)[0] == ["a"]
+        ready, geo = _rb_resolve(root, "abcd", {"d": "JP"}, asked, now=_MR_NOW + 7200, refresh=9)
+        assert asked[-1] == ["c", "d", "a"] and ready == ["a", "d"], (asked, geo)
+        assert (geo["kept_by_country"], geo["dropped_unsupported_country"], geo["dropped_unknown"]) == (
+            {"JP": 1, "US": 1}, {"RU": 1}, {"fetch_failed": 1}), geo
+        assert (geo["read_now"], geo["not_read"], geo["oldest_reading_minutes"]) == (1, {"fetch_failed": 2}, 120), geo
+        ready, geo = _rb_resolve(root, "abc", {}, asked, now=_MR_NOW + regionbook.MAX_AGE_SECONDS + 1)
+        assert ready == [] and geo["dropped_unknown"] == {"fetch_failed": 3}, "an expired reading is no reading"
+
+
+def test_zzz_rb_a_damaged_book_is_an_empty_book_and_an_unwritable_one_costs_nothing() -> None:
+    import contextlib
+    import io
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="rb_") as d:
+        path = os.path.join(d, "sub", "regions.json")
+        good = {"cc": "US", "at": _MR_NOW - 60, "ips": []}
+        assert regionbook.load(path, _RB_SOURCE) == {}
+        regionbook.save(path, _RB_SOURCE,
+                        {"a": good, "b": dict(good, at=_MR_NOW - regionbook.MAX_AGE_SECONDS - 1)}, _MR_NOW)
+        assert regionbook.load(path, _RB_SOURCE) == {"a": good}, "expired readings must not pile up"
+        assert regionbook.load(path, "https://other/") == {}, "one service's answer says nothing about another"
+        for text in ("{not json", "[]", '{"entries": {"a": {"cc": "US", "at": 1, "ips": []}}}',
+                     json.dumps({"source": _RB_SOURCE, "entries": [good]})):
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            assert regionbook.load(path, _RB_SOURCE) == {}, text
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"source": _RB_SOURCE, "entries": {
+                "a": good, "b": 1, "c": dict(good, cc=None), "d": {"cc": "US"},
+                "e": dict(good, ips=[["1.2.3.4"]]), "f": dict(good, at="1"), "g": dict(good, ips=None)}}, fh)
+        assert regionbook.load(path, _RB_SOURCE) == {"a": good}
+        with open(os.path.join(d, "deep"), "w") as fh:       # یک فایل جای پوشهٔ دفتر
+            fh.write("in the way")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            assert _rb_resolve(d, "ab", {"a": "US"}, [])[0] == ["a"]
+        assert "could not be written" in err.getvalue()
 
 
 if __name__ == "__main__":

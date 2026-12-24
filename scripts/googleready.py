@@ -110,6 +110,10 @@ Gemini — دو آزمونِ جدا، هر دو پس از سنجش (۲۰۲۶-۱�
      فهرستِ کشورها از صفحهٔ رسمی (`support.google.com/gemini/answer/13575153`،
      ۲۴۲ نام) با CLDR به ۲۴۱ کد نگاشت شد («Mainland China (Workspace only)»
      عمداً بیرون است چون برای کاربرِ عادی نیست).
+     از ۲۰۲۶-۱۲-۲۴ کشور در هر دور دوباره پرسیده نمی‌شود: رأی‌ها در دفتری میانِ
+     اجراها می‌مانند (`regionbook.py`). خودِ خواندن همان است که بود، و پنلِ بالا
+     هم‌چنان در هر دور برای همه زنده سنجیده می‌شود. آن خطرِ باقی‌مانده هم کوچک‌تر شد:
+     یک خواندنِ «RU» کانفیگ را تا ۲۴ ساعت بیرون نگه می‌دارد، نه فقط همان دور.
 
 حدِ ادعا: این دو آزمون نشان می‌دهند گوگل این IP را نه مسدود کرده، نه به
 CAPTCHA فرستاده و نه در کشورِ ناپشتیبان می‌داند. استفادهٔ واقعی از Gemini
@@ -145,6 +149,7 @@ import converters  # noqa: E402
 import core  # noqa: E402
 import pipeline  # noqa: E402
 import realtest  # noqa: E402
+import regionbook  # noqa: E402
 import lkg  # noqa: E402
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -250,6 +255,12 @@ if GEO_READINGS < GEO_MIN_READABLE:
     GEO_READINGS = GEO_MIN_READABLE
 #: زمانی که پیش از آغازِ هر کار باید باقی مانده باشد (راه‌اندازی + خواندن‌ها).
 GEO_TASK_SECONDS = GEO_READY_TIMEOUT + GEO_FETCH_TIMEOUT * GEO_READINGS + 5
+
+#: دفترِ کشورها میانِ اجراها (cacheِ Actions؛ `regionbook.py`).
+BOOK_PATH = os.path.join(".cache", "googleready", "regions.json")
+#: در هر دور این تعداد از کهنه‌ترین رأی‌ها دوباره خوانده می‌شوند (حدودِ ۴۰ ثانیه)؛
+#: با ۳٬۲۰۰ کانفیگ یعنی همهٔ فهرست هر دو سه ساعت.
+GEO_REFRESH = int(os.environ.get("GR_GEO_REFRESH", "300"))
 
 
 def xk_label(url: str) -> str:
@@ -706,7 +717,8 @@ def _header(count: int, rounds: int) -> str:
         f"# generate_204 must answer exactly 204; Maven and Gemini must answer 2xx\n"
         f"# (Gemini answers 403 to blocked IPs and 404 to CAPTCHA-flagged ones).\n"
         f"# Gemini region: Google itself places the exit IP in a country where the\n"
-        f"# Gemini web app is offered (read from {GEO_URL}).\n"
+        f"# Gemini web app is offered (read from {GEO_URL}\n"
+        f"# through this same config within the last {regionbook.MAX_AGE_SECONDS // 3600} hours).\n"
         f"# limits: measured from the CI runner at test time. This does NOT\n"
         f"# promise every Google service, sign-in, account eligibility, or video\n"
         f"# playback.\n")
@@ -917,35 +929,14 @@ def run(out_dir: str, *,
     if deadline_epoch and deadline_epoch - clock() < GEO_TASK_SECONDS + WRITE_RESERVE_SECONDS:
         block["ready"] = 0
         return finish("skipped", "time budget: no room left for the Gemini region check")
-    t = clock()
     try:
-        geo = geo_fn(verdict["ready"], deadline_epoch, clock)
+        ready, block["geo"] = regionbook.resolve(
+            verdict["ready"], results, path=os.path.join(out_dir, BOOK_PATH), source=GEO_URL,
+            allowed=GEMINI_COUNTRIES, refresh=GEO_REFRESH, read=geo_fn,
+            deadline_epoch=deadline_epoch, clock=clock)
     except Exception as exc:  # noqa: BLE001
         block["ready"] = 0
         return finish("failed", f"geo phase: {type(exc).__name__}: {str(exc)[:300]}")
-    ready: List[str] = []
-    unsupported: Dict[str, int] = {}
-    unknown_geo: Dict[str, int] = {}
-    kept_countries: Dict[str, int] = {}
-    for link in verdict["ready"]:
-        entry = geo.get(link) or {}
-        gl = entry.get("gl")
-        if gl is None:
-            why = str(entry.get("why") or "missing")
-            unknown_geo[why] = unknown_geo.get(why, 0) + 1
-        elif gl in GEMINI_COUNTRIES:
-            ready.append(link)
-            kept_countries[gl] = kept_countries.get(gl, 0) + 1
-        else:
-            unsupported[gl] = unsupported.get(gl, 0) + 1
-    block["geo"] = {
-        "source": GEO_URL,
-        "kept_by_country": dict(sorted(kept_countries.items(), key=lambda kv: (-kv[1], kv[0]))),
-        "dropped_unsupported_country": dict(sorted(unsupported.items(), key=lambda kv: (-kv[1], kv[0]))),
-        "dropped_unknown": unknown_geo,
-        "retried": sum(1 for v in geo.values() if (v or {}).get("tries", 0) > 1),
-        "seconds": round(clock() - t, 2),
-    }
     block["ready"] = len(ready)
     judged = block["judged"]
     block["ready_pct_of_judged"] = round(100.0 * block["ready"] / judged, 2) if judged else 0.0
@@ -974,7 +965,8 @@ def _main(argv: Sequence[str]) -> int:
                                          "fail", "unknown", "per_round_seconds", "seconds")}
     geo = block.get("geo") or {}
     summary["geo"] = {k: geo.get(k) for k in ("dropped_unsupported_country", "dropped_unknown",
-                                              "retried", "seconds")}
+                                              "read_now", "not_read", "retried",
+                                              "oldest_reading_minutes", "seconds")}
     print(json.dumps(summary, ensure_ascii=False))
     return 1 if block["status"] == "failed" else 0
 

@@ -34,14 +34,13 @@
    از دست دادند، ولی دو خواندنِ موفق هرگز اختلاف نداشتند (۰ از ۵۱۰). خواندن از
    دو رانرِ جدا هم یکی بود: ۰ اختلاف در ۱٬۷۴۴ کانفیگ.
 
-۵) **دفترِ رأی‌ها.** خواندنِ کشورِ همه در هر دور حدودِ ۵۸۰ ثانیه می‌خواست و بیهوده
-   بود: ۳۲ ساعت بعد، کشورِ ۰ از ۳۵۳ و IPِ خروجِ ۰ از ۳۱۳ کانفیگ عوض شده بود. پس رأی
-   تا ۲۴ ساعت می‌ماند و از ۱۲ ساعت به بعد تازه می‌شود؛ IPِ خروجِ تازه همان لحظه
-   باطلش می‌کند. فهرست پس از راه‌اندازی (یا گم‌شدنِ cache) طیِ دو سه دور پر می‌شود؛
-   تندترین‌ها جلوترند.
+۵) **دفترِ کشورها** (`regionbook.py`، مشترک با گوگل). خواندنِ کشورِ همه در هر دور
+   حدودِ ۵۸۰ ثانیه می‌خواست و بیهوده بود: ۳۲ ساعت بعد، کشورِ ۰ از ۳۵۳ کانفیگ عوض شده
+   بود. فهرست پس از راه‌اندازی (یا گم‌شدنِ cache) طیِ دو سه دور پر می‌شود؛ تندترین‌ها
+   جلوترند.
 
-۶) **کنارِ گامِ گوگل، نه پس از آن.** هر دور ۹۰۰ ثانیه وقت دارد و گامِ گوگل بیشترِ آن
-   را می‌گیرد. `test` در پس‌زمینه با کمترین اولویت اجرا می‌شود و فقط در
+۶) **کنارِ گامِ گوگل، نه پس از آن.** هر دور ۹۰۰ ثانیه وقت دارد و دو لایه پشتِ‌سرِ‌هم
+   در آن جا نمی‌شوند. `test` در پس‌زمینه با کمترین اولویت اجرا می‌شود و فقط در
    `.cache/metaready` می‌نویسد؛ `finish` پس از گوگل منتشر می‌کند. اثرش بر گامِ
    گوگل سنجیده شد (کامنتِ گامِ `meta_test` در aggregate.yml).
 
@@ -54,7 +53,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
-import hashlib
 import json
 import os
 import re
@@ -69,6 +67,7 @@ import core  # noqa: E402
 import googleready as gr  # noqa: E402
 import lkg  # noqa: E402
 import realtest  # noqa: E402
+import regionbook  # noqa: E402
 
 # ──────────────────────────────────────────────────────────────────────────────
 # ثابت‌ها
@@ -127,12 +126,10 @@ REGION_RETRY_WORKERS = int(os.environ.get("MR_REGION_RETRY_WORKERS", "4"))
 #: جدا از درگاه‌های گوگل (۲۳۰۰۰ به بعد)، چون دو گام هم‌زمان اجرا می‌شوند.
 REGION_PORT_BASE = int(os.environ.get("MR_REGION_PORT_BASE", "24000"))
 
-#: رأیِ کشور چند دور به کار می‌رود. سنجش (۲۰۲۶-۱۲-۲۲/۲۳): از ۳۵۳ کانفیگی که ۳۲
-#: ساعت بعد دوباره خوانده شد، کشورِ **هیچ‌کدام** عوض نشده بود؛ IPِ خروج هم صفر از
-#: ۳۱۳. کهنه‌تر از SOFT ⇒ اگر وقت بود دوباره خوانده می‌شود؛ کهنه‌تر از HARD یا IPِ
-#: خروجِ تازه ⇒ دیگر معتبر نیست.
-REGION_SOFT_SECONDS = 12 * 3600
-REGION_HARD_SECONDS = 24 * 3600
+#: در هر دور این تعداد از کهنه‌ترین رأی‌ها دوباره خوانده می‌شوند (حدودِ ۲۰ ثانیه)؛ با
+#: ۳٬۵۰۰ کانفیگ یعنی هر کدام حدودِ دو بار در روز. کم است، چون این آزمون بلندترین
+#: بخشِ پس از آبشار است و هر ثانیه‌اش به طولِ همهٔ دور افزوده می‌شود.
+REGION_REFRESH = int(os.environ.get("MR_REGION_REFRESH", "75"))
 
 #: پوشهٔ کارِ گامِ پس‌زمینه. تا `finish` هیچ فایلِ خروجی دست نمی‌خورد.
 WORK_DIR = os.path.join(".cache", "metaready")
@@ -171,63 +168,6 @@ def read_regions(links: Sequence[str], deadline_epoch: float,
     return gr.geo_phase(links, deadline_epoch=deadline_epoch, clock=clock, probe=probe,
                         workers=REGION_WORKERS, retry_workers=REGION_RETRY_WORKERS,
                         port_base=REGION_PORT_BASE)
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# دفترِ رأی‌ها، میانِ دورها
-# ──────────────────────────────────────────────────────────────────────────────
-
-def config_key(link: str) -> str:
-    """کلیدِ یک کانفیگ در دفتر: خودِ لینک بی نامِ نمایشی‌اش."""
-    return hashlib.sha256(link.split("#", 1)[0].encode("utf-8")).hexdigest()[:20]
-
-
-def load_book(path: str) -> Dict[str, Dict[str, Any]]:
-    """دفتر، یا دفترِ تهی اگر نبود یا خراب بود (آن‌وقت همه از نو خوانده می‌شوند)."""
-    doc = gr._load_json(path) if os.path.isfile(path) else None
-    entries = (doc or {}).get("entries")
-    if (doc or {}).get("source") != REGION_URL or not isinstance(entries, dict):
-        return {}
-    return {k: e for k, e in entries.items()
-            if isinstance(e, dict) and isinstance(e.get("cc"), str)
-            and isinstance(e.get("at"), (int, float)) and isinstance(e.get("ips"), list)
-            and all(isinstance(ip, str) for ip in e["ips"])}
-
-
-def save_book(path: str, book: Dict[str, Dict[str, Any]], now: float) -> None:
-    live = {k: e for k, e in book.items() if now - e["at"] <= REGION_HARD_SECONDS}
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    gr._dump_json(path, {"source": REGION_URL, "entries": live})
-
-
-def exit_ips(link: str, rounds: Sequence[Dict[str, Dict[str, str]]]) -> List[str]:
-    """IPهای خروجی که `--rip` در دورهای همین اجرا برای این کانفیگ دید."""
-    seen = {(r.get(link) or {}).get("ip") or "" for r in rounds}
-    return sorted(ip for ip in seen if ip and ip != realtest.NULL_TOKEN)
-
-
-def usable(entry: Optional[Dict[str, Any]], ips: Sequence[str], now: float) -> bool:
-    """رأیِ دفتر هنوز معتبر است؟ (نه کهنه، و نه IPِ خروجیِ تازه‌ای در کار)."""
-    return (entry is not None and 0 <= now - entry["at"] <= REGION_HARD_SECONDS
-            and set(ips) <= set(entry["ips"]))
-
-
-def plan_readings(links: Sequence[str], ips: Dict[str, List[str]],
-                  book: Dict[str, Dict[str, Any]], now: float) -> List[str]:
-    """
-    چه کانفیگ‌هایی این دور خوانده شوند: نخست آن‌ها که رأیِ معتبر ندارند (به
-    ترتیبِ `verified/`، یعنی تندترها جلوتر)، سپس رأی‌های کهنه‌تر از SOFT، از
-    کهنه‌ترین.
-    """
-    missing: List[str] = []
-    old: List[Tuple[float, str]] = []
-    for link in links:
-        entry = book.get(config_key(link))
-        if not usable(entry, ips.get(link, []), now):
-            missing.append(link)
-        elif now - entry["at"] > REGION_SOFT_SECONDS:
-            old.append((entry["at"], link))
-    return missing + [link for _, link in sorted(old)]
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -362,51 +302,13 @@ def test(out_dir: str, work_dir: str, *,
         return done("empty", "no config passed every endpoint in every round")
 
     # ── ۲) کشورِ دیدِ Meta: از دفتر، و خواندنِ تازه برای بقیه ──
-    t = clock()
-    book_path = os.path.join(work_dir, BOOK_NAME)
-    book = load_book(book_path)
-    ips = {link: exit_ips(link, results) for link in reachable}
-    todo = plan_readings(reachable, ips, book, t)
     try:
-        fresh = region_fn(todo, deadline_epoch, clock) if todo else {}
+        ready, block["geo"] = regionbook.resolve(
+            reachable, results, path=os.path.join(work_dir, BOOK_NAME), source=REGION_URL,
+            allowed=MUSE_COUNTRIES, refresh=REGION_REFRESH, read=region_fn,
+            deadline_epoch=deadline_epoch, clock=clock)
     except Exception as exc:  # noqa: BLE001
         return done("failed", f"region phase: {type(exc).__name__}: {str(exc)[:300]}")
-    not_read: Dict[str, int] = {}
-    for link, got in fresh.items():
-        if got.get("gl"):
-            book[config_key(link)] = {"cc": got["gl"], "at": int(clock()), "ips": ips[link]}
-        else:
-            why = str(got.get("why") or "missing")
-            not_read[why] = not_read.get(why, 0) + 1
-
-    ready: List[str] = []
-    kept: Dict[str, int] = {}
-    dropped: Dict[str, int] = {}
-    unknown = 0
-    now = clock()
-    for link in reachable:
-        entry = book.get(config_key(link))
-        if not usable(entry, ips[link], now):
-            unknown += 1                      # نامعلوم ⇒ منتشر نمی‌شود (سمتِ امن)
-        elif entry["cc"] in MUSE_COUNTRIES:
-            ready.append(link)
-            kept[entry["cc"]] = kept.get(entry["cc"], 0) + 1
-        else:
-            dropped[entry["cc"]] = dropped.get(entry["cc"], 0) + 1
-    save_book(book_path, book, now)
-
-    def ranked(d: Dict[str, int]) -> Dict[str, int]:
-        return dict(sorted(d.items(), key=lambda kv: (-kv[1], kv[0])))
-
-    block["geo"] = {
-        "source": REGION_URL,
-        "kept_by_country": ranked(kept),
-        "dropped_unsupported_country": ranked(dropped),
-        "dropped_unknown": unknown,
-        "read_now": len(todo) - sum(not_read.values()),
-        "not_read": ranked(not_read),
-        "seconds": round(clock() - t, 2),
-    }
     if block["judged"]:
         block["ready_pct_of_judged"] = round(100.0 * len(ready) / block["judged"], 2)
     if not ready:
@@ -428,7 +330,7 @@ def _header(count: int, rounds: int, tested_epoch: float) -> str:
         f"# proxied request succeeded to each of: {services}.\n"
         f"# Muse region: Meta itself places the exit IP in one of the\n"
         f"# {len(MUSE_COUNTRIES)} countries where Muse is offered (ipCountry on {REGION_URL},\n"
-        f"# read through this same config within the last {REGION_HARD_SECONDS // 3600} hours).\n"
+        f"# read through this same config within the last {regionbook.MAX_AGE_SECONDS // 3600} hours).\n"
         f"# limits: measured from the CI runner at test time. This does NOT\n"
         f"# promise sign-in, messages or video. Muse is for adults (18+), and\n"
         f"# Meta may also look at the country of your account.\n")

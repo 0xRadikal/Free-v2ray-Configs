@@ -1021,18 +1021,19 @@ jobs:
 
       # ── Meta Ready: Muse و سرویس‌های Meta، هم‌زمان با گامِ گوگل ─────────────
       #
-      # چرا در پس‌زمینه و نه پس از گوگل: گامِ گوگل خودش ۵۷۴ تا ۶۸۱ ثانیه از
-      # فاصلهٔ ۹۰۰ ثانیه‌ایِ دو به‌روزرسانی را می‌گیرد (۸ اجرای ۲۰۲۶-۱۲-۲۳) و یک گامِ
-      # سریالیِ دیگر هر دور را دقیقه‌ها عقب می‌انداخت. آزمون با کمترین اولویتِ CPU
-      # (`nice -n 19`) اجرا می‌شود. سنجش روی خودِ رانر (۴ کار، ۳٬۷۷۰ کانفیگ، دفترِ
-      # تهی یعنی سنگین‌ترین حالت): گامِ گوگل تنها ۶۲۷ و ۶۳۱ ثانیه با ۳٬۰۸۵ و ۳٬۱۵۰
-      # کانفیگِ آماده؛ با این آزمون در کنارش ۶۱۹ و ۶۷۳ ثانیه با ۳٬۰۸۸ و ۳٬۱۴۵.
+      # چرا در پس‌زمینه و نه پس از گوگل: هر لایه دو دورِ پنل روی همهٔ `verified/` دارد.
+      # در یک دورِ عادی (۲۰۲۶-۱۲-۲۳) گوگل ۳۱۵ و Meta ۳۴۲ ثانیه گرفت؛ پشتِ‌سرِ‌هم، با
+      # ۳۳۳ ثانیهٔ پیش از آن‌ها، از فاصلهٔ ۹۰۰ ثانیه‌ایِ دو به‌روزرسانی بیرون می‌زد.
+      # آزمون با کمترین اولویتِ CPU (`nice -n 19`) اجرا می‌شود. سنجشِ اثرش روی خودِ
+      # رانر (۴ کار، ۳٬۷۷۰ کانفیگ، دفترهای تهی یعنی سنگین‌ترین حالت): گامِ گوگل تنها
+      # ۶۲۷ و ۶۳۱ ثانیه با ۳٬۰۸۵ و ۳٬۱۵۰ کانفیگِ آماده؛ با این آزمون در کنارش ۶۱۹ و
+      # ۶۷۳ ثانیه با ۳٬۰۸۸ و ۳٬۱۴۵.
       # تنها در `.cache/metaready` می‌نویسد؛ `meta/`، index.json و health.json را
       # گامِ `meta` پس از settleِ گوگل می‌نویسد، پس هرگز دو نویسندهٔ هم‌زمان نیست.
       #
-      # رأیِ کشورِ هر کانفیگ میانِ اجراها در cacheِ Actions می‌ماند (چرا و تا کِی:
-      # docstringِ `scripts/metaready.py`). نبودِ آن فقط یعنی فهرستِ کوتاه‌تر در
-      # همان چند دور، نه فهرستِ نادرست.
+      # هر دو لایه کشورِ خوانده‌شدهٔ کانفیگ‌ها را میانِ اجراها در cacheِ Actions نگه
+      # می‌دارند (چرا و تا کِی: docstringِ `scripts/regionbook.py`). نبودِ cache فقط
+      # یعنی گامِ گوگل یک بار کُند است و `meta/` چند دور کوتاه‌تر؛ نه فهرستِ نادرست.
       - name: 🗺️ Restore Meta region readings
         if: steps.gate.outputs.should_run == 'true'
         continue-on-error: true
@@ -1063,6 +1064,16 @@ jobs:
           # همین‌جا، نه درونِ آزمون: اگر گامِ گوگل فوراً تمام شود (آبشارِ ناموفق)،
           # `finish` پیش از بالا آمدنِ پایتون می‌رسد و باید بداند آزمونی در راه است.
           echo "$!" > .cache/metaready/pid
+
+      - name: 🗺️ Restore Google region readings
+        if: steps.gate.outputs.should_run == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/googleready/regions.json
+          key: google-regions-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            google-regions-
 
       # ── Google Ready: آزمونِ واقعیِ سرویس‌های گوگل روی `verified/`ِ همین دور ──
       #
@@ -1114,6 +1125,14 @@ jobs:
               mv .cache/lkg/google/files/google google
             fi
           }
+
+      - name: 🗺️ Save Google region readings
+        if: steps.gate.outputs.should_run == 'true' && hashFiles('.cache/googleready/regions.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/googleready/regions.json
+          key: google-regions-${{ github.run_id }}-${{ github.run_attempt }}
 
       # ── Meta Ready: انتشارِ نتیجهٔ آزمونِ پس‌زمینه ─────────────────────────────
       - name: 🔵 Meta Ready (real proxied requests to Muse and Meta services)
