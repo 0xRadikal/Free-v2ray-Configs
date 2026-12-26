@@ -10,14 +10,42 @@ allow-lan: false
 mode: rule
 log-level: info
 proxies:
-- name: "RO \U0001F1F7\U0001F1F4 | @Raydikalx | 63E6FA"
-  server: 149.102.239.195
-  port: 19999
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E6DED9"
+  server: 82.38.31.35
+  port: 8080
   type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  cipher: chacha20-ietf-poly1305
+  password: oZIoA69Q8yhcQV8ka3Pa3A
   udp: true
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 5D90F1"
+- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | BA5E42"
+  server: 23.162.200.198
+  port: 18000
+  type: vmess
+  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
+  alterId: 0
+  cipher: auto
+  udp: true
+  tls: false
+  servername: 23.162.200.198
+  network: tcp
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 7B08BC"
+  server: 84.17.41.2
+  port: 18000
+  type: vmess
+  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
+  alterId: 0
+  cipher: auto
+  udp: true
+  tls: false
+  network: tcp
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6FB549"
+  server: 82.38.31.208
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 157557"
   server: 172.67.190.164
   port: 443
   type: vmess
@@ -32,156 +60,23 @@ proxies:
     path: /hls/cctv5phd.m3u8
     headers:
       Host: guanwang.awsno.com
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E6DED9"
-  server: 82.38.31.35
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: oZIoA69Q8yhcQV8ka3Pa3A
-  udp: true
-- name: "SE \U0001F1F8\U0001F1EA | @Raydikalx | 24A9A4"
-  server: aws11-9f19.ir-learn.com
-  port: 443
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 10AA24"
+  server: 85.31.150.89
+  port: 25812
   type: vless
-  uuid: 59e7dd31-ef37-4f8c-a7cc-9467d83bbb11
+  uuid: 1e8ba274-ed2a-4374-bab9-e0f4372af9a7
   udp: true
   tls: true
-  servername: aws11-9f19.ir-learn.com
+  servername: nl.jetstoreapp.ru
+  reality-opts:
+    public-key: -ypRPm3XEGWcCzmwwHPQw6t12r7G5XrbVEXEfuvfmlI
+    short-id: 68bad1b7b2144e9d
   client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=fis8zcra0fnu0urb8glrwyc3iy497t988kmwb88priskyc78jdoenk6vym2duk1e
-    headers:
-      Host: aws11-9f19.ir-learn.com
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 17785B"
-  server: guanwang.awsno.com
-  port: 443
-  type: vmess
-  uuid: 6a89a215-22bf-4bd7-9642-b95b2e09583a
-  alterId: 0
-  cipher: auto
-  udp: true
-  tls: true
-  servername: guanwang.awsno.com
-  network: ws
-  ws-opts:
-    path: /hls/cctv5phd.m3u8
-    headers:
-      Host: guanwang.awsno.com
-- name: "GB \U0001F1EC\U0001F1E7 | @Raydikalx | E79C80"
-  server: aws4873-91dd.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 50dbb011-4bed-4354-b657-eb464aea0a05
-  udp: true
-  tls: true
-  servername: aws4873-91dd.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=qsjvsuzh7tr36o8vl73a4fd8s5el137j6j78n5e04ii7rkfuzq68npefs7w12gzx
-    headers:
-      Host: aws4873-91dd.ir-learn.com
-- name: "IE \U0001F1EE\U0001F1EA | @Raydikalx | 1FB2B9"
-  server: aws50-3e74.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 23edfcca-b804-4fbf-a284-f54ca645192c
-  udp: true
-  tls: true
-  servername: aws50-3e74.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=pk3lsvv98szjmzteqek4smpkdb6eghc3t74daurnxvxymmwud6aktlnsaictobai
-    headers:
-      Host: aws50-3e74.ir-learn.com
-- name: "GB \U0001F1EC\U0001F1E7 | @Raydikalx | C2F3AF"
-  server: aws49-1d3e.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 576e7234-470e-4fef-b094-6d1ddad49d35
-  udp: true
-  tls: true
-  servername: aws49-1d3e.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=a6v18wfw23q4e7e60juzjt2nhfqre1mh0ak05aw5egfkeezk1p598t4orqyylbyo
-    headers:
-      Host: aws49-1d3e.ir-learn.com
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 372CA7"
-  server: 77.112.179.209
-  port: 443
-  type: vless
-  uuid: a3a26b69-84b3-4355-af99-64962794f5e3
-  udp: true
-  tls: true
-  servername: aws25-1c33.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=k8cw23t17jcly5pszjw7f1uf073k8cvpihnbfbxftsvaludehjobffxeuqnebd9s
-    headers:
-      Host: aws25-1c33.ir-learn.com
-- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 371439"
-  server: aws21-d83b.ir-learn.com
-  port: 443
-  type: vless
-  uuid: f08dd7d5-13d4-4bfa-9796-248feb4d1796
-  udp: true
-  tls: true
-  servername: aws21-d83b.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2
-    headers:
-      Host: aws21-d83b.ir-learn.com
-- name: "IE \U0001F1EE\U0001F1EA | @Raydikalx | D78864"
-  server: aws14-9484.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 50a6b5fc-c9f5-47f3-a419-d5f130afc5d9
-  udp: true
-  tls: true
-  servername: aws14-9484.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=y9vfh21uzkfvkfxtlfcss1mluazir9oayifp75107obquqkjrtf9zgz3m4h97dji
-    headers:
-      Host: aws14-9484.ir-learn.com
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 879454"
-  server: 54.148.89.32
-  port: 443
-  type: vless
-  uuid: 535dc4e2-6a46-423e-9dd8-256fbd31d1c6
-  udp: true
-  tls: true
-  servername: aws27-a0b2.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=qy790m4udxr3zizd2jr4b3wit3n2cvwa7oqpyvn4a43sojmxeggxy1s1m0x1si60
-    headers:
-      Host: aws27-a0b2.ir-learn.com
-- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | A27592"
-  server: aws12-4383.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 117a1ac9-67ed-4857-afe0-b71e36df2e1c
-  udp: true
-  tls: true
-  servername: aws12-4383.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=sw7wa5hd23h6tpdg5zyyjhz29te2p1kubcufs7bati9w26sxmad21onibouzqu39
-    headers:
-      Host: aws12-4383.ir-learn.com
-- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 32C65E"
-  server: 149.88.23.202
+  network: grpc
+  grpc-opts:
+    grpc-service-name: ef908d70dd07
+- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 759412"
+  server: 134.195.196.211
   port: 18000
   type: vmess
   uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
@@ -189,122 +84,22 @@ proxies:
   cipher: auto
   udp: true
   tls: false
-  servername: 149.88.23.202
+  servername: avgobeat.org
   network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 177435"
-  server: aws26-31bb.ir-learn.com
+- name: "KZ \U0001F1F0\U0001F1FF | @Raydikalx | 00D4A9"
+  server: 2.27.130.64
   port: 443
   type: vless
-  uuid: 61d7b154-0477-475c-9a3c-bb5947ffad55
+  uuid: 2a33b816-991a-4a10-8dd4-d570758dc484
   udp: true
   tls: true
-  servername: aws26-31bb.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=liodfjh5z6sct8q5vtfstmyphcbpugn4luykgiyf4c9sah378e4egolt19xu3o5g
-    headers:
-      Host: aws26-31bb.ir-learn.com
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 5F0414"
-  server: aws17-c3e7.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 2785c8cb-a8c9-4233-a59f-ce43cf9b3a91
-  udp: true
-  tls: true
-  servername: aws17-c3e7.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=t2pbubf3irftgbja1x7eh2o9i52nh6mi8z19uoz5p4jo5423x8550yywrdf3yove
-    headers:
-      Host: aws17-c3e7.ir-learn.com
-- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 70DCF4"
-  server: aws48-a255.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 96ef3729-5154-4be4-a050-92e7f1d7088e
-  udp: true
-  tls: true
-  servername: aws48-a255.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=r8324wmvfdr2r5jzl5sd0dhxwu19h6dlpdw3xztiay6crnxjsblm2wo6bhhryulu
-    headers:
-      Host: aws48-a255.ir-learn.com
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | EB9975"
-  server: aws52-f20e.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 2818bf9f-edde-4fe2-aeb0-dd76ab33abb5
-  udp: true
-  tls: true
-  servername: aws52-f20e.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=ia27a37ly3zhw4mimwjrbihd380fq704xnto3kdu6g4xk1d4gm5fe8e82k41me1q
-    headers:
-      Host: aws52-f20e.ir-learn.com
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 460E1C"
-  server: aws36-dec3.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 9015c509-fcfe-46b9-b417-cebac4a0273b
-  udp: true
-  tls: true
-  servername: aws36-dec3.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=ai6vmhp33s654tgkqkt6iswsb1v3p4my2ootmzy8tpuo7wuxc5j18t30a5aldjud
-    headers:
-      Host: aws36-dec3.ir-learn.com
-- name: "KR \U0001F1F0\U0001F1F7 | @Raydikalx | BA5CE0"
-  server: ip.sb
-  port: 2083
-  type: vless
-  uuid: 831e9803-ff89-4a97-8eb4-9dca8b534c02
-  udp: true
-  tls: true
-  encryption: mlkem768x25519plus.native.0rtt.Ej6qiVXuHk3zJ8TYzROpyIPQbFMAL94-aS7wleMmYnY
-  servername: rnus1.466688.xyz
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /secure-xhttp?https://t.me/QiangLieTuiJian
-    host: rnus1.466688.xyz
-    mode: packet-up
-- name: "KR \U0001F1F0\U0001F1F7 | @Raydikalx | 5CFBA3"
-  server: time.is
-  port: 2083
-  type: vless
-  uuid: 831e9803-ff89-4a97-8eb4-9dca8b534c02
-  udp: true
-  tls: true
-  encryption: mlkem768x25519plus.native.0rtt.Ej6qiVXuHk3zJ8TYzROpyIPQbFMAL94-aS7wleMmYnY
-  servername: rnus1.466688.xyz
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /secure-xhttp?https://t.me/QiangLieTuiJian
-    host: rnus1.466688.xyz
-    mode: packet-up
-- name: "SE \U0001F1F8\U0001F1EA | @Raydikalx | F7713B"
-  server: aws29-7363.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 83c0cc10-b3d8-4480-9800-4de3cdffa8fa
-  udp: true
-  tls: true
-  servername: aws29-7363.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=a9sfbeve1qauyw5o24ckz57l5yfy7g37fgtyhmr416m7jpuk7154e8759o01elo4
-    headers:
-      Host: aws29-7363.ir-learn.com
+  flow: xtls-rprx-vision
+  servername: kz.pink-service.ru
+  reality-opts:
+    public-key: 2fgsbEAn-ALVpjnE4ZTPrzaZY70vVplYwldCnslInE0
+    short-id: 86b80f1e713a33ad
+  client-fingerprint: firefox
+  network: tcp
 - name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | C86ABA"
   server: 173.244.56.6
   port: 443
@@ -312,75 +107,142 @@ proxies:
   cipher: aes-128-gcm
   password: shadowsocks
   udp: true
-- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 082DC8"
-  server: aws30-0e86.ir-learn.com
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 931ADD"
+  server: 109.66.98.47
   port: 443
   type: vless
-  uuid: e1332474-ccd2-4d25-a847-a9f5a8ee9b15
+  uuid: cda0862a-0f87-4be9-8ed8-1d0c9e382839
   udp: true
   tls: true
-  servername: aws30-0e86.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=0vfolshpw45gh4kzp3y6ptrtvy6bbc8lpt7u1ougrib4t6iu7psrl2qv5kmvfa62
-    headers:
-      Host: aws30-0e86.ir-learn.com
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8CF06B"
-  server: aws16-beee.ir-learn.com
-  port: 443
-  type: vless
-  uuid: fd609c20-40c8-4ac8-a294-28f8a40bc6ad
+  servername: 76574ct.nl8.h1clayd.click
+  reality-opts:
+    public-key: 9zW5lTDbs9svY-lzlPp-pq0j2Sr6g031SY0E-3xSHDc
+    short-id: 2ca59bdc5121f921
+  client-fingerprint: safari
+  network: tcp
+- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 004741"
+  server: 51.222.200.165
+  port: 5000
+  type: ss
+  cipher: aes-256-gcm
+  password: Y6R9pAtvxxzmGC
   udp: true
-  tls: true
-  servername: aws16-beee.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=j5y3isv065cz6h8lyfhtqk5dsfianl9dilnlatetn8bx1mre0tahl7gc6z3zszve
-    headers:
-      Host: aws16-beee.ir-learn.com
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 553E63"
-  server: usir.vgs.net.tr
-  port: 443
-  type: vless
-  uuid: b9e92e24-c983-4e6d-9b9f-f36fc8d29ee7
+- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 1BCF09"
+  server: sg.sth-outline.giize.com
+  port: 1081
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: tH22Oz05qY9EBrezezABIA
   udp: true
-  tls: true
-  encryption: mlkem768x25519plus.native.0rtt.LwKhz4TCnv9sz8Rwkf8MP7dn9SQVb7MYNIWF9QcCsAc
-  servername: digikala.vgs.net.tr
-  client-fingerprint: firefox
-  network: xhttp
-  xhttp-opts:
-    path: /requestdatasources
-    host: usir.vgs.net.tr
-    mode: auto
-    x-padding-bytes: 100-1000
-- name: "IT \U0001F1EE\U0001F1F9 | @Raydikalx | AA35E9"
-  server: 31.77.201.147
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | C81E7D"
+  server: 82.38.31.207
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 8C145E"
+  server: 82.38.31.200
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BF2C3F"
+  server: 82.38.31.214
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 169112"
+  server: 82.38.31.220
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D0A757"
+  server: 82.38.31.210
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | F40693"
+  server: 82.38.31.206
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 0B1A41"
+  server: 178.156.219.48
   port: 443
   type: vless
-  uuid: fbd09cea-2ca6-43cf-86dd-34ccc647df62
+  uuid: 5f2ddd7c-c7d5-4e57-8954-0c2170b7e390
   udp: true
   tls: true
   flow: xtls-rprx-vision
-  servername: mamital.shhgang.top
+  servername: us.crunch-crunch.com
   reality-opts:
-    public-key: ex2I8zsRnarti08xYzBXErNhWz-GZ0JlJvF_P9yL83w
-    short-id: f83f69fa415275a5
+    public-key: djTtGqd0XWqtt_WHukU7BTPQSn9o7gIpAosAxMy8tUo
+    short-id: ea1058117be12087
   client-fingerprint: firefox
   network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 178DEC"
-  server: 84.17.41.2
-  port: 18000
-  type: vmess
-  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
-  alterId: 0
-  cipher: auto
+- name: "FI \U0001F1EB\U0001F1EE | @Raydikalx | 35EF9D"
+  server: s.vnexjet.ir
+  port: 2443
+  type: vless
+  uuid: VnexVpn
   udp: true
-  tls: false
-  servername: jiangjc.pages.dev
-  network: tcp
+  tls: true
+  servername: addons.mozilla.org
+  reality-opts:
+    public-key: -6KdZ8kMZQHdIyQ9pkfILmlj0LnKz4CZ7KGDGiuDKXQ
+    short-id: e0146171d44f96b4
+  client-fingerprint: chrome
+  network: xhttp
+  xhttp-opts:
+    path: /7f255c175b
+    host: addons.mozilla.org
+    mode: auto
+    x-padding-bytes: 100-1000
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2155C7"
+  server: 82.38.31.193
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 59B4CF"
+  server: 82.38.31.192
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B57E00"
+  server: 82.38.31.217
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5CFE52"
+  server: 82.38.31.211
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E338FE"
+  server: 82.38.31.185
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
 - name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B10C19"
   server: 82.38.31.187
   port: 8080
@@ -388,43 +250,26 @@ proxies:
   cipher: chacha20-ietf-poly1305
   password: k1dBOmOB4oqi7Ump37a1bQ
   udp: true
-- name: "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 5D1AFC"
-  server: 45.95.98.129
-  port: 443
-  type: vless
-  uuid: 7914b0c4-dbef-437c-8034-13f45ea204ea
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: fr.aether-runet.top
-  reality-opts:
-    public-key: mbd06LKGZlQInmxNq_AOgRT_EuOMQyjX5ArfxoWpFWY
-    short-id: d14c88e86e91bf45
-  client-fingerprint: firefox
-  network: tcp
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 09FA5F"
-  server: 82.41.162.158
-  port: 443
-  type: vless
-  uuid: d667b167-9fb1-46b9-a1fc-0893028bc8da
-  udp: true
-  tls: true
-  servername: 5852aax.pl7.fernpath.top
-  reality-opts:
-    public-key: H4v527IkwSBPHiYJ_X4MNt6hBM4OZ1PF8WYoX_9GEQ8
-    short-id: c03a3603d7c73b68
-  client-fingerprint: firefox
-  network: xhttp
-  xhttp-opts:
-    path: /6f05d6ead046
-    host: 5852aax.pl7.fernpath.top
-    mode: auto
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | BDC6B9"
-  server: 91.219.212.186
-  port: 19999
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D16AA9"
+  server: 82.38.31.180
+  port: 8080
   type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D6A012"
+  server: 82.38.31.218
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 036515"
+  server: 82.38.31.215
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
   udp: true
 - name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 536206"
   server: 188.114.97.6
@@ -440,113 +285,29 @@ proxies:
     path: /
     headers:
       Host: site.check-looks.space
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6F14DC"
-  server: 82.38.31.61
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: oZIoA69Q8yhcQV8ka3Pa3A
-  udp: true
-- name: "CH \U0001F1E8\U0001F1ED | @Raydikalx | 1E368C"
-  server: 149.50.214.2
-  port: 19999
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  udp: true
-- name: "CH \U0001F1E8\U0001F1ED | @Raydikalx | D2E6EE"
-  server: 149.50.214.4
-  port: 19999
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  udp: true
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 027C48"
-  server: 3443abt.de26.hopnode.icu
-  port: 443
-  type: vless
-  uuid: 9b8bf9a6-0299-4c9f-ad28-54eaabaa5ce0
-  udp: true
-  tls: true
-  servername: 3443abt.de26.hopnode.icu
-  reality-opts:
-    public-key: 0EZuykHgHu0kAuY6Pq7bs7cnPtCpX_b8b0ZbNt2mgEc
-    short-id: 9ce112b1a9216337
-  client-fingerprint: firefox
-  network: tcp
-- name: "EE \U0001F1EA\U0001F1EA | @Raydikalx | 8B788A"
-  server: 4d4f0et.ee5.tidalnest.shop
-  port: 443
-  type: vless
-  uuid: 63752397-93b6-4508-960e-d02af372e220
-  udp: true
-  tls: true
-  servername: 4d4f0et.ee5.tidalnest.shop
-  reality-opts:
-    public-key: ZBj8ykmGgOh2RDDt2Lw-EdhPo_H2mfmTRVGJ2mfTMzI
-    short-id: e8295d03424ff37a
-  client-fingerprint: firefox
-  network: tcp
-- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | A1D70A"
-  server: 134.195.196.211
-  port: 18000
-  type: vmess
-  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
-  alterId: 0
-  cipher: auto
-  udp: true
-  tls: false
-  servername: guanwang.awsno.com
-  network: tcp
-- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 4DD190"
-  server: 149.88.23.207
-  port: 18000
-  type: vmess
-  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
-  alterId: 0
-  cipher: auto
-  udp: true
-  tls: false
-  servername: 149.88.23.207
-  network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 7DA3D8"
-  server: 188.114.99.137
-  port: 443
-  type: vmess
-  uuid: 6a89a215-22bf-4bd7-9642-b95b2e09583a
-  alterId: 0
-  cipher: auto
-  udp: true
-  tls: true
-  servername: guanwang.awsno.com
-  network: ws
-  ws-opts:
-    path: /hls/cctv5phd.m3u8
-    headers:
-      Host: guanwang.awsno.com
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 52C210"
-  server: 179.236.128.215
-  port: 443
-  type: vless
-  uuid: 3736a333-65ab-4d59-a7c8-6f2023b4c930
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: cli3056.tr2-bk6.wcloud.su
-  reality-opts:
-    public-key: FSPIZBCrolYxoc8aV0w0BN2YqXqV7mWh6pbMCA9r-Fo
-    short-id: e9f63edf15a29aba
-  client-fingerprint: firefox
-  network: tcp
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BF2C3F"
-  server: 82.38.31.214
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 89FEC3"
+  server: 82.38.31.198
   port: 8080
   type: ss
   cipher: chacha20-ietf-poly1305
   password: k1dBOmOB4oqi7Ump37a1bQ
   udp: true
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | A2D3B1"
-  server: 169.197.142.22
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6D0EBA"
+  server: 82.38.31.199
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | A0EA09"
+  server: 82.38.31.195
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 0B0847"
+  server: 38.110.1.246
   port: 18000
   type: vmess
   uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
@@ -554,49 +315,126 @@ proxies:
   cipher: auto
   udp: true
   tls: false
+  servername: 38.110.1.246
   network: tcp
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 0C90A3"
-  server: d3c3bdt.de38.lindqvist.icu
+- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 32C65E"
+  server: 149.88.23.202
+  port: 18000
+  type: vmess
+  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
+  alterId: 0
+  cipher: auto
+  udp: true
+  tls: false
+  servername: 149.88.23.202
+  network: tcp
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 4B5E36"
+  server: 82.38.31.184
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9F829F"
+  server: 38.91.107.49
+  port: 18000
+  type: vmess
+  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
+  alterId: 0
+  cipher: auto
+  udp: true
+  tls: false
+  servername: guanwang.awsno.com
+  network: tcp
+- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 6F7558"
+  server: 82.41.188.145
   port: 443
   type: vless
-  uuid: 2fd63417-41cd-49a4-837f-19b897ac218f
+  uuid: d667b167-9fb1-46b9-a1fc-0893028bc8da
   udp: true
   tls: true
-  servername: d3c3bdt.de38.lindqvist.icu
+  servername: 5852aax.pl7.fernpath.top
   reality-opts:
-    public-key: OtP0U-z9Pa8Df-wv-ssTr_kL3w47DZmGvxJvM3EPgkg
-    short-id: 9c2e0554927f104f
-  client-fingerprint: firefox
-  network: tcp
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7702A8"
-  server: 82.24.154.37
+    public-key: H4v527IkwSBPHiYJ_X4MNt6hBM4OZ1PF8WYoX_9GEQ8
+    short-id: c03a3603d7c73b68
+  client-fingerprint: chrome
+  network: xhttp
+  xhttp-opts:
+    path: /6f05d6ead046
+    host: 5852aax.pl7.fernpath.top
+    mode: auto
+- name: "EE \U0001F1EA\U0001F1EA | @Raydikalx | 458846"
+  server: 84.75.64.193
   port: 443
   type: vless
   uuid: 2fdf0aa3-2133-471b-a20e-c1abcf3fee74
   udp: true
   tls: true
   flow: xtls-rprx-vision
-  servername: 3635cct.nl20.h1clayd.shop
+  servername: 652d3et.ee5.h1clayd.shop
   reality-opts:
-    public-key: 3NaCOBUb50z09hFJyI2X3RyW-FNEiC2PDxP8BssY-2c
-    short-id: ba451acdec853fb8
+    public-key: O8AF53e8IMV5TKnIzohgInkW5CD0bRCQnyXhmZUiJyk
+    short-id: 4d74686c4207cc92
   client-fingerprint: firefox
   network: tcp
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | B8C0A5"
-  server: 82.24.154.211
-  port: 443
+- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | F0E898"
+  server: zibanabz.jonsonvip.ir
+  port: 3939
   type: vless
-  uuid: 2fd63417-41cd-49a4-837f-19b897ac218f
+  uuid: 9ca7c028-2fe7-456e-bb13-e7043bdf299e
   udp: true
   tls: true
-  servername: 1907f0t.pl14.hopnode.icu
+  flow: xtls-rprx-vision
+  servername: ai.android
   reality-opts:
-    public-key: N4reaIrvthnhHKlvFBOOzwmGl9nUVG-TKbaINVlKWXc
-    short-id: a617e095283c19d1
+    public-key: dnnN66V_xqEbGoG5P8E_Zqk3TaZt2lM4SI9N7Ana7FA
+    short-id: d9a2600fdecd7be2
   client-fingerprint: firefox
   network: tcp
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 4D1F3D"
-  server: 109.66.98.175
+- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 377AB9"
+  server: 188.114.99.137
+  port: 2083
+  type: vless
+  uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
+  udp: true
+  tls: true
+  servername: site.check-looks.space
+  client-fingerprint: qq
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: site.check-looks.space
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CD0FA7"
+  server: 82.38.31.162
+  port: 443
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: oZIoA69Q8yhcQV8ka3Pa3A
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 1E86E6"
+  server: 82.38.31.189
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6ACD13"
+  server: 82.38.31.205
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2213E0"
+  server: 82.38.31.204
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 33BC0D"
+  server: 5852aax.pl7.fernpath.top
   port: 443
   type: vless
   uuid: d667b167-9fb1-46b9-a1fc-0893028bc8da
@@ -612,214 +450,20 @@ proxies:
     path: /6f05d6ead046
     host: 5852aax.pl7.fernpath.top
     mode: auto
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 83D7BD"
-  server: 38.86.135.99
-  port: 52014
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: cloudflare.com
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  client-fingerprint: random
-  network: tcp
-- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | F9CAF7"
-  server: 23.162.200.198
-  port: 18000
-  type: vmess
-  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
-  alterId: 0
-  cipher: auto
-  udp: true
-  tls: false
-  servername: guanwang.awsno.com
-  network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 7D78A5"
-  server: 38.91.106.78
-  port: 52014
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: cloudflare.com
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  client-fingerprint: chrome
-  network: tcp
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 957B9B"
-  server: 135.126.72.14
-  port: 443
-  type: vless
-  uuid: f3fc37d0-262c-4545-bfb6-89905405ed14
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: www.wikipedia.org
-  reality-opts:
-    public-key: dY1BlEfqsT3LNPjCkXoPL81jXjR3Pw7x0d6V4J-_bzk
-    short-id: 8c2a1950542261ea
-  client-fingerprint: firefox
-  network: tcp
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 4B5E36"
-  server: 82.38.31.184
-  port: 8080
+- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | CB67C6"
+  server: 154.47.19.45
+  port: 19999
   type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
   udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2155C7"
-  server: 82.38.31.193
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6F14DC"
+  server: 82.38.31.61
   port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "LT \U0001F1F1\U0001F1F9 | @Raydikalx | 2E1DC2"
-  server: 84.32.215.40
-  port: 443
-  type: vless
-  uuid: 7914b0c4-dbef-437c-8034-13f45ea204ea
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: ltnew.aether-runet.top
-  reality-opts:
-    public-key: vrcsm8L_tY7sNbnCEdLCEjOthh_w9bdWS3wFPgsIomk
-    short-id: 4fa44664f6a566d3
-  client-fingerprint: chrome
-  network: tcp
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | EF5B6B"
-  server: 130.78.31.143
-  port: 443
-  type: vless
-  uuid: 61e35d06-e0a2-4088-bc62-cd0433cc3ff1
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: pl2.wlvpn.store
-  reality-opts:
-    public-key: 43VFJrLFJ70ULVO_i4mG3zrlCgOCVpPhKFqwdhdacEU
-    short-id: ''
-  client-fingerprint: firefox
-  network: tcp
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | F37DDD"
-  server: c2a3fcg.de27.hopnode.icu
-  port: 443
-  type: vless
-  uuid: e3a5bf36-5607-4fc7-bd56-a11d335e204b
-  udp: true
-  tls: true
-  servername: c2a3fcg.de27.hopnode.icu
-  reality-opts:
-    public-key: l9xUk5kMSafuW-cA6mn1lGqS4cgIL58RP-zv90C3j1s
-    short-id: 54a479e84023e8c0
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: 7b9452553f64
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CD0FA7"
-  server: 82.38.31.162
-  port: 443
   type: ss
   cipher: chacha20-ietf-poly1305
   password: oZIoA69Q8yhcQV8ka3Pa3A
   udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E338FE"
-  server: 82.38.31.185
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "NG \U0001F1F3\U0001F1EC | @Raydikalx | 3371A7"
-  server: 79.182.72.57
-  port: 443
-  type: vless
-  uuid: d6b80449-6d23-40cf-9308-77613f9c765a
-  udp: true
-  tls: true
-  servername: b99f90x.es2.marrowby.pics
-  reality-opts:
-    public-key: tr6X8GNw07O9IWZDjEMbpAtZADdxINCV4R_cQe2BlGQ
-    short-id: dcbb9788acdda38b
-  client-fingerprint: firefox
-  network: xhttp
-  xhttp-opts:
-    path: /1ea3c31d6df9
-    host: b99f90x.es2.marrowby.pics
-    mode: auto
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6ACD13"
-  server: 82.38.31.205
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "FI \U0001F1EB\U0001F1EE | @Raydikalx | 1FC8E1"
-  server: 82.41.162.246
-  port: 443
-  type: vless
-  uuid: 6ef0be70-f97a-449e-8172-3e7b81b65747
-  udp: true
-  tls: true
-  servername: de09b2g.fi-p2.safetunn.shop
-  reality-opts:
-    public-key: McJlRg7CqztfclP5SO-VabRSImxBhLl7SqY6IBmlIHk
-    short-id: 0962c67e1369530c
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: f2f5fad2c5c2
-- name: "KR \U0001F1F0\U0001F1F7 | @Raydikalx | A3EC72"
-  server: skk.moe
-  port: 2083
-  type: vless
-  uuid: 831e9803-ff89-4a97-8eb4-9dca8b534c02
-  udp: true
-  tls: true
-  encryption: mlkem768x25519plus.native.0rtt.Ej6qiVXuHk3zJ8TYzROpyIPQbFMAL94-aS7wleMmYnY
-  servername: rnus1.466688.xyz
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /secure-xhttp?https://t.me/QiangLieTuiJian
-    host: rnus1.466688.xyz
-    mode: packet-up
-- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 7D3A5A"
-  server: 104.17.70.206
-  port: 8443
-  type: vless
-  uuid: bb92a111-892e-48a9-ab64-18e263edd643
-  udp: true
-  tls: true
-  servername: freenettunneling.sahanwickraramasinghe.tech
-  client-fingerprint: '360'
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: freenettunneling.sahanwickraramasinghe.tech
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 04D7F2"
-  server: 109.66.98.47
-  port: 443
-  type: vless
-  uuid: cda0862a-0f87-4be9-8ed8-1d0c9e382839
-  udp: true
-  tls: true
-  servername: fc82dfx.nl8.h1clayd.click
-  reality-opts:
-    public-key: dtO7khFLUkpFDQOtNzo4Th4hJKLoPSY2VtD_9k4Hgiw
-    short-id: 7b2b1a14a6e0630d
-  client-fingerprint: ios
-  network: xhttp
-  xhttp-opts:
-    path: /0616f2d729aa
-    host: fc82dfx.nl8.h1clayd.click
 - name: "GB \U0001F1EC\U0001F1E7 | @Raydikalx | EA7629"
   server: 130.12.242.106
   port: 443
@@ -834,22 +478,90 @@ proxies:
     short-id: 15affa0af66dfc79
   client-fingerprint: random
   network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | BD1E04"
-  server: 159.89.87.21
-  port: 28190
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B394B4"
+  server: 198.105.112.30
+  port: 443
   type: vless
-  uuid: 14c80e0e-f7ce-4991-94fc-99a1db4a9b1e
+  uuid: 6e625826-8d8e-41d5-b661-159db01fc30c
   udp: true
   tls: true
   flow: xtls-rprx-vision
-  servername: aws.amazon.com
+  servername: www.ubuntu.com
   reality-opts:
-    public-key: ZJRnFU-1s1JOnO8E9uZ7b00l1fPEh63fGRbdBANFRno
-    short-id: ''
+    public-key: J-YB9xKOF8dI1qha6Hyjpm9XUOcxb87RqGlqncgy3zU
+    short-id: f40f9a1f47ea4429
   client-fingerprint: chrome
   network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 221D0D"
-  server: 38.86.135.39
+- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 4F60D1"
+  server: 19636dx.pl6.hopnode.icu
+  port: 443
+  type: vless
+  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
+  udp: true
+  tls: true
+  servername: 19636dx.pl6.hopnode.icu
+  reality-opts:
+    public-key: ildGPZpxpu1jNk2WeZS5_pOU_z5UkiaxIXEO7GdpazM
+    short-id: 466cbc3ae8aac71c
+  client-fingerprint: chrome
+  network: xhttp
+  xhttp-opts:
+    path: /b8781628721c
+    host: 19636dx.pl6.hopnode.icu
+    mode: auto
+- name: "HK \U0001F1ED\U0001F1F0 | @Raydikalx | 4F7BFE"
+  server: 181.215.18.22
+  port: 443
+  type: vless
+  uuid: b0f584cf-d5a1-41db-92a5-aa5b22b24bed
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: www.ubuntu.com
+  reality-opts:
+    public-key: nN-dapb9wZH7U5qxQ4PyJUnftMJO1KQK6pUqA_1feHE
+    short-id: fac2b6838ebd77f9
+  client-fingerprint: chrome
+  network: tcp
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 028A48"
+  server: guanwang.awsno.com
+  port: 443
+  type: vmess
+  uuid: 6a89a215-22bf-4bd7-9642-b95b2e09583a
+  alterId: 0
+  cipher: auto
+  udp: true
+  tls: true
+  network: ws
+  ws-opts:
+    path: /hls/cctv5phd.m3u8
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8D9E8F"
+  server: 169.197.142.22
+  port: 18000
+  type: vmess
+  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
+  alterId: 0
+  cipher: auto
+  udp: true
+  tls: false
+  servername: 169.197.142.22
+  network: tcp
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7F1FD1"
+  server: 82.38.31.156
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: oZIoA69Q8yhcQV8ka3Pa3A
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 1605BD"
+  server: 82.38.31.203
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 034CA4"
+  server: 38.86.135.168
   port: 52014
   type: vless
   uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
@@ -862,56 +574,124 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   client-fingerprint: random
   network: tcp
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 88B793"
-  server: 82.41.162.15
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | E2EDF3"
+  server: 173.244.56.9
+  port: 443
+  type: ss
+  cipher: aes-128-gcm
+  password: shadowsocks
+  udp: true
+- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 7B4ED8"
+  server: 172.111.146.64
+  port: 80
+  type: vmess
+  uuid: 05b8c783-7f59-47f9-9923-06a465679f6a
+  alterId: 0
+  cipher: auto
+  udp: true
+  tls: false
+  network: ws
+  ws-opts:
+    path: /vmess/
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | RU➜US 46C50D"
+  server: 136.148.83.158
+  port: 54813
+  type: vless
+  uuid: 1e8ba274-ed2a-4374-bab9-e0f4372af9a7
+  udp: true
+  tls: true
+  servername: jetstoreapp.ru
+  reality-opts:
+    public-key: Gbc3zxPtkB-mG8CvQr5rndJbk_toc4IguHBGRQNiVlU
+    short-id: 7af038d9fc1030f4
+  client-fingerprint: firefox
+  network: xhttp
+  xhttp-opts:
+    path: /chi-stream
+    host: jetstoreapp.ru
+    mode: auto
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BA9EC2"
+  server: 82.38.31.186
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
+  udp: true
+- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | A70C7C"
+  server: 109.66.98.105
   port: 443
   type: vless
-  uuid: 2fd63417-41cd-49a4-837f-19b897ac218f
+  uuid: 8bb9eb74-b75c-42a5-8679-eec47e8169ec
   udp: true
   tls: true
-  servername: 1907f0t.pl14.hopnode.icu
+  servername: 19636dx.pl15.hollins.pics
   reality-opts:
-    public-key: N4reaIrvthnhHKlvFBOOzwmGl9nUVG-TKbaINVlKWXc
-    short-id: a617e095283c19d1
-  client-fingerprint: firefox
-  network: tcp
-- name: "GB \U0001F1EC\U0001F1E7 | @Raydikalx | B76232"
-  server: 172.99.190.201
-  port: 52014
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: cloudflare.com
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
+    public-key: ildGPZpxpu1jNk2WeZS5_pOU_z5UkiaxIXEO7GdpazM
+    short-id: 466cbc3ae8aac71c
   client-fingerprint: chrome
-  network: tcp
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | B84B24"
+  network: xhttp
+  xhttp-opts:
+    path: /b8781628721c
+    host: 19636dx.pl15.hollins.pics
+    mode: auto
+- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 3BA796"
   server: 188.114.99.137
-  port: 2083
+  port: 8443
   type: vless
-  uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
+  uuid: bb92a111-892e-48a9-ab64-18e263edd643
   udp: true
   tls: true
-  servername: site.check-looks.space
-  client-fingerprint: edge
+  servername: freenettunneling.sahanwickraramasinghe.tech
+  client-fingerprint: chrome
   network: ws
   ws-opts:
     path: /
     headers:
-      Host: site.check-looks.space
-- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 1BEBF1"
-  server: 154.47.19.33
+      Host: freenettunneling.sahanwickraramasinghe.tech
+- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | FF7A71"
+  server: 188.114.99.0
+  port: 443
+  type: vless
+  uuid: 4e4f1f70-5e56-4a76-bb9d-db087f4690c4
+  udp: true
+  tls: true
+  servername: jp3.yohototo.top
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /tyxyws
+    headers:
+      Host: jp3.yohototo.top
+- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 4B3A31"
+  server: 172.66.40.229
+  port: 2096
+  type: vless
+  uuid: 4574ff5c-01b6-4eb2-a32a-aaaef69a3d62
+  udp: true
+  tls: true
+  servername: freenettunneling.sahanwickraramasinghe.tech
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: freenettunneling.sahanwickraramasinghe.tech
+- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 3EFF1D"
+  server: 154.47.19.38
   port: 19999
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
   udp: true
-- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | A44692"
-  server: 154.47.19.43
+- name: "CH \U0001F1E8\U0001F1ED | @Raydikalx | 1E368C"
+  server: 149.50.214.2
+  port: 19999
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  udp: true
+- name: "CH \U0001F1E8\U0001F1ED | @Raydikalx | D2E6EE"
+  server: 149.50.214.4
   port: 19999
   type: ss
   cipher: aes-256-gcm
@@ -931,62 +711,6 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   client-fingerprint: chrome
   network: tcp
-- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 3EFF1D"
-  server: 154.47.19.38
-  port: 19999
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  udp: true
-- name: "CH \U0001F1E8\U0001F1ED | @Raydikalx | 0B5D7C"
-  server: 149.50.214.5
-  port: 19999
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  udp: true
-- name: "FI \U0001F1EB\U0001F1EE | @Raydikalx | 87BDDA"
-  server: 31.77.248.223
-  port: 8443
-  type: vless
-  uuid: 7f2d908f-9773-42fd-be7d-7c7ccc6682d7
-  udp: true
-  tls: true
-  servername: fi1.relaysurf.icu
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /connect
-    host: fi1.relaysurf.icu
-    mode: packet-up
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B57E00"
-  server: 82.38.31.217
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D0A757"
-  server: 82.38.31.210
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2213E0"
-  server: 82.38.31.204
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 1605BD"
-  server: 82.38.31.203
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
 - name: "CH \U0001F1E8\U0001F1ED | @Raydikalx | 193B34"
   server: 149.50.214.5
   port: 52014
@@ -1001,60 +725,26 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   client-fingerprint: chrome
   network: tcp
-- name: "SE \U0001F1F8\U0001F1EA | @Raydikalx | 8B0D09"
-  server: se.bvps.cloud
-  port: 443
-  type: vless
-  uuid: a5d47cbf-5cc7-4054-a4af-9db90eb080f1
+- name: "CH \U0001F1E8\U0001F1ED | @Raydikalx | 0B5D7C"
+  server: 149.50.214.5
+  port: 19999
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
   udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: se.bvps.cloud
-  reality-opts:
-    public-key: zHH1C7H5-EM31UUzYSN5DjlZb_UyZC_Q7Y8HJYaPPAA
-    short-id: 936ad79fe3e2d65a
-  client-fingerprint: firefox
-  network: tcp
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | RU➜PL D6127A"
-  server: app-sh-1.worlds-aii-agents.com
-  port: 443
-  type: vless
-  uuid: 2c6a3a26-6971-4011-8f09-3caa3338d775
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5A4352"
+  server: 82.38.31.202
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: k1dBOmOB4oqi7Ump37a1bQ
   udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: assets-sh-1.worlds-aii-agents.com
-  reality-opts:
-    public-key: dHi5I5cJwSA87A6dOgt5opttqpXudUDt1tg3JX98tE8
-    short-id: 546e8403f5ba85cc
-  client-fingerprint: firefox
-  network: tcp
 - name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9A2303"
   server: 149.40.57.134
   port: 19999
   type: ss
   cipher: aes-256-gcm
   password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  udp: true
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 1EF2CF"
-  server: 1907f0t.pl14.hopnode.icu
-  port: 443
-  type: vless
-  uuid: 2fd63417-41cd-49a4-837f-19b897ac218f
-  udp: true
-  tls: true
-  servername: 1907f0t.pl14.hopnode.icu
-  reality-opts:
-    public-key: N4reaIrvthnhHKlvFBOOzwmGl9nUVG-TKbaINVlKWXc
-    short-id: a617e095283c19d1
-  client-fingerprint: firefox
-  network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | E2EDF3"
-  server: 173.244.56.9
-  port: 443
-  type: ss
-  cipher: aes-128-gcm
-  password: shadowsocks
   udp: true
 - name: "GB \U0001F1EC\U0001F1E7 | @Raydikalx | 8D0FAD"
   server: ad3b88t.se5.h1clayd.shop
@@ -1068,205 +758,17 @@ proxies:
   reality-opts:
     public-key: 9sETnOcz2p5pbH57mEmUWYbW6iKx9efc9ScWZjhBLgM
     short-id: 72970fffa25bc747
-  client-fingerprint: firefox
+  client-fingerprint: chrome
   network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 5CA845"
-  server: aws18-b40e.ir-learn.com
-  port: 443
-  type: vless
-  uuid: 1966b41c-2b1d-4377-96b4-be1fcf9d7adf
-  udp: true
-  tls: true
-  servername: aws18-b40e.ir-learn.com
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /Cpanel/Api/Logs/key=0i1g2k5967pft1o6e2822fmv7edbdlr5y41ikxu3f0abqebej5xweuvlntkf1g22
-    headers:
-      Host: aws18-b40e.ir-learn.com
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7DDF5F"
-  server: 144.31.172.78
-  port: 2053
-  type: vless
-  uuid: 556e2606-da67-46eb-9eef-d484a71b46bd
-  udp: true
-  tls: true
-  servername: 179.254.130.147
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /assets/stream-7e92c4/
-    host: stream.grandcdn.com
-    mode: auto
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 036515"
-  server: 82.38.31.215
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 90C1D6"
+  server: 193.29.139.168
   port: 8080
   type: ss
   cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
+  password: QCXDxuDlTTMD7jtgHUjIoj
   udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 59B4CF"
-  server: 82.38.31.192
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6C3403"
-  server: 64.188.91.137
-  port: 36443
-  type: vless
-  uuid: f9f26b6f-f237-46f6-9eab-fc348c913f4f
-  udp: true
-  tls: true
-  servername: nlne57.skiki.pro
-  reality-opts:
-    public-key: DaC3Kt07WNn8M7WRvTGptRbC2O2XfsTavFOkv6rB3D8
-    short-id: c8e26d0e14f37e82
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: neth3grpc128590114c
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | D5F7CF"
-  server: 5852aax.pl7.fernpath.top
-  port: 443
-  type: vless
-  uuid: d667b167-9fb1-46b9-a1fc-0893028bc8da
-  udp: true
-  tls: true
-  servername: 5852aax.pl7.fernpath.top
-  reality-opts:
-    public-key: H4v527IkwSBPHiYJ_X4MNt6hBM4OZ1PF8WYoX_9GEQ8
-    short-id: c03a3603d7c73b68
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /6f05d6ead046
-    host: 5852aax.pl7.fernpath.top
-    mode: auto
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 08529E"
-  server: 79.182.72.100
-  port: 443
-  type: vless
-  uuid: d667b167-9fb1-46b9-a1fc-0893028bc8da
-  udp: true
-  tls: true
-  servername: 5852aax.pl7.fernpath.top
-  reality-opts:
-    public-key: H4v527IkwSBPHiYJ_X4MNt6hBM4OZ1PF8WYoX_9GEQ8
-    short-id: c03a3603d7c73b68
-  client-fingerprint: firefox
-  network: xhttp
-  xhttp-opts:
-    path: /6f05d6ead046
-    host: 5852aax.pl7.fernpath.top
-    mode: auto
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | CE02B9"
-  server: 67.220.85.46
-  port: 18000
-  type: vmess
-  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
-  alterId: 0
-  cipher: auto
-  udp: true
-  tls: false
-  servername: avgobeat.org
-  network: tcp
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 4289B8"
-  server: 82.41.188.60
-  port: 443
-  type: vless
-  uuid: 2fd63417-41cd-49a4-837f-19b897ac218f
-  udp: true
-  tls: true
-  servername: 1907f0t.pl14.hopnode.icu
-  reality-opts:
-    public-key: N4reaIrvthnhHKlvFBOOzwmGl9nUVG-TKbaINVlKWXc
-    short-id: a617e095283c19d1
-  client-fingerprint: firefox
-  network: tcp
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 8C145E"
-  server: 82.38.31.200
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7F1FD1"
-  server: 82.38.31.156
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: oZIoA69Q8yhcQV8ka3Pa3A
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CB1202"
-  server: 82.38.31.46
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: oZIoA69Q8yhcQV8ka3Pa3A
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | FC89A8"
-  server: 82.38.31.179
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5CFE52"
-  server: 82.38.31.211
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9FEDAF"
-  server: us1.relaysurf.icu
-  port: 8443
-  type: vless
-  uuid: 3a4a4cef-d1b9-4b7e-9f92-038208791fb9
-  udp: true
-  tls: true
-  servername: us1.relaysurf.icu
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /connect
-    host: us1.relaysurf.icu
-    mode: packet-up
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 918C0D"
-  server: 82.24.154.215
-  port: 443
-  type: vless
-  uuid: 8bb9eb74-b75c-42a5-8679-eec47e8169ec
-  udp: true
-  tls: true
-  servername: 19636dx.pl15.hollins.pics
-  reality-opts:
-    public-key: ildGPZpxpu1jNk2WeZS5_pOU_z5UkiaxIXEO7GdpazM
-    short-id: 466cbc3ae8aac71c
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /b8781628721c
-    host: 19636dx.pl15.hollins.pics
-    mode: auto
-- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 973939"
-  server: 154.47.19.45
-  port: 52014
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: cloudflare.com
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  client-fingerprint: random
-  network: tcp
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 13A674"
-  server: 82.38.31.194
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | DE6B5F"
+  server: 82.38.31.182
   port: 8080
   type: ss
   cipher: chacha20-ietf-poly1305
@@ -1286,102 +788,35 @@ proxies:
     short-id: a3a578ab
   client-fingerprint: chrome
   network: tcp
-- name: "EE \U0001F1EA\U0001F1EA | @Raydikalx | 64BE01"
-  server: 652d3et.ee5.h1clayd.shop
-  port: 443
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 66830B"
+  server: 15.204.97.216
+  port: 23576
   type: vless
-  uuid: 2fdf0aa3-2133-471b-a20e-c1abcf3fee74
+  uuid: 48ff2b70-e180-582f-8866-d9a2edeed5f5
   udp: true
   tls: true
   flow: xtls-rprx-vision
-  servername: 652d3et.ee5.h1clayd.shop
+  servername: fuck.rkn
   reality-opts:
-    public-key: O8AF53e8IMV5TKnIzohgInkW5CD0bRCQnyXhmZUiJyk
-    short-id: 4d74686c4207cc92
-  client-fingerprint: firefox
-  network: tcp
-- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 4B3A31"
-  server: 172.66.40.229
-  port: 2096
-  type: vless
-  uuid: 4574ff5c-01b6-4eb2-a32a-aaaef69a3d62
-  udp: true
-  tls: true
-  servername: freenettunneling.sahanwickraramasinghe.tech
+    public-key: 1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s
+    short-id: '01'
   client-fingerprint: chrome
+  network: tcp
+- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 6764B4"
+  server: 37.120.188.7
+  port: 443
+  type: vless
+  uuid: 64e6830d-b8f2-47bf-9cf2-3145daa7d4ff
+  udp: true
+  tls: false
+  servername: 37.120.188.7
   network: ws
   ws-opts:
     path: /
     headers:
-      Host: freenettunneling.sahanwickraramasinghe.tech
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D16AA9"
-  server: 82.38.31.180
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 516E52"
-  server: 195.211.98.43
-  port: 443
-  type: vless
-  uuid: 1b4b11d5-4c2d-4533-9a55-636757cdee94
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: www.cloudflare.com
-  reality-opts:
-    public-key: xPnpkXu5qfwIArlHKvJsqKJnGdGbJK1tT2GzWMyLohA
-    short-id: 9c56fddf237e8eaf
-  client-fingerprint: chrome
-  network: tcp
-- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 7EE5CB"
-  server: 172.67.192.112
-  port: 443
-  type: vless
-  uuid: 8344360f-0349-4784-a19f-33fd92e89389
-  udp: true
-  tls: true
-  servername: sync.2ml.bid
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: v3-direct
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 668E03"
-  server: 82.38.31.157
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: oZIoA69Q8yhcQV8ka3Pa3A
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | DE6B5F"
-  server: 82.38.31.182
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8E76CC"
-  server: dl.bluemusic.us.ci
-  port: 8443
-  type: vless
-  uuid: 15cf095c-58c1-475c-a12b-7d3fed9119bf
-  udp: true
-  tls: true
-  encryption: mlkem768x25519plus.native.0rtt.NCFL-E6iVSsFIGFLa9q-PXtRJKVCnK89ORzCb7Cn5AI
-  servername: sp.sony-europe.com
-  reality-opts:
-    public-key: 57-6IFpmyxJkp6Krn8q1psCxNMXbOonFHEMJ44Ihr20
-    short-id: 1b4d39
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /laptop-review/471446-mac-mini-m6-review/
-    host: dl.bluenetdm.dpdns.org
-    mode: packet-up
-    x-padding-bytes: 250-1200
-- name: "GB \U0001F1EC\U0001F1E7 | @Raydikalx | 6806A0"
-  server: 172.99.190.170
+      Host: 37.120.188.7
+- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 973939"
+  server: 154.47.19.45
   port: 52014
   type: vless
   uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
@@ -1394,6 +829,27 @@ proxies:
     short-id: d4b7e8c1a9f2b3e5
   client-fingerprint: random
   network: tcp
+- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 7D3A5A"
+  server: 104.17.70.206
+  port: 8443
+  type: vless
+  uuid: bb92a111-892e-48a9-ab64-18e263edd643
+  udp: true
+  tls: true
+  servername: freenettunneling.sahanwickraramasinghe.tech
+  client-fingerprint: '360'
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: freenettunneling.sahanwickraramasinghe.tech
+- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | A44692"
+  server: 154.47.19.43
+  port: 19999
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  udp: true
 - name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 026F23"
   server: 161.97.160.224
   port: 443
@@ -1408,95 +864,94 @@ proxies:
     short-id: e6
   client-fingerprint: chrome
   network: tcp
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5A4352"
-  server: 82.38.31.202
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 0499F5"
-  server: 135.126.119.92
-  port: 4443
-  type: vless
-  uuid: ea816165-8742-4a4c-93ff-ee41460d05eb
-  udp: true
-  tls: true
-  servername: lake-o8710.mapleroute.top
-  reality-opts:
-    public-key: mu3bSZXX9Y1TjVQSpubaqI-oxPgITnNNzEc4AyKDA1Y
-    short-id: 95ce8cf3
-  client-fingerprint: firefox
-  network: xhttp
-  xhttp-opts:
-    path: /api/v3/telemetry/batch
-    host: lake-o8710.mapleroute.top
-    mode: auto
-- name: "TH \U0001F1F9\U0001F1ED | @Raydikalx | C8A3EC"
-  server: aisplay.ais.co.th
-  port: 80
-  type: vless
-  uuid: 376a3c7f-f765-403d-ab16-b8ff7fed1f1a
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | BA43A3"
+  server: 67.220.85.46
+  port: 18000
+  type: vmess
+  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
+  alterId: 0
+  cipher: auto
   udp: true
   tls: false
-  servername: d37bawnvqx75hf.cloudfront.net
-  network: ws
-  ws-opts:
-    path: /yay
-    headers:
-      Host: d37bawnvqx75hf.cloudfront.net
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | EC8AC9"
-  server: 82.24.154.217
+  network: tcp
+- name: "EE \U0001F1EA\U0001F1EA | @Raydikalx | 64BE01"
+  server: 652d3et.ee5.h1clayd.shop
   port: 443
   type: vless
-  uuid: 8bb9eb74-b75c-42a5-8679-eec47e8169ec
-  udp: true
-  tls: true
-  servername: 19636dx.pl15.hollins.pics
-  reality-opts:
-    public-key: ildGPZpxpu1jNk2WeZS5_pOU_z5UkiaxIXEO7GdpazM
-    short-id: 466cbc3ae8aac71c
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /b8781628721c
-    host: 19636dx.pl15.hollins.pics
-    mode: auto
-- name: "LT \U0001F1F1\U0001F1F9 | @Raydikalx | 670A58"
-  server: 84.32.215.100
-  port: 443
-  type: vless
-  uuid: 7914b0c4-dbef-437c-8034-13f45ea204ea
+  uuid: 2fdf0aa3-2133-471b-a20e-c1abcf3fee74
   udp: true
   tls: true
   flow: xtls-rprx-vision
-  servername: ltnew.aether-runet.top
+  servername: 652d3et.ee5.h1clayd.shop
   reality-opts:
-    public-key: vrcsm8L_tY7sNbnCEdLCEjOthh_w9bdWS3wFPgsIomk
-    short-id: 4fa44664f6a566d3
+    public-key: O8AF53e8IMV5TKnIzohgInkW5CD0bRCQnyXhmZUiJyk
+    short-id: 4d74686c4207cc92
   client-fingerprint: firefox
   network: tcp
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6D0EBA"
-  server: 82.38.31.199
+- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | FF69D9"
+  server: 149.88.23.207
+  port: 18000
+  type: vmess
+  uuid: f8c8dc3d-0d37-46b0-8b34-a7232882fcfe
+  alterId: 0
+  cipher: auto
+  udp: true
+  tls: false
+  network: tcp
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 13A674"
+  server: 82.38.31.194
   port: 8080
   type: ss
   cipher: chacha20-ietf-poly1305
   password: k1dBOmOB4oqi7Ump37a1bQ
   udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 89FEC3"
-  server: 82.38.31.198
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 22F67F"
+  server: www.wto.org
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | RU➜DE 68DCD9"
+  server: 45.91.8.183
+  port: 55553
+  type: vless
+  uuid: 45d6a946-cc37-4865-bff1-092c115a51d8
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: kookas.fi
+  reality-opts:
+    public-key: qB_eMu3ZO_wGITnyIqJ7Kt39-h9oHFnHlQQEqA-r3VA
+    short-id: 43dcff53849b81e6
+  client-fingerprint: firefox
+  network: tcp
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 834F70"
+  server: 82.38.31.219
   port: 8080
   type: ss
   cipher: chacha20-ietf-poly1305
   password: k1dBOmOB4oqi7Ump37a1bQ
   udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BA9EC2"
-  server: 82.38.31.186
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 72FD17"
+  server: 2.59.183.167
+  port: 443
+  type: vless
+  uuid: 301d514e-4aa0-47b0-ba44-a0cb891cd52f
   udp: true
+  tls: true
+  servername: www.samsung.com
+  reality-opts:
+    public-key: OZVjfQBboTDTBw0baMFqzVPsVUI4FNQmspTEb0b0zW4
+    short-id: ''
+  client-fingerprint: chrome
+  network: tcp
 - name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 541F44"
   server: 82.38.31.183
   port: 8080
@@ -1504,62 +959,6 @@ proxies:
   cipher: chacha20-ietf-poly1305
   password: k1dBOmOB4oqi7Ump37a1bQ
   udp: true
-- name: "GB \U0001F1EC\U0001F1E7 | @Raydikalx | C3457A"
-  server: 172.99.190.54
-  port: 52014
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: cloudflare.com
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  client-fingerprint: random
-  network: tcp
-- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 31AC44"
-  server: 209.200.246.148
-  port: 443
-  type: vless
-  uuid: ca52e2b6-fb9f-4dac-b6dc-49da9923f251
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: www.cloudflare.com
-  reality-opts:
-    public-key: uTmb-ytXsx8p0fkBz7A76SHpWk7_oVutIA4LGTE8BQk
-    short-id: f98843107912e782
-  client-fingerprint: firefox
-  network: tcp
-- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | CB67C6"
-  server: 154.47.19.45
-  port: 19999
-  type: ss
-  cipher: aes-256-gcm
-  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D6A012"
-  server: 82.38.31.218
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 955475"
-  server: 62.210.91.2
-  port: 23576
-  type: vless
-  uuid: 48ff2b70-e180-582f-8866-d9a2edeed5f5
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: fuck.rkn
-  reality-opts:
-    public-key: 1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s
-    short-id: ''
-  client-fingerprint: chrome
-  network: tcp
 - name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 96C562"
   server: 51.158.206.34
   port: 23576
@@ -1573,6 +972,16 @@ proxies:
     public-key: 1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s
     short-id: ''
   client-fingerprint: chrome
+  network: tcp
+- name: "TR \U0001F1F9\U0001F1F7 | @Raydikalx | IR➜TR 96D028"
+  server: OPEN.zqpm.ir
+  port: 6064
+  type: vmess
+  uuid: 2ba0f383-63ac-479a-bf4e-a12fbc2373e1
+  alterId: 0
+  cipher: auto
+  udp: true
+  tls: false
   network: tcp
 - name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 41F8ED"
   server: 51.158.206.26
@@ -1588,232 +997,6 @@ proxies:
     short-id: '01'
   client-fingerprint: chrome
   network: tcp
-- name: "LT \U0001F1F1\U0001F1F9 | @Raydikalx | F0BFFB"
-  server: 82.24.154.143
-  port: 443
-  type: vless
-  uuid: 9b8bf9a6-0299-4c9f-ad28-54eaabaa5ce0
-  udp: true
-  tls: true
-  servername: 1e2008t.lt2.hopnode.icu
-  reality-opts:
-    public-key: m0dXr7T_MNjMBgPJMP2U6va36AH2-1oKfsGrcCcqSiY
-    short-id: 3a0b3002ea05630c
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: b88445b32578
-- name: "FI \U0001F1EB\U0001F1EE | @Raydikalx | 72CADA"
-  server: fi2.relayhub.icu
-  port: 8443
-  type: vless
-  uuid: 3a4a4cef-d1b9-4b7e-9f92-038208791fb9
-  udp: true
-  tls: true
-  servername: fi2.relayhub.icu
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /connect
-    host: fi2.relayhub.icu
-    mode: packet-up
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 47E914"
-  server: 15.204.97.216
-  port: 23576
-  type: vless
-  uuid: 48ff2b70-e180-582f-8866-d9a2edeed5f5
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: fuck.rkn
-  reality-opts:
-    public-key: 1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s
-    short-id: ''
-  client-fingerprint: chrome
-  network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | B5E24A"
-  server: 15.204.97.219
-  port: 23576
-  type: vless
-  uuid: 48ff2b70-e180-582f-8866-d9a2edeed5f5
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: fuck.rkn
-  reality-opts:
-    public-key: 1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s
-    short-id: ''
-  client-fingerprint: chrome
-  network: tcp
-- name: "KR \U0001F1F0\U0001F1F7 | @Raydikalx | 871F34"
-  server: cf2.466688.xyz
-  port: 2083
-  type: vless
-  uuid: 831e9803-ff89-4a97-8eb4-9dca8b534c02
-  udp: true
-  tls: true
-  encryption: mlkem768x25519plus.native.0rtt.Ej6qiVXuHk3zJ8TYzROpyIPQbFMAL94-aS7wleMmYnY
-  servername: rnus1.466688.xyz
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /secure-xhttp?https://t.me/QiangLieTuiJian
-    host: rnus1.466688.xyz
-    mode: packet-up
-- name: "KR \U0001F1F0\U0001F1F7 | @Raydikalx | BFA7C9"
-  server: cf3.466688.xyz
-  port: 2083
-  type: vless
-  uuid: 831e9803-ff89-4a97-8eb4-9dca8b534c02
-  udp: true
-  tls: true
-  encryption: mlkem768x25519plus.native.0rtt.Ej6qiVXuHk3zJ8TYzROpyIPQbFMAL94-aS7wleMmYnY
-  servername: rnus1.466688.xyz
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /secure-xhttp?https://t.me/QiangLieTuiJian
-    host: rnus1.466688.xyz
-    mode: packet-up
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 976D9D"
-  server: cli3211.ch2-dlw31.wcloud.su
-  port: 443
-  type: vless
-  uuid: 78a6a052-b09d-4004-b6f0-0afcf6dba8cd
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: cli3211.ch2-dlw31.wcloud.su
-  reality-opts:
-    public-key: qpjKZU9NAc8OQPtoi7bHOZ5hbTi0x9enWL1K2Wo4lwU
-    short-id: 5e482e2e95764cee
-  client-fingerprint: chrome
-  network: tcp
-- name: "KR \U0001F1F0\U0001F1F7 | @Raydikalx | ED6104"
-  server: cf1.466688.xyz
-  port: 2083
-  type: vless
-  uuid: 831e9803-ff89-4a97-8eb4-9dca8b534c02
-  udp: true
-  tls: true
-  encryption: mlkem768x25519plus.native.0rtt.Ej6qiVXuHk3zJ8TYzROpyIPQbFMAL94-aS7wleMmYnY
-  servername: rnus1.466688.xyz
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /secure-xhttp?https://t.me/QiangLieTuiJian
-    host: rnus1.466688.xyz
-    mode: packet-up
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 944F54"
-  server: 82.41.162.26
-  port: 443
-  type: vless
-  uuid: 8bb9eb74-b75c-42a5-8679-eec47e8169ec
-  udp: true
-  tls: true
-  servername: 19636dx.pl15.hollins.pics
-  reality-opts:
-    public-key: ildGPZpxpu1jNk2WeZS5_pOU_z5UkiaxIXEO7GdpazM
-    short-id: 466cbc3ae8aac71c
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /b8781628721c
-    host: 19636dx.pl15.hollins.pics
-    mode: auto
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | A6774E"
-  server: 82.41.162.19
-  port: 443
-  type: vless
-  uuid: 8bb9eb74-b75c-42a5-8679-eec47e8169ec
-  udp: true
-  tls: true
-  servername: 19636dx.pl15.hollins.pics
-  reality-opts:
-    public-key: ildGPZpxpu1jNk2WeZS5_pOU_z5UkiaxIXEO7GdpazM
-    short-id: 466cbc3ae8aac71c
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /b8781628721c
-    host: 19636dx.pl15.hollins.pics
-    mode: auto
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 0C0E34"
-  server: 82.41.162.194
-  port: 443
-  type: vless
-  uuid: 8bb9eb74-b75c-42a5-8679-eec47e8169ec
-  udp: true
-  tls: true
-  servername: 19636dx.pl15.hollins.pics
-  reality-opts:
-    public-key: ildGPZpxpu1jNk2WeZS5_pOU_z5UkiaxIXEO7GdpazM
-    short-id: 466cbc3ae8aac71c
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /b8781628721c
-    host: 19636dx.pl15.hollins.pics
-    mode: auto
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | FF9889"
-  server: 82.41.162.99
-  port: 443
-  type: vless
-  uuid: 8bb9eb74-b75c-42a5-8679-eec47e8169ec
-  udp: true
-  tls: true
-  servername: 19636dx.pl15.hollins.pics
-  reality-opts:
-    public-key: ildGPZpxpu1jNk2WeZS5_pOU_z5UkiaxIXEO7GdpazM
-    short-id: 466cbc3ae8aac71c
-  client-fingerprint: chrome
-  network: xhttp
-  xhttp-opts:
-    path: /b8781628721c
-    host: 19636dx.pl15.hollins.pics
-    mode: auto
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 691F39"
-  server: pl1.efv.me
-  port: 443
-  type: vless
-  uuid: 2a30e0a3-ec32-4524-b928-5a0d44da3b1e
-  udp: true
-  tls: true
-  servername: pl1.efv.me
-  client-fingerprint: firefox
-  network: xhttp
-  xhttp-opts:
-    path: /api/v2/upload/498aee2dc35eba90cf437ae8
-    host: pl1.efv.me
-    mode: stream-one
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | F490DF"
-  server: 104.17.145.43
-  port: 8443
-  type: vless
-  uuid: 9955847f-fa71-4179-8123-1a30c275f51a
-  udp: true
-  tls: true
-  servername: uk.safebridge.ir
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: uk.safebridge.ir
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 106101"
-  server: 38.91.107.29
-  port: 52014
-  type: vless
-  uuid: 652c1a22-1b2a-42f0-8b01-16de5ca99da3
-  udp: true
-  tls: true
-  flow: xtls-rprx-vision
-  servername: cloudflare.com
-  reality-opts:
-    public-key: JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s
-    short-id: d4b7e8c1a9f2b3e5
-  client-fingerprint: random
-  network: tcp
 - name: "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 475D58"
   server: 62.210.91.10
   port: 23576
@@ -1828,14 +1011,35 @@ proxies:
     short-id: '01'
   client-fingerprint: chrome
   network: tcp
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | D68B82"
-  server: 82.41.162.98
-  port: 443
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 1EC5C2"
+  server: 15.204.97.219
+  port: 23576
   type: vless
-  uuid: 8bb9eb74-b75c-42a5-8679-eec47e8169ec
+  uuid: 48ff2b70-e180-582f-8866-d9a2edeed5f5
   udp: true
   tls: true
-  servername: 19636dx.pl15.hollins.pics
+  flow: xtls-rprx-vision
+  servername: fuck.rkn
+  reality-opts:
+    public-key: 1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s
+    short-id: '01'
+  client-fingerprint: chrome
+  network: tcp
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 668E03"
+  server: 82.38.31.157
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: oZIoA69Q8yhcQV8ka3Pa3A
+  udp: true
+- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 44419C"
+  server: 82.41.162.50
+  port: 443
+  type: vless
+  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
+  udp: true
+  tls: true
+  servername: 19636dx.pl6.hopnode.icu
   reality-opts:
     public-key: ildGPZpxpu1jNk2WeZS5_pOU_z5UkiaxIXEO7GdpazM
     short-id: 466cbc3ae8aac71c
@@ -1843,561 +1047,778 @@ proxies:
   network: xhttp
   xhttp-opts:
     path: /b8781628721c
-    host: 19636dx.pl15.hollins.pics
-    mode: auto
-- name: "KZ \U0001F1F0\U0001F1FF | @Raydikalx | AF4C4B"
-  server: 5.180.52.135
+    host: 19636dx.pl6.hopnode.icu
+- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 055CD3"
+  server: 109.66.98.170
   port: 443
   type: vless
-  uuid: b7ee2aa5-f439-4de9-8cda-17bf5c01155d
+  uuid: d667b167-9fb1-46b9-a1fc-0893028bc8da
+  udp: true
+  tls: true
+  servername: 6bab49t.pl4.fernpath.top
+  reality-opts:
+    public-key: pEyJlQvRSBJYTJDa04wUUE2lxhaQ-RS-tsjKCw8Jjl8
+    short-id: 3fa7061ba75a8305
+  client-fingerprint: firefox
+  network: tcp
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | EFC7C0"
+  server: 47.253.226.114
+  port: 443
+  type: vless
+  uuid: 055a1ce8-2a16-4a0d-a2c2-22826c9b2413
   udp: true
   tls: true
   flow: xtls-rprx-vision
-  servername: kz1.yndx-game.com
+  servername: www.cloudflare.com
+  reality-opts:
+    public-key: Svl81isn16RPAFnjtmYw7A6TPnsEPLHuYYaJht65Rzc
+    short-id: ''
+  client-fingerprint: chrome
+  network: tcp
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 90A416"
+  server: 209.141.46.247
+  port: 8443
+  type: vless
+  uuid: 9b5d497d-06fd-4a0a-b4de-650d1a21e384
+  udp: true
+  tls: false
+  servername: 209.141.46.247
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: 209.141.46.247
+- name: "SE \U0001F1F8\U0001F1EA | @Raydikalx | 49455C"
+  server: 79.108.164.182
+  port: 443
+  type: vless
+  uuid: 12f2c5df-affe-48f1-bd49-614288282dd1
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: swe.srv.hiddenmedia.pw
+  reality-opts:
+    public-key: T-qDypPpfavzWteKpx1KjpW1USCjkBvNc6mzpRglw00
+    short-id: e496f788cd4b7402
   client-fingerprint: firefox
   network: tcp
-- name: "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 554FB2"
-  server: 152.228.162.19
+- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 09FA5F"
+  server: 82.41.162.158
+  port: 443
+  type: vless
+  uuid: d667b167-9fb1-46b9-a1fc-0893028bc8da
+  udp: true
+  tls: true
+  servername: 5852aax.pl7.fernpath.top
+  reality-opts:
+    public-key: H4v527IkwSBPHiYJ_X4MNt6hBM4OZ1PF8WYoX_9GEQ8
+    short-id: c03a3603d7c73b68
+  client-fingerprint: firefox
+  network: xhttp
+  xhttp-opts:
+    path: /6f05d6ead046
+    host: 5852aax.pl7.fernpath.top
+    mode: auto
+- name: "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 955475"
+  server: 62.210.91.2
+  port: 23576
+  type: vless
+  uuid: 48ff2b70-e180-582f-8866-d9a2edeed5f5
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: fuck.rkn
+  reality-opts:
+    public-key: 1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s
+    short-id: ''
+  client-fingerprint: chrome
+  network: tcp
+- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | D08A58"
+  server: news.zoom.us
+  port: 2096
+  type: vless
+  uuid: 76fbf097-5e11-4d39-9cb5-838960308c98
+  udp: true
+  tls: true
+  servername: specialforces.asia
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: specialforces.asia
+- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | A409A0"
+  server: 141.193.213.20
+  port: 2096
+  type: vless
+  uuid: 76fbf097-5e11-4d39-9cb5-838960308c98
+  udp: true
+  tls: true
+  servername: specialforces.asia
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: specialforces.asia
+- name: "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 1BEBF1"
+  server: 154.47.19.33
+  port: 19999
+  type: ss
+  cipher: aes-256-gcm
+  password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+  udp: true
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CB1202"
+  server: 82.38.31.46
+  port: 8080
+  type: ss
+  cipher: chacha20-ietf-poly1305
+  password: oZIoA69Q8yhcQV8ka3Pa3A
+  udp: true
+- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 701753"
+  server: ov-germany1.09vpn.com
   port: 80
   type: vless
-  uuid: 25f86cb1-2140-4085-abcb-c3a0ea7a4be0
+  uuid: 7d90f043-ed7f-40c9-ac2f-352987904958
   udp: true
   tls: false
   network: ws
   ws-opts:
     path: /vless/
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 0C8E98"
-  server: 172.66.203.67
-  port: 443
-  type: vmess
-  uuid: 0cf6d970-3f1d-4aae-a989-92a8f76ae3db
-  alterId: 0
-  cipher: auto
-  udp: true
-  tls: true
-  servername: vmess.lbw666.dpdns.org
-  network: ws
-  ws-opts:
-    path: /ws
-    headers:
-      Host: vmess.lbw666.dpdns.org
-- name: "LT \U0001F1F1\U0001F1F9 | @Raydikalx | A6CA46"
-  server: 212.24.109.127
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 516E52"
+  server: 195.211.98.43
   port: 443
   type: vless
-  uuid: 891f0db1-7a8c-40b5-9c47-39f540e12c64
-  udp: true
-  tls: true
-  servername: bdc5a0t.lt4.h1clayd.click
-  reality-opts:
-    public-key: I-cI3okOx4SiWx96IJOm9T0EZV-MX_7NwZ4DeKS1WDo
-    short-id: 0b7a02ad3ef5b4e3
-  client-fingerprint: firefox
-  network: tcp
-- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 23C275"
-  server: 172.111.146.64
-  port: 80
-  type: vmess
-  uuid: 05b8c783-7f59-47f9-9923-06a465679f6a
-  alterId: 0
-  cipher: auto
-  udp: true
-  tls: false
-  servername: 172.111.146.64
-  network: ws
-  ws-opts:
-    path: /vmess/
-    headers:
-      Host: 172.111.146.64
-- name: "TR \U0001F1F9\U0001F1F7 | @Raydikalx | 1E6363"
-  server: tr.swagvip.sbs
-  port: 11652
-  type: vmess
-  uuid: a98a1e56-1e67-41a8-854d-1fab53760019
-  alterId: 0
-  cipher: auto
-  udp: true
-  tls: false
-  network: ws
-  ws-opts:
-    path: SwagMeli
-- name: "PL \U0001F1F5\U0001F1F1 | @Raydikalx | A262C1"
-  server: 185.138.90.169
-  port: 443
-  type: vless
-  uuid: 2a30e0a3-ec32-4524-b928-5a0d44da3b1e
-  udp: true
-  tls: true
-  servername: pl1.efv.me
-  client-fingerprint: firefox
-  network: xhttp
-  xhttp-opts:
-    path: /api/v2/upload/498aee2dc35eba90cf437ae8
-    host: pl1.efv.me
-    mode: stream-one
-- name: "CH \U0001F1E8\U0001F1ED | @Raydikalx | ACFA77"
-  server: 79.182.72.14
-  port: 443
-  type: vless
-  uuid: 891f0db1-7a8c-40b5-9c47-39f540e12c64
-  udp: true
-  tls: true
-  servername: db55a1t.ch3.dunmore.icu
-  reality-opts:
-    public-key: ndzG-2RYd6SzaNQwok_pua1ZRvHooxdrXXF7x2cEoWs
-    short-id: ae8143e4b336a2cf
-  client-fingerprint: firefox
-  network: tcp
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | RU➜NL CD6873"
-  server: 66.90.91.162
-  port: 443
-  type: vless
-  uuid: b7090f8f-13e9-4171-9671-04c12f634397
-  udp: true
-  tls: true
-  servername: b7090f8f.ferrin.uk
-  client-fingerprint: firefox
-  network: xhttp
-  xhttp-opts:
-    path: /
-    host: b7090f8f.ferrin.uk
-    mode: auto
-- name: "LU \U0001F1F1\U0001F1FA | @Raydikalx | 9278D9"
-  server: 188.114.99.0
-  port: 443
-  type: vless
-  uuid: 538193f3-8f09-483f-9a0c-4ee2b2af9d0e
-  udp: true
-  tls: true
-  servername: abibas.nl.eu.org
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /l33tLhx0SFASG4l9FERJ1g
-    headers:
-      Host: abibas.nl.eu.org
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | 6057B8"
-  server: 172.67.74.177
-  port: 8443
-  type: vless
-  uuid: 9955847f-fa71-4179-8123-1a30c275f51a
-  udp: true
-  tls: true
-  servername: uk.safebridge.ir
-  client-fingerprint: random
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: uk.safebridge.ir
-- name: "LT \U0001F1F1\U0001F1F9 | @Raydikalx | 86601E"
-  server: 1e2008t.lt2.hopnode.icu
-  port: 443
-  type: vless
-  uuid: 9b8bf9a6-0299-4c9f-ad28-54eaabaa5ce0
-  udp: true
-  tls: true
-  servername: 1e2008t.lt2.hopnode.icu
-  reality-opts:
-    public-key: m0dXr7T_MNjMBgPJMP2U6va36AH2-1oKfsGrcCcqSiY
-    short-id: 3a0b3002ea05630c
-  client-fingerprint: firefox
-  network: grpc
-  grpc-opts:
-    grpc-service-name: b88445b32578
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 834F70"
-  server: 82.38.31.219
-  port: 8080
-  type: ss
-  cipher: chacha20-ietf-poly1305
-  password: k1dBOmOB4oqi7Ump37a1bQ
-  udp: true
-- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 588F0E"
-  server: 82.41.162.250
-  port: 443
-  type: vless
-  uuid: 2d6b68d0-8376-4338-8225-db1c8226a6eb
-  udp: true
-  tls: true
-  servername: 8d3887t.nl25.h1clayd.shop
-  reality-opts:
-    public-key: U7ImjCYEBT1tWOuNwz06qezlLVXsXDkcwVUKfIwV6BM
-    short-id: 3c32e1d148f1b29c
-  client-fingerprint: chrome
-  network: tcp
-- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | RU➜DE 3CF91A"
-  server: cdn76.whitenetwork.cloud
-  port: 7452
-  type: vless
-  uuid: 7914b0c4-dbef-437c-8034-13f45ea204ea
+  uuid: 1b4b11d5-4c2d-4533-9a55-636757cdee94
   udp: true
   tls: true
   flow: xtls-rprx-vision
-  servername: passport.yandex.ru
+  servername: www.cloudflare.com
   reality-opts:
-    public-key: 0w339GBhpDiYwa9Wgqu3z3epu8dHAzeYUFXPtvzK8To
-    short-id: 190c27ae5f2e4d2c
+    public-key: xPnpkXu5qfwIArlHKvJsqKJnGdGbJK1tT2GzWMyLohA
+    short-id: 9c56fddf237e8eaf
   client-fingerprint: chrome
   network: tcp
-- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9494E3"
-  server: 45.131.4.255
-  port: 8443
-  type: vmess
-  uuid: 60441548-b68e-43b2-8191-e3b884be4b3c
-  alterId: 0
-  cipher: auto
+- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 9DA282"
+  server: 188.114.99.137
+  port: 443
+  type: vless
+  uuid: 4e4f1f70-5e56-4a76-bb9d-db087f4690c4
   udp: true
   tls: true
-  servername: v2ray1.dozapp.xyz
+  servername: jp3.yohototo.top
   network: ws
   ws-opts:
-    path: /lMnsZUN4/
+    path: /tyxyws
     headers:
-      Host: v2ray1.dozapp.xyz
+      Host: jp3.yohototo.top
+- name: "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 31AC44"
+  server: 209.200.246.148
+  port: 443
+  type: vless
+  uuid: ca52e2b6-fb9f-4dac-b6dc-49da9923f251
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: www.cloudflare.com
+  reality-opts:
+    public-key: uTmb-ytXsx8p0fkBz7A76SHpWk7_oVutIA4LGTE8BQk
+    short-id: f98843107912e782
+  client-fingerprint: chrome
+  network: tcp
+- name: "FI \U0001F1EB\U0001F1EE | @Raydikalx | 9E787B"
+  server: 91.215.42.128
+  port: 443
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  udp: true
+  tls: true
+  servername: cdn.dobrotogether.fun
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /session-ws
+    headers:
+      Host: cdn.dobrotogether.fun
+- name: "KR \U0001F1F0\U0001F1F7 | @Raydikalx | 07A735"
+  server: 89.19.49.175
+  port: 443
+  type: vless
+  uuid: 7e2f2c84-98dc-46a5-a641-83bd90625bd2
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: www.ubuntu.com
+  reality-opts:
+    public-key: LXK0Tpr1hvjmn46-5LmXg3S_vcpmAZPmoi19jQK_7DE
+    short-id: f0b83ca39040cf62
+  client-fingerprint: chrome
+  network: tcp
+- name: "NG \U0001F1F3\U0001F1EC | @Raydikalx | 5430EB"
+  server: b99f90x.es2.hopnode.icu
+  port: 443
+  type: vless
+  uuid: 55bd4521-3f45-4749-9855-6f37d0140984
+  udp: true
+  tls: true
+  servername: b99f90x.es2.hopnode.icu
+  reality-opts:
+    public-key: tr6X8GNw07O9IWZDjEMbpAtZADdxINCV4R_cQe2BlGQ
+    short-id: dcbb9788acdda38b
+  client-fingerprint: chrome
+  network: xhttp
+  xhttp-opts:
+    path: /1ea3c31d6df9
+    host: b99f90x.es2.hopnode.icu
+    mode: auto
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | BD8860"
+  server: 104.17.135.4
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: "SG \U0001F1F8\U0001F1EC | @Raydikalx | 970D83"
+  server: 38.127.216.82
+  port: 443
+  type: vless
+  uuid: 89900e62-0bb3-410e-991f-73001837294c
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: www.ubuntu.com
+  reality-opts:
+    public-key: 1lHyOfeMQnJ6e6tq75lwxCeLH6TGvjWoMP4R8zlCcBI
+    short-id: 13f0524036c12fc7
+  client-fingerprint: chrome
+  network: tcp
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | B77A90"
+  server: cmcc.090227.xyz
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8D1CD3"
+  server: 192.9.228.125
+  port: 8443
+  type: vless
+  uuid: a71a3430-f22e-4317-b0c8-6dadf2b2c9e4
+  udp: true
+  tls: false
+  servername: 192.9.228.125
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: 192.9.228.125
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 1554AF"
+  server: 104.17.139.125
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | B6DD2A"
+  server: 188.114.96.3
+  port: 443
+  type: vless
+  uuid: 4e4f1f70-5e56-4a76-bb9d-db087f4690c4
+  udp: true
+  tls: true
+  servername: jp3.yohototo.top
+  network: ws
+  ws-opts:
+    path: /tyxyws
+    headers:
+      Host: jp3.yohototo.top
+- name: "NL \U0001F1F3\U0001F1F1 | @Raydikalx | RU➜NL 80314A"
+  server: 83.141.92.243
+  port: 17443
+  type: vless
+  uuid: 44a20acd-da91-45ae-9074-9a3886a61a17
+  udp: true
+  tls: true
+  servername: 83-141-92-243.sslip.io
+  network: ws
+  ws-opts:
+    path: /smf-blank-nl-7827cb86c47846?smf_observe=gN9qRr7CwXqKQWso9m7P2MO48rl-OxbbQYBVfybYCuY
+    headers:
+      Host: 83-141-92-243.sslip.io
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 3277EE"
+  server: icook.hk
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: "DE \U0001F1E9\U0001F1EA | @Raydikalx | FDF686"
+  server: zibanabz.jonsonvip.ir
+  port: 8080
+  type: vless
+  uuid: 9ca7c028-2fe7-456e-bb13-e7043bdf299e
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: ssh.webdade.com
+  reality-opts:
+    public-key: aiFPeLurQNAOYZhwdXsYwxCxBgw6qg8rt0UvdrdNPTY
+    short-id: ed516450fce897dd
+  client-fingerprint: chrome
+  network: tcp
+- name: "FI \U0001F1EB\U0001F1EE | @Raydikalx | D01626"
+  server: cdn.playremote.stream
+  port: 443
+  type: vless
+  uuid: 00000000-0000-0001-0000-000000000000
+  udp: true
+  tls: true
+  servername: cdn.playremote.stream
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /session-ws
+    headers:
+      Host: cdn.playremote.stream
+- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 4E1F54"
+  server: sync.2ml.bid
+  port: 443
+  type: vless
+  uuid: 8344360f-0349-4784-a19f-33fd92e89389
+  udp: true
+  tls: true
+  servername: sync.2ml.bid
+  network: grpc
+  grpc-opts:
+    grpc-service-name: v3-direct
+- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | E75AED"
+  server: 104.18.53.172
+  port: 8443
+  type: vless
+  uuid: 8344360f-0349-4784-a19f-33fd92e89389
+  udp: true
+  tls: true
+  servername: sync.2ml.bid
+  client-fingerprint: firefox
+  network: grpc
+  grpc-opts:
+    grpc-service-name: v3-direct
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 81F934"
+  server: www.npmjs.com
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 4D24B9"
+  server: icook.tw
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | D6DB91"
+  server: www.musinsa.com
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 08CC79"
+  server: 172.64.80.1
+  port: 443
+  type: vless
+  uuid: 8344360f-0349-4784-a19f-33fd92e89389
+  udp: true
+  tls: true
+  servername: sync.2ml.bid
+  client-fingerprint: chrome
+  network: grpc
+  grpc-opts:
+    grpc-service-name: v3-direct
+- name: "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 29261B"
+  server: 188.114.99.0
+  port: 443
+  type: vless
+  uuid: 8344360f-0349-4784-a19f-33fd92e89389
+  udp: true
+  tls: true
+  servername: sync.2ml.bid
+  network: grpc
+  grpc-opts:
+    grpc-service-name: v3-direct
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 08EE46"
+  server: 188.114.99.0
+  port: 443
+  type: vless
+  uuid: b9e92e24-c983-4e6d-9b9f-f36fc8d29ee7
+  udp: true
+  tls: true
+  encryption: mlkem768x25519plus.native.0rtt.LwKhz4TCnv9sz8Rwkf8MP7dn9SQVb7MYNIWF9QcCsAc
+  servername: usir.vgs.net.tr
+  network: xhttp
+  xhttp-opts:
+    path: /requestdatasources
+    host: usir.vgs.net.tr
+    mode: auto
+    x-padding-bytes: 100-1000
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | 175252"
+  server: www.hubspot.com
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
+- name: "US \U0001F1FA\U0001F1F8 | @Raydikalx | B28EDB"
+  server: 172.64.150.17
+  port: 443
+  type: vless
+  uuid: 54a84681-99f5-4cff-b42a-832746b0877d
+  udp: true
+  tls: true
+  servername: xx.jimobenpao.com
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: xx.jimobenpao.com
 proxy-groups:
 - name: "\U0001F680 @Raydikalx"
   type: select
   proxies:
   - ♻️ Auto | @Raydikalx
   - "\U0001F52F Fallback | @Raydikalx"
-  - "RO \U0001F1F7\U0001F1F4 | @Raydikalx | 63E6FA"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 5D90F1"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E6DED9"
-  - "SE \U0001F1F8\U0001F1EA | @Raydikalx | 24A9A4"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 17785B"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | E79C80"
-  - "IE \U0001F1EE\U0001F1EA | @Raydikalx | 1FB2B9"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | C2F3AF"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 372CA7"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 371439"
-  - "IE \U0001F1EE\U0001F1EA | @Raydikalx | D78864"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 879454"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | A27592"
-  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 32C65E"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 177435"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 5F0414"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 70DCF4"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | EB9975"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 460E1C"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | BA5CE0"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | 5CFBA3"
-  - "SE \U0001F1F8\U0001F1EA | @Raydikalx | F7713B"
+  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | BA5E42"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 7B08BC"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6FB549"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 157557"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 10AA24"
+  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 759412"
+  - "KZ \U0001F1F0\U0001F1FF | @Raydikalx | 00D4A9"
   - "US \U0001F1FA\U0001F1F8 | @Raydikalx | C86ABA"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 082DC8"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8CF06B"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 553E63"
-  - "IT \U0001F1EE\U0001F1F9 | @Raydikalx | AA35E9"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 178DEC"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 931ADD"
+  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 004741"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 1BCF09"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | C81E7D"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 8C145E"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BF2C3F"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 169112"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D0A757"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | F40693"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 0B1A41"
+  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 35EF9D"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2155C7"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 59B4CF"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B57E00"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5CFE52"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E338FE"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B10C19"
-  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 5D1AFC"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 09FA5F"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | BDC6B9"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D16AA9"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D6A012"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 036515"
   - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 536206"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 89FEC3"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6D0EBA"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | A0EA09"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 0B0847"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 32C65E"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 4B5E36"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9F829F"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 6F7558"
+  - "EE \U0001F1EA\U0001F1EA | @Raydikalx | 458846"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | F0E898"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 377AB9"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CD0FA7"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 1E86E6"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6ACD13"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2213E0"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 33BC0D"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | CB67C6"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6F14DC"
+  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | EA7629"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B394B4"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 4F60D1"
+  - "HK \U0001F1ED\U0001F1F0 | @Raydikalx | 4F7BFE"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 028A48"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8D9E8F"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7F1FD1"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 1605BD"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 034CA4"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | E2EDF3"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 7B4ED8"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | RU➜US 46C50D"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BA9EC2"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | A70C7C"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 3BA796"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | FF7A71"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 4B3A31"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 3EFF1D"
   - "CH \U0001F1E8\U0001F1ED | @Raydikalx | 1E368C"
   - "CH \U0001F1E8\U0001F1ED | @Raydikalx | D2E6EE"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 027C48"
-  - "EE \U0001F1EA\U0001F1EA | @Raydikalx | 8B788A"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | A1D70A"
-  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 4DD190"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 7DA3D8"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 52C210"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BF2C3F"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | A2D3B1"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 0C90A3"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7702A8"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | B8C0A5"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 4D1F3D"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 83D7BD"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | F9CAF7"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 7D78A5"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 957B9B"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 4B5E36"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2155C7"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | 2E1DC2"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | EF5B6B"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | F37DDD"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CD0FA7"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E338FE"
-  - "NG \U0001F1F3\U0001F1EC | @Raydikalx | 3371A7"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6ACD13"
-  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 1FC8E1"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | A3EC72"
-  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 7D3A5A"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 04D7F2"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | EA7629"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | BD1E04"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 221D0D"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 88B793"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | B76232"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | B84B24"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 1BEBF1"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | A44692"
   - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | ABF4EF"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 3EFF1D"
-  - "CH \U0001F1E8\U0001F1ED | @Raydikalx | 0B5D7C"
-  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 87BDDA"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B57E00"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D0A757"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2213E0"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 1605BD"
   - "CH \U0001F1E8\U0001F1ED | @Raydikalx | 193B34"
-  - "SE \U0001F1F8\U0001F1EA | @Raydikalx | 8B0D09"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | RU➜PL D6127A"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9A2303"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 1EF2CF"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | E2EDF3"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | 8D0FAD"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 5CA845"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7DDF5F"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 036515"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 59B4CF"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6C3403"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | D5F7CF"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 08529E"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | CE02B9"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 4289B8"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 8C145E"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7F1FD1"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CB1202"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | FC89A8"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5CFE52"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9FEDAF"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 918C0D"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 973939"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 13A674"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8A84F4"
-  - "EE \U0001F1EA\U0001F1EA | @Raydikalx | 64BE01"
-  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 4B3A31"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D16AA9"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 516E52"
-  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 7EE5CB"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 668E03"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | DE6B5F"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8E76CC"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | 6806A0"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 026F23"
+  - "CH \U0001F1E8\U0001F1ED | @Raydikalx | 0B5D7C"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5A4352"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 0499F5"
-  - "TH \U0001F1F9\U0001F1ED | @Raydikalx | C8A3EC"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | EC8AC9"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | 670A58"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6D0EBA"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 89FEC3"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BA9EC2"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 541F44"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | C3457A"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 31AC44"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | CB67C6"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D6A012"
-  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 955475"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 96C562"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 41F8ED"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | F0BFFB"
-  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 72CADA"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 47E914"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | B5E24A"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | 871F34"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | BFA7C9"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 976D9D"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | ED6104"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 944F54"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | A6774E"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 0C0E34"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | FF9889"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 691F39"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | F490DF"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 106101"
-  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 475D58"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | D68B82"
-  - "KZ \U0001F1F0\U0001F1FF | @Raydikalx | AF4C4B"
-  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 554FB2"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 0C8E98"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | A6CA46"
-  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 23C275"
-  - "TR \U0001F1F9\U0001F1F7 | @Raydikalx | 1E6363"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | A262C1"
-  - "CH \U0001F1E8\U0001F1ED | @Raydikalx | ACFA77"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | RU➜NL CD6873"
-  - "LU \U0001F1F1\U0001F1FA | @Raydikalx | 9278D9"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 6057B8"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | 86601E"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9A2303"
+  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | 8D0FAD"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 90C1D6"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | DE6B5F"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8A84F4"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 66830B"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 6764B4"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 973939"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 7D3A5A"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | A44692"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 026F23"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | BA43A3"
+  - "EE \U0001F1EA\U0001F1EA | @Raydikalx | 64BE01"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | FF69D9"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 13A674"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 22F67F"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | RU➜DE 68DCD9"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 834F70"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 588F0E"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | RU➜DE 3CF91A"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9494E3"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 72FD17"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 541F44"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 96C562"
+  - "TR \U0001F1F9\U0001F1F7 | @Raydikalx | IR➜TR 96D028"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 41F8ED"
+  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 475D58"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 1EC5C2"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 668E03"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 44419C"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 055CD3"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | EFC7C0"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 90A416"
+  - "SE \U0001F1F8\U0001F1EA | @Raydikalx | 49455C"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 09FA5F"
+  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 955475"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | D08A58"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | A409A0"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 1BEBF1"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CB1202"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 701753"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 516E52"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 9DA282"
+  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 31AC44"
+  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 9E787B"
+  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | 07A735"
+  - "NG \U0001F1F3\U0001F1EC | @Raydikalx | 5430EB"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | BD8860"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 970D83"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | B77A90"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8D1CD3"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 1554AF"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | B6DD2A"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | RU➜NL 80314A"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 3277EE"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | FDF686"
+  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | D01626"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 4E1F54"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | E75AED"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 81F934"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 4D24B9"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | D6DB91"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 08CC79"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 29261B"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 08EE46"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 175252"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | B28EDB"
 - name: ♻️ Auto | @Raydikalx
   type: url-test
   url: http://www.gstatic.com/generate_204
   interval: 300
   tolerance: 50
   proxies: &id001
-  - "RO \U0001F1F7\U0001F1F4 | @Raydikalx | 63E6FA"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 5D90F1"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E6DED9"
-  - "SE \U0001F1F8\U0001F1EA | @Raydikalx | 24A9A4"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 17785B"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | E79C80"
-  - "IE \U0001F1EE\U0001F1EA | @Raydikalx | 1FB2B9"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | C2F3AF"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 372CA7"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 371439"
-  - "IE \U0001F1EE\U0001F1EA | @Raydikalx | D78864"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 879454"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | A27592"
-  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 32C65E"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 177435"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 5F0414"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 70DCF4"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | EB9975"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 460E1C"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | BA5CE0"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | 5CFBA3"
-  - "SE \U0001F1F8\U0001F1EA | @Raydikalx | F7713B"
+  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | BA5E42"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 7B08BC"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6FB549"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 157557"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 10AA24"
+  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 759412"
+  - "KZ \U0001F1F0\U0001F1FF | @Raydikalx | 00D4A9"
   - "US \U0001F1FA\U0001F1F8 | @Raydikalx | C86ABA"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 082DC8"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8CF06B"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 553E63"
-  - "IT \U0001F1EE\U0001F1F9 | @Raydikalx | AA35E9"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 178DEC"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 931ADD"
+  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 004741"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 1BCF09"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | C81E7D"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 8C145E"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BF2C3F"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 169112"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D0A757"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | F40693"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 0B1A41"
+  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 35EF9D"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2155C7"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 59B4CF"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B57E00"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5CFE52"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E338FE"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B10C19"
-  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 5D1AFC"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 09FA5F"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | BDC6B9"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D16AA9"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D6A012"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 036515"
   - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 536206"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 89FEC3"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6D0EBA"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | A0EA09"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 0B0847"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 32C65E"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 4B5E36"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9F829F"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 6F7558"
+  - "EE \U0001F1EA\U0001F1EA | @Raydikalx | 458846"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | F0E898"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 377AB9"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CD0FA7"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 1E86E6"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6ACD13"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2213E0"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 33BC0D"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | CB67C6"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6F14DC"
+  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | EA7629"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B394B4"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 4F60D1"
+  - "HK \U0001F1ED\U0001F1F0 | @Raydikalx | 4F7BFE"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 028A48"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8D9E8F"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7F1FD1"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 1605BD"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 034CA4"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | E2EDF3"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 7B4ED8"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | RU➜US 46C50D"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BA9EC2"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | A70C7C"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 3BA796"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | FF7A71"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 4B3A31"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 3EFF1D"
   - "CH \U0001F1E8\U0001F1ED | @Raydikalx | 1E368C"
   - "CH \U0001F1E8\U0001F1ED | @Raydikalx | D2E6EE"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 027C48"
-  - "EE \U0001F1EA\U0001F1EA | @Raydikalx | 8B788A"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | A1D70A"
-  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 4DD190"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 7DA3D8"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 52C210"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BF2C3F"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | A2D3B1"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 0C90A3"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7702A8"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | B8C0A5"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 4D1F3D"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 83D7BD"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | F9CAF7"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 7D78A5"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 957B9B"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 4B5E36"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2155C7"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | 2E1DC2"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | EF5B6B"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | F37DDD"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CD0FA7"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | E338FE"
-  - "NG \U0001F1F3\U0001F1EC | @Raydikalx | 3371A7"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6ACD13"
-  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 1FC8E1"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | A3EC72"
-  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 7D3A5A"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 04D7F2"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | EA7629"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | BD1E04"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 221D0D"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 88B793"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | B76232"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | B84B24"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 1BEBF1"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | A44692"
   - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | ABF4EF"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 3EFF1D"
-  - "CH \U0001F1E8\U0001F1ED | @Raydikalx | 0B5D7C"
-  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 87BDDA"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | B57E00"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D0A757"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 2213E0"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 1605BD"
   - "CH \U0001F1E8\U0001F1ED | @Raydikalx | 193B34"
-  - "SE \U0001F1F8\U0001F1EA | @Raydikalx | 8B0D09"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | RU➜PL D6127A"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9A2303"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 1EF2CF"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | E2EDF3"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | 8D0FAD"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 5CA845"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7DDF5F"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 036515"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 59B4CF"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6C3403"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | D5F7CF"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 08529E"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | CE02B9"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 4289B8"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 8C145E"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 7F1FD1"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CB1202"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | FC89A8"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5CFE52"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9FEDAF"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 918C0D"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 973939"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 13A674"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8A84F4"
-  - "EE \U0001F1EA\U0001F1EA | @Raydikalx | 64BE01"
-  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 4B3A31"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D16AA9"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 516E52"
-  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 7EE5CB"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 668E03"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | DE6B5F"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8E76CC"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | 6806A0"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 026F23"
+  - "CH \U0001F1E8\U0001F1ED | @Raydikalx | 0B5D7C"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 5A4352"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 0499F5"
-  - "TH \U0001F1F9\U0001F1ED | @Raydikalx | C8A3EC"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | EC8AC9"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | 670A58"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 6D0EBA"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 89FEC3"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | BA9EC2"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 541F44"
-  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | C3457A"
-  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 31AC44"
-  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | CB67C6"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | D6A012"
-  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 955475"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 96C562"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 41F8ED"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | F0BFFB"
-  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 72CADA"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 47E914"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | B5E24A"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | 871F34"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | BFA7C9"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 976D9D"
-  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | ED6104"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 944F54"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | A6774E"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 0C0E34"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | FF9889"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 691F39"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | F490DF"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 106101"
-  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 475D58"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | D68B82"
-  - "KZ \U0001F1F0\U0001F1FF | @Raydikalx | AF4C4B"
-  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 554FB2"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 0C8E98"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | A6CA46"
-  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 23C275"
-  - "TR \U0001F1F9\U0001F1F7 | @Raydikalx | 1E6363"
-  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | A262C1"
-  - "CH \U0001F1E8\U0001F1ED | @Raydikalx | ACFA77"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | RU➜NL CD6873"
-  - "LU \U0001F1F1\U0001F1FA | @Raydikalx | 9278D9"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 6057B8"
-  - "LT \U0001F1F1\U0001F1F9 | @Raydikalx | 86601E"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9A2303"
+  - "GB \U0001F1EC\U0001F1E7 | @Raydikalx | 8D0FAD"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 90C1D6"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | DE6B5F"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8A84F4"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 66830B"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 6764B4"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 973939"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 7D3A5A"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | A44692"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 026F23"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | BA43A3"
+  - "EE \U0001F1EA\U0001F1EA | @Raydikalx | 64BE01"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | FF69D9"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 13A674"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 22F67F"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | RU➜DE 68DCD9"
   - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 834F70"
-  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 588F0E"
-  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | RU➜DE 3CF91A"
-  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 9494E3"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 72FD17"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 541F44"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 96C562"
+  - "TR \U0001F1F9\U0001F1F7 | @Raydikalx | IR➜TR 96D028"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 41F8ED"
+  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 475D58"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 1EC5C2"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | 668E03"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 44419C"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 055CD3"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | EFC7C0"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 90A416"
+  - "SE \U0001F1F8\U0001F1EA | @Raydikalx | 49455C"
+  - "PL \U0001F1F5\U0001F1F1 | @Raydikalx | 09FA5F"
+  - "FR \U0001F1EB\U0001F1F7 | @Raydikalx | 955475"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | D08A58"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | A409A0"
+  - "AT \U0001F1E6\U0001F1F9 | @Raydikalx | 1BEBF1"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | CB1202"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | 701753"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 516E52"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 9DA282"
+  - "CA \U0001F1E8\U0001F1E6 | @Raydikalx | 31AC44"
+  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | 9E787B"
+  - "KR \U0001F1F0\U0001F1F7 | @Raydikalx | 07A735"
+  - "NG \U0001F1F3\U0001F1EC | @Raydikalx | 5430EB"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | BD8860"
+  - "SG \U0001F1F8\U0001F1EC | @Raydikalx | 970D83"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | B77A90"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 8D1CD3"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 1554AF"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | B6DD2A"
+  - "NL \U0001F1F3\U0001F1F1 | @Raydikalx | RU➜NL 80314A"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 3277EE"
+  - "DE \U0001F1E9\U0001F1EA | @Raydikalx | FDF686"
+  - "FI \U0001F1EB\U0001F1EE | @Raydikalx | D01626"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 4E1F54"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | E75AED"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 81F934"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 4D24B9"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | D6DB91"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 08CC79"
+  - "JP \U0001F1EF\U0001F1F5 | @Raydikalx | 29261B"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 08EE46"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | 175252"
+  - "US \U0001F1FA\U0001F1F8 | @Raydikalx | B28EDB"
 - name: "\U0001F52F Fallback | @Raydikalx"
   type: fallback
   url: http://www.gstatic.com/generate_204

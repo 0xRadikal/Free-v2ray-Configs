@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T19:25:39Z",
+  "generated_at": "2026-12-26T11:39:24Z",
   "source": "tunnels",
   "criterion": "the server stands inside the named country and the traffic comes out in another one, both measured; at least two real proxied requests in this update succeeded",
   "location_method": "connection time from inside the country against Germany (Globalping); exit: DB-IP Country Lite on the exit address seen during the test",
@@ -9,31 +9,16 @@
       "name": "Russia",
       "code": "RU",
       "flag": "🇷🇺",
-      "count": 55,
+      "count": 29,
       "exits": {
-        "DE": 9,
-        "NL": 9,
-        "LV": 7,
-        "FI": 5,
-        "GB": 5,
-        "US": 5,
-        "LT": 4,
-        "PL": 4,
-        "FR": 2,
-        "SE": 2,
-        "EE": 1,
-        "ES": 1,
-        "JP": 1
-      }
-    },
-    {
-      "file": "Tunnels/Turkey.txt",
-      "name": "Turkey",
-      "code": "TR",
-      "flag": "🇹🇷",
-      "count": 3,
-      "exits": {
+        "DE": 10,
+        "NL": 10,
+        "FI": 2,
         "US": 2,
+        "GB": 1,
+        "IT": 1,
+        "LT": 1,
+        "NG": 1,
         "PL": 1
       }
     },
@@ -42,16 +27,25 @@
       "name": "Iran",
       "code": "IR",
       "flag": "🇮🇷",
-      "count": 2,
+      "count": 1,
       "exits": {
-        "NL": 1,
         "TR": 1
+      }
+    },
+    {
+      "file": "Tunnels/Turkey.txt",
+      "name": "Turkey",
+      "code": "TR",
+      "flag": "🇹🇷",
+      "count": 1,
+      "exits": {
+        "PL": 1
       }
     }
   ],
   "stats": {
     "countries": 3,
-    "configs": 60,
+    "configs": 31,
     "min_per_country": 1
   }
 }
