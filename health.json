@@ -1,8 +1,8 @@
 {
   "brand": "@Raydikalx",
-  "checked_at": "2026-12-28T06:39:38.375315+00:00",
-  "checked_at_unix": 1798439978,
-  "elapsed_seconds": 22.5,
+  "checked_at": "2026-12-28T07:54:27.195802+00:00",
+  "checked_at_unix": 1798444467,
+  "elapsed_seconds": 22.4,
   "summary": {
     "total": 13,
     "ok": 9,
@@ -20,7 +20,7 @@
       "count": 670,
       "http_code": 200,
       "attempts": 1,
-      "latency_ms": 228
+      "latency_ms": 132
     },
     {
       "url": "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt",
@@ -30,7 +30,7 @@
       "count": 1069,
       "http_code": 200,
       "attempts": 1,
-      "latency_ms": 73
+      "latency_ms": 96
     },
     {
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_1.txt",
@@ -53,10 +53,10 @@
       "tier": "light",
       "name": "server.txt",
       "status": "ok",
-      "count": 2659,
+      "count": 2666,
       "http_code": 200,
       "attempts": 1,
-      "latency_ms": 135
+      "latency_ms": 285
     },
     {
       "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
@@ -76,7 +76,7 @@
       "count": 2045,
       "http_code": 200,
       "attempts": 1,
-      "latency_ms": 159
+      "latency_ms": 166
     },
     {
       "url": "https://raw.githubusercontent.com/LalatinaHub/LatinaSub/main/result/sub",
@@ -86,7 +86,7 @@
       "count": 500,
       "http_code": 200,
       "attempts": 1,
-      "latency_ms": 191
+      "latency_ms": 158
     },
     {
       "url": "https://raw.githubusercontent.com/indelingDanil/MyAppVPN-subs/output/all.txt",
@@ -96,7 +96,7 @@
       "count": 3053,
       "http_code": 200,
       "attempts": 1,
-      "latency_ms": 304
+      "latency_ms": 353
     },
     {
       "url": "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt",
@@ -122,7 +122,7 @@
       "count": 8095,
       "http_code": 200,
       "attempts": 1,
-      "latency_ms": 490
+      "latency_ms": 531
     },
     {
       "url": "https://raw.githubusercontent.com/ShadowException/VPN/refs/heads/main/configs/VPN-cat",
@@ -132,7 +132,7 @@
       "count": 143,
       "http_code": 200,
       "attempts": 1,
-      "latency_ms": 41
+      "latency_ms": 114
     }
   ],
   "converters": {
@@ -340,25 +340,25 @@
   "converter_gate": {},
   "geo": {
     "db_loaded": 1,
-    "by_ip_literal": 6156,
+    "by_ip_literal": 6153,
     "unknown_ip_literal": 2,
-    "by_dns": 918,
-    "dns_failed": 285,
+    "by_dns": 916,
+    "dns_failed": 287,
     "unknown_after_dns": 1,
     "skipped_no_db": 0,
-    "hosts_resolved": 7074,
-    "hosts_unknown": 288
+    "hosts_resolved": 7069,
+    "hosts_unknown": 290
   },
   "cascade": {
     "exit_country": {
-      "colo": "IAD",
+      "colo": "MSP",
       "loc": "US",
       "source": "https://cp.cloudflare.com/cdn-cgi/trace"
     },
     "layers": {
       "l0_l1": {
-        "in": 9713,
-        "out": 9689,
+        "in": 9707,
+        "out": 9683,
         "dropped": {
           "unparsable": 20,
           "invalid_port": 0,
@@ -366,84 +366,84 @@
           "unroutable_server": 2,
           "invalid_server": 2
         },
-        "endpoints_unique": 7976,
-        "dedup_saving_pct": 17.68,
+        "endpoints_unique": 7970,
+        "dedup_saving_pct": 17.69,
         "seconds": 0.38
       },
       "l2": {
-        "in": 9689,
-        "out": 7944,
-        "open_pct": 81.99,
-        "open_pct_of_raw_input": 81.79,
-        "dns_failed": 283,
-        "dns_seconds": 13.3,
-        "tcp_seconds": 6.78,
+        "in": 9683,
+        "out": 7909,
+        "open_pct": 81.68,
+        "open_pct_of_raw_input": 81.48,
+        "dns_failed": 286,
+        "dns_seconds": 12.09,
+        "tcp_seconds": 6.85,
         "fd_before": 6,
         "fd_after": 6,
-        "seconds": 20.98
+        "seconds": 19.61
       },
       "l3": {
-        "in": 7944,
+        "in": 7909,
         "rounds": 3,
         "per_run_ok": [
-          2550,
-          2306,
-          2192
+          2564,
+          2272,
+          2148
         ],
-        "ever_ok": 2550,
-        "stable": 2192,
-        "flaky_pct": 14.04,
-        "seconds": 99.47
+        "ever_ok": 2564,
+        "stable": 2148,
+        "flaky_pct": 16.22,
+        "seconds": 99.75
       }
     },
     "buckets": {
-      "verified": 1977,
-      "fast": 1727,
-      "secure": 1488,
+      "verified": 1941,
+      "fast": 1653,
+      "secure": 1453,
       "top": 100,
       "top_short_by": 0,
-      "top_operators": 67,
+      "top_operators": 65,
       "fast_threshold_ms": 800,
-      "same_server_lines_removed": 215
+      "same_server_lines_removed": 207
     },
     "iran": {
-      "open": 137,
-      "blocked": 1832,
-      "unknown": 8,
-      "carried_traffic": 111,
-      "published": 111,
-      "home_tested": 109,
+      "open": 122,
+      "blocked": 1812,
+      "unknown": 7,
+      "carried_traffic": 107,
+      "published": 107,
+      "home_tested": 107,
       "in_top": 100
     },
     "exits": {
-      "known": 2191,
-      "unknown": 1,
-      "not_the_server_country": 251,
-      "through_a_tunnel": 35
+      "known": 2144,
+      "unknown": 4,
+      "not_the_server_country": 228,
+      "through_a_tunnel": 34
     },
-    "total_seconds": 162.98
+    "total_seconds": 156.1
   },
   "freshness": {
     "cascade": {
       "state": "fresh",
-      "tested_at": "2026-12-28 06:42 UTC",
+      "tested_at": "2026-12-28 07:57 UTC",
       "age_minutes": 0,
-      "detail": "1977 configs",
+      "detail": "1941 configs",
       "restored_optional": [
         "Tunnels"
       ]
     },
     "google": {
       "state": "fresh",
-      "tested_at": "2026-12-28 06:45 UTC",
+      "tested_at": "2026-12-28 08:00 UTC",
       "age_minutes": 0,
-      "detail": "1451 configs"
+      "detail": "1449 configs"
     },
     "meta": {
       "state": "fresh",
-      "tested_at": "2026-12-28 06:46 UTC",
+      "tested_at": "2026-12-28 08:00 UTC",
       "age_minutes": 0,
-      "detail": "1345 configs"
+      "detail": "1333 configs"
     }
   },
   "google": {
@@ -478,7 +478,7 @@
       }
     },
     "removed_previous": [],
-    "input": 1977,
+    "input": 1941,
     "reference": {
       "ok": true,
       "endpoints": {
@@ -520,130 +520,132 @@
       }
     },
     "per_round_seconds": [
-      67.3,
-      65.36
+      68.25,
+      68.45
     ],
-    "panel_ready": 1568,
-    "fail": 282,
+    "panel_ready": 1531,
+    "fail": 283,
     "unknown": 127,
-    "judged": 1850,
+    "judged": 1814,
     "per_service": {
       "gstatic": {
-        "all_ok": 1805,
-        "all_fail": 9,
-        "mixed": 36,
+        "all_ok": 1783,
+        "all_fail": 7,
+        "mixed": 24,
         "fail_outcomes": {
-          "error": 54
+          "error": 38
         }
       },
       "youtube": {
-        "all_ok": 1815,
-        "all_fail": 14,
-        "mixed": 21,
+        "all_ok": 1779,
+        "all_fail": 16,
+        "mixed": 19,
         "fail_outcomes": {
-          "error": 49
+          "error": 51
         }
       },
       "play": {
-        "all_ok": 1820,
-        "all_fail": 10,
-        "mixed": 20,
+        "all_ok": 1793,
+        "all_fail": 9,
+        "mixed": 12,
         "fail_outcomes": {
-          "error": 40
+          "error": 30
         }
       },
       "maven": {
-        "all_ok": 1684,
-        "all_fail": 137,
-        "mixed": 29,
+        "all_ok": 1674,
+        "all_fail": 128,
+        "mixed": 12,
         "fail_outcomes": {
-          "error": 63,
-          "status404": 240
+          "error": 39,
+          "status404": 229
         }
       },
       "gemini": {
-        "all_ok": 1686,
-        "all_fail": 136,
-        "mixed": 28,
+        "all_ok": 1641,
+        "all_fail": 152,
+        "mixed": 21,
         "fail_outcomes": {
-          "error": 52,
-          "status404": 112,
-          "status403": 136
+          "error": 51,
+          "status404": 151,
+          "status403": 123
         }
       }
     },
     "geo": {
       "source": "https://www.youtube.com/sw.js_data",
       "kept_by_country": {
-        "US": 610,
-        "GB": 211,
-        "IN": 128,
-        "JO": 90,
-        "DE": 67,
+        "US": 623,
+        "GB": 204,
+        "IN": 131,
+        "JO": 91,
+        "DE": 60,
         "FR": 42,
-        "ID": 34,
-        "SE": 30,
-        "CH": 20,
-        "TR": 18,
-        "NL": 15,
-        "PL": 13,
-        "AU": 10,
+        "SE": 33,
+        "ID": 31,
+        "CH": 21,
+        "TR": 16,
+        "CA": 12,
+        "JP": 12,
+        "AU": 9,
         "LV": 9,
-        "SG": 9,
+        "ES": 8,
         "LU": 8,
         "MD": 8,
-        "CA": 7,
+        "NL": 8,
+        "PL": 8,
+        "SG": 8,
         "EG": 7,
-        "ES": 7,
         "IS": 7,
-        "JP": 7,
+        "LT": 7,
         "BD": 6,
         "BR": 6,
-        "LT": 6,
         "NP": 6,
-        "TH": 6,
         "EE": 5,
         "KZ": 5,
+        "TH": 5,
         "HK": 4,
         "KH": 4,
         "KR": 4,
         "PH": 4,
-        "ZA": 4,
         "AE": 3,
         "LK": 3,
         "OM": 3,
-        "IE": 2,
+        "FI": 2,
         "IL": 2,
-        "IT": 2,
         "MX": 2,
-        "RO": 2,
+        "QA": 2,
         "RS": 2,
         "SA": 2,
+        "UA": 2,
+        "AT": 1,
         "BE": 1,
         "BG": 1,
         "BH": 1,
         "DK": 1,
-        "FI": 1,
         "HR": 1,
         "HU": 1,
+        "IE": 1,
+        "IQ": 1,
         "NG": 1,
         "PT": 1,
-        "UA": 1,
-        "VN": 1
+        "RO": 1,
+        "VN": 1,
+        "ZA": 1
       },
       "dropped_unsupported_country": {
-        "RU": 117
+        "RU": 82
       },
       "dropped_unknown": {},
-      "read_now": 470,
+      "read_now": 318,
       "not_read": {},
       "retried": 0,
-      "oldest_reading_minutes": 1269,
-      "seconds": 55.63
+      "oldest_reading_minutes": 1343,
+      "seconds": 45.6
     },
-    "ready": 1451,
-    "ready_pct_of_judged": 78.43,
-    "seconds": 188.99
+    "ready": 1449,
+    "ready_pct_of_judged": 79.88,
+    "seconds": 183.23
   },
   "meta": {
     "status": "published",
@@ -676,7 +678,7 @@
         "expect": 200
       }
     },
-    "input": 1977,
+    "input": 1941,
     "reference": {
       "ok": true,
       "endpoints": {
@@ -718,153 +720,154 @@
       }
     },
     "per_round_seconds": [
-      76.29,
-      69.11
+      74.79,
+      73.21
     ],
-    "panel_ready": 1759,
-    "fail": 82,
-    "unknown": 136,
-    "judged": 1841,
+    "panel_ready": 1728,
+    "fail": 84,
+    "unknown": 129,
+    "judged": 1812,
     "per_service": {
       "muse": {
-        "all_ok": 1810,
-        "all_fail": 11,
-        "mixed": 20,
+        "all_ok": 1786,
+        "all_fail": 13,
+        "mixed": 13,
         "fail_outcomes": {
-          "error": 42
+          "error": 39
         }
       },
       "meta_ai": {
-        "all_ok": 1817,
-        "all_fail": 14,
-        "mixed": 10,
+        "all_ok": 1775,
+        "all_fail": 11,
+        "mixed": 26,
         "fail_outcomes": {
-          "error": 38
+          "error": 47,
+          "slow": 1
         }
       },
       "facebook": {
-        "all_ok": 1805,
-        "all_fail": 10,
+        "all_ok": 1775,
+        "all_fail": 11,
         "mixed": 26,
         "fail_outcomes": {
-          "error": 43,
-          "slow": 3
+          "error": 44,
+          "slow": 4
         }
       },
       "instagram": {
-        "all_ok": 1812,
-        "all_fail": 7,
-        "mixed": 22,
+        "all_ok": 1778,
+        "all_fail": 13,
+        "mixed": 21,
         "fail_outcomes": {
-          "error": 36
+          "error": 47
         }
       },
       "whatsapp": {
-        "all_ok": 1810,
-        "all_fail": 9,
-        "mixed": 22,
+        "all_ok": 1783,
+        "all_fail": 13,
+        "mixed": 16,
         "fail_outcomes": {
-          "error": 40
+          "error": 41,
+          "slow": 1
         }
       }
     },
     "geo": {
       "source": "https://www.whatsapp.com/contact",
       "kept_by_country": {
-        "US": 645,
-        "CH": 75,
-        "FR": 64,
-        "DE": 58,
-        "BE": 56,
-        "GB": 41,
-        "SE": 39,
-        "SG": 34,
-        "NL": 33,
-        "AT": 24,
+        "US": 651,
+        "CH": 71,
+        "FR": 61,
+        "BE": 57,
+        "DE": 53,
+        "GB": 48,
+        "SE": 46,
+        "SG": 32,
+        "IT": 27,
+        "NL": 25,
+        "BR": 23,
         "ES": 22,
-        "IT": 22,
-        "JP": 22,
-        "PL": 21,
-        "BR": 19,
-        "FI": 15,
-        "CA": 13,
+        "JP": 21,
+        "AT": 14,
+        "CA": 14,
+        "FI": 14,
+        "PL": 14,
         "IL": 13,
         "MX": 9,
         "BG": 8,
         "HR": 8,
         "IS": 8,
-        "NZ": 8,
+        "HK": 7,
         "IE": 7,
-        "LV": 7,
+        "NZ": 7,
+        "PT": 7,
         "RO": 7,
-        "SK": 7,
-        "AE": 6,
         "LT": 6,
-        "NO": 6,
-        "PT": 6,
+        "LV": 6,
+        "SK": 6,
+        "AE": 5,
         "DK": 5,
         "HU": 5,
+        "NO": 5,
+        "AU": 4,
         "EE": 4,
         "GR": 4,
-        "HK": 4,
-        "KR": 4,
-        "AU": 3,
         "CZ": 3,
         "TW": 3,
+        "KR": 2,
         "LU": 1
       },
       "dropped_unsupported_country": {
-        "RU": 197,
-        "IR": 62,
-        "CN": 57,
+        "RU": 181,
+        "CN": 61,
+        "IR": 57,
         "ZA": 9,
         "MD": 8,
         "TH": 8,
         "ID": 7,
         "BD": 6,
         "TR": 6,
-        "UA": 6,
-        "AR": 5,
         "IN": 5,
         "MY": 5,
         "PE": 5,
+        "UA": 5,
+        "AR": 4,
         "CL": 4,
+        "CO": 4,
         "NG": 4,
         "PH": 4,
         "TM": 4,
-        "CO": 3,
         "LK": 3,
         "VN": 3,
-        "AZ": 1,
         "MM": 1
       },
       "dropped_unknown": {
         "fetch_failed": 1
       },
-      "read_now": 310,
+      "read_now": 94,
       "not_read": {
         "fetch_failed": 1
       },
       "retried": 1,
-      "oldest_reading_minutes": 1374,
-      "seconds": 73.07
+      "oldest_reading_minutes": 1418,
+      "seconds": 42.0
     },
-    "ready_pct_of_judged": 73.06,
-    "ready": 1345,
-    "seconds": 219.81
+    "ready_pct_of_judged": 73.57,
+    "ready": 1333,
+    "seconds": 191.15
   },
   "iran_check": {
-    "checked_at": "2026-12-28 06:44 UTC",
-    "servers": 1974,
-    "waiting": 2,
+    "checked_at": "2026-12-28 07:58 UTC",
+    "servers": 1937,
+    "waiting": 11,
     "check_host": {
-      "asked": 22,
-      "answered": 22,
+      "asked": 14,
+      "answered": 14,
       "refused": 0,
       "limited": 0,
       "slowed": 0,
       "lost": 0,
-      "longest_ms": 261,
+      "longest_ms": 263,
       "unsure": 0,
       "down": 0
     },
@@ -874,46 +877,46 @@
       "refused": 0,
       "tests": 30
     },
-    "seconds": 105.6,
-    "open": 139,
+    "seconds": 77.5,
+    "open": 123,
     "unknown": 0,
-    "blocked": 1835
+    "blocked": 1814
   },
   "tunnels": {
     "candidates": {
-      "RU": 641,
+      "RU": 642,
       "IR": 317,
       "TR": 131,
-      "KZ": 37,
+      "KZ": 36,
       "AE": 12,
-      "VN": 11,
+      "VN": 10,
       "EG": 9,
       "BY": 8,
       "TM": 8,
       "CN": 6,
-      "IQ": 4,
+      "IQ": 3,
       "OM": 2,
       "SA": 2,
       "UZ": 2,
       "MM": 1,
       "PK": 1
     },
-    "never_tested": 66,
-    "dialled": 1099,
-    "open": 702,
+    "never_tested": 59,
+    "dialled": 1108,
+    "open": 700,
     "tested": 220,
-    "worked": 71,
-    "in_verified": 93,
-    "come_out_abroad": 88,
-    "stand_elsewhere": 11,
-    "location_unknown": 5,
+    "worked": 69,
+    "in_verified": 82,
+    "come_out_abroad": 74,
+    "stand_elsewhere": 14,
+    "location_unknown": 1,
     "located_now": 0,
-    "seconds": 72.6,
-    "tested_at": "2026-12-28 06:43 UTC",
+    "seconds": 64.9,
+    "tested_at": "2026-12-28 07:58 UTC",
     "published": {
       "IR": 2,
-      "RU": 56,
-      "TR": 1
+      "RU": 42,
+      "TR": 2
     }
   }
 }
