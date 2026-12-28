@@ -149,7 +149,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 | ⚡ **`fast`** | `verified` **и** медианная задержка `< 800 мс` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **и** forward secrecy, **и** ссылка не отключает проверку сертификата | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **и** в **обоих** раундах Google-теста дошёл до gstatic, YouTube и Play (`generate_204`), до репозитория Google Maven **и до Gemini** (не заблокирован, без CAPTCHA), **и** сам Google относит выход к стране, где доступен Gemini — измерено с раннера CI; ваш аккаунт Google тоже должен соответствовать требованиям. Отсутствует в запуске, где тест не удалось провести | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
-| 🔵 **`meta`** | специально для **[Muse](https://muse.ai/)** и сервисов Meta: `verified` **и** в **обоих** раундах Meta-теста дошёл до Muse, Meta AI, Facebook, Instagram и WhatsApp Web, **и** сама Meta относит выход к стране, где доступен Muse — измерено с раннера CI; Muse — для лиц старше 18 лет, и ваш аккаунт Meta тоже должен соответствовать требованиям | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
+| 🔵 **`meta`** | специально для **[Muse](https://muse.ai/)** и сервисов Meta: `verified` **и** в **обоих** раундах Meta-теста дошёл до Muse, Meta AI, Facebook, Instagram и WhatsApp Web, **и** сама Meta относит выход к стране, где доступен Muse, **и** выход принадлежит сети, которая при нашем измерении (2026-12-28) пропустила **новый** аккаунт Muse мимо листа ожидания; Muse — для лиц старше 18 лет, и ваш аккаунт Meta тоже должен соответствовать требованиям | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
 | 🌐 **`all`** | всё, с дедупликацией — самый большой список, в основном непроверенный | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
 | 📦 **`heavy`** | только 3 объёмных источника | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
 | ⭐ **`light`** | только 10 отобранных источников, прошедших тест скорости | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
@@ -160,11 +160,15 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 проверяются реальными бинарниками (см.
 [ниже](#-every-release-is-checked-by-the-real-clients)).
 
-**Приложение Muse пишет, что доступа пока нет?** Оно само проверяет ваш сервер и может
-отклонить его даже в стране, где Muse открыт. Откройте вместо него
-[muse.ai](https://muse.ai/) в **браузере** телефона. Проверено 2026-12-28: аккаунт, у которого Muse
-уже был, вошёл через все девять проверенных серверов, а два из них приложение отклонило.
-Новый аккаунт всё ещё может попасть в лист ожидания.
+**Впервые в Muse или застряли в листе ожидания?** Muse оценивает сам сервер, а не только его
+страну. Возьмите конфиг из `meta/` и откройте [muse.ai](https://muse.ai/) в **браузере** телефона, а
+не в приложении. Лист ожидания не окончательный: Muse проверяет заново при каждом визите,
+поэтому переключитесь на сервер из `meta/` и обновите страницу. 2026-12-28 один и тот же
+аккаунт через один сервер попал в лист ожидания, а через следующий прошёл мимо него. Дальше
+регистрация продолжается, и Muse просит подтвердить возраст.
+
+**Приложение пишет, что доступа к Muse пока нет?** И здесь поможет браузер: аккаунт, у которого
+Muse уже был, вошёл через все девять проверенных серверов, а два из них приложение отклонило.
 
 ## 📋 Копировать-вставить: URL всех категорий
 
@@ -199,7 +203,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/confi
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/singbox.json
 
-# ── meta — verified, доступ к сервисам Meta, выход в стране с Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp) ──
+# ── meta — verified, доступ к сервисам Meta, выход проходит мимо листа ожидания Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp) ──
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml
@@ -482,7 +486,7 @@ iran/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   ve
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + медиана < 800 мс
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + forward secrecy
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + сервисы Google + Gemini (gstatic · YouTube · Play · Maven · Gemini)
-meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + сервисы Meta + страна с Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp)
+meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + сервисы Meta + выход мимо листа ожидания Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp)
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy, с дедупликацией
 heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   3 объёмных источника
 light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   10 отобранных источников

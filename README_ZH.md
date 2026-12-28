@@ -143,7 +143,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 | ⚡ **`fast`** | `verified` **且**中位延迟 `< 800 毫秒` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **且**具备前向保密，**且**链接没有关闭证书校验 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **且**在**两轮** Google 测试中都能访问 gstatic、YouTube、Play（`generate_204`）、Google Maven 仓库**以及 Gemini**（未被封锁、未被要求验证码），**且** Google 自身将出口判定在提供 Gemini 的国家/地区 —— 从 CI 运行器测得；您的 Google 账号也须符合条件。测试未能运行的那一轮不会发布 | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
-| 🔵 **`meta`** | 专为 **[Muse](https://muse.ai/)** 与 Meta 服务准备：`verified` **且**在**两轮** Meta 测试中都能访问 Muse、Meta AI、Facebook、Instagram 与 WhatsApp Web，**且** Meta 自身将出口判定在提供 Muse 的国家/地区 —— 从 CI 运行器测得；Muse 仅限 18 岁以上，您的 Meta 账号也须符合条件 | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
+| 🔵 **`meta`** | 专为 **[Muse](https://muse.ai/)** 与 Meta 服务准备：`verified` **且**在**两轮** Meta 测试中都能访问 Muse、Meta AI、Facebook、Instagram 与 WhatsApp Web，**且** Meta 自身将出口判定在提供 Muse 的国家/地区，**且**出口所属网络在我们实测时（2026-12-28）能让 Muse **新**账号越过候补名单；Muse 仅限 18 岁以上，您的 Meta 账号也须符合条件 | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
 | 🌐 **`all`** | 全部内容，已去重 —— 列表最大，但大部分未经测试 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
 | 📦 **`heavy`** | 只含 3 个大量上游 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
 | ⭐ **`light`** | 只含 10 个精选 / 经过测速的上游 | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
@@ -153,10 +153,13 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 `singbox.json` 是完整的 sing-box 配置 —— 两者在发布前都会由真实的二进制程序校验（见
 [下文](#-every-release-is-checked-by-the-real-clients)）。
 
-**Muse 应用提示您暂时无法使用？** 应用会自行检查您的服务器，即使在已开放 Muse 的国家/地区，
-也可能拒绝它。请改用手机**浏览器**打开 [muse.ai](https://muse.ai/)。2026-12-28 实测：
-一个已有 Muse 的账号通过我们试过的全部九台服务器都能进入，其中两台曾被应用拒绝。
-新账号仍可能进入候补名单。
+**初次使用 Muse，或卡在候补名单？** Muse 判断的是您所用的服务器本身，而不仅是它所在的国家/地区。
+请使用 `meta/` 中的配置，并在手机**浏览器**（而非应用）中打开 [muse.ai](https://muse.ai/)。候补名单并非最终结果：
+Muse 每次访问都会重新判断，换用 `meta/` 中的服务器并刷新即可。2026-12-28 实测：同一个账号通过一台服务器
+进入候补名单，换下一台服务器就越过了它。之后注册流程继续，Muse 会要求您确认年龄。
+
+**应用提示您暂时无法使用 Muse？** 同样请改用浏览器：一个已有 Muse 的账号通过我们试过的全部九台服务器都能进入，
+其中两台曾被应用拒绝。
 
 ## 📋 复制粘贴：全部档位的 URL
 
@@ -191,7 +194,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/confi
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/singbox.json
 
-# ── meta —— verified、可访问 Meta 服务、出口位于提供 Muse 的国家/地区（Muse · Meta AI · Facebook · Instagram · WhatsApp）──
+# ── meta —— verified、可访问 Meta 服务、出口可越过 Muse 候补名单（Muse · Meta AI · Facebook · Instagram · WhatsApp）──
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml
@@ -456,7 +459,7 @@ iran/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   ve
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + 中位 < 800ms
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + 前向保密
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Google 服务 + Gemini（gstatic · YouTube · Play · Maven · Gemini）
-meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Meta 服务 + 提供 Muse 的国家/地区（Muse · Meta AI · Facebook · Instagram · WhatsApp）
+meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + Meta 服务 + 可越过 Muse 候补名单的出口（Muse · Meta AI · Facebook · Instagram · WhatsApp）
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy，已去重
 heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   3 个大量上游
 light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   10 个精选上游

@@ -148,7 +148,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 | ⚡ **`fast`** | `verified` **و** تأخیرِ میانه `< ۸۰۰ms` | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/singbox.json) |
 | 🔐 **`secure`** | `verified` **و** دارای forward secrecy، **و** لینک اعتبارسنجیِ گواهی را غیرفعال نکرده باشد | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/singbox.json) |
 | 🟢 **`google`** | `verified` **و** در **هر دو** دورِ آزمونِ گوگل به gstatic، YouTube و Play (`generate_204`)، مخزنِ Google Maven **و Gemini** (نه مسدود، نه در CAPTCHA) رسیده، **و** خودِ گوگل خروجی را در کشوری می‌داند که Gemini در آن ارائه می‌شود — سنجیده از رانرِ CI؛ حسابِ گوگلِ شما هم باید واجدِ شرایط باشد. در دوری که آزمون اجرا نشود، منتشر نمی‌شود | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
-| 🔵 **`meta`** | مخصوصِ **[Muse](https://muse.ai/)** و سرویس‌های Meta: `verified` **و** در **هر دو** دورِ آزمونِ Meta به Muse، Meta AI، Facebook، Instagram و WhatsApp Web رسیده، **و** خودِ Meta خروجی را در کشوری می‌داند که Muse در آن ارائه می‌شود — سنجیده از رانرِ CI؛ Muse برای بالای ۱۸ سال است و حسابِ Metaی شما هم باید واجدِ شرایط باشد | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
+| 🔵 **`meta`** | مخصوصِ **[Muse](https://muse.ai/)** و سرویس‌های Meta: `verified` **و** در **هر دو** دورِ آزمونِ Meta به Muse، Meta AI، Facebook، Instagram و WhatsApp Web رسیده، **و** خودِ Meta خروجی را در کشوری می‌داند که Muse در آن ارائه می‌شود، **و** خروجی از شبکه‌ای است که در سنجشِ ما (۲۰۲۶-۱۲-۲۸) حسابِ **تازهٔ** Muse را از لیستِ انتظار گذراند؛ Muse برای بالای ۱۸ سال است و حسابِ Metaی شما هم باید واجدِ شرایط باشد | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) | [🤖 @ConfigExBot](https://t.me/ConfigExBot) |
 | 🌐 **`all`** | همه‌چیز، تکراری‌زدایی‌شده — بزرگ‌ترین فهرست، عمدتاً تست‌نشده | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/singbox.json) |
 | 📦 **`heavy`** | فقط ۳ منبعِ پرحجم | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/singbox.json) |
 | ⭐ **`light`** | فقط ۱۰ منبعِ گزیده / سرعت‌تست‌شده | [txt](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt) | [b64](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs_base64.txt) | [yaml](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/clash.yaml) | [json](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/singbox.json) |
@@ -159,11 +159,14 @@ mihomo/Clash و `singbox.json` یک کانفیگِ کاملِ sing-box است �
 با باینریِ واقعی اعتبارسنجی می‌شوند
 ([پایین‌تر](#-every-release-is-checked-by-the-real-clients) را ببینید).
 
-**برنامهٔ Muse می‌گوید هنوز دسترسی ندارید؟** این برنامه سرور را خودش هم می‌سنجد و ممکن است
-ردش کند، حتی در کشوری که Muse در آن باز است. به‌جایش
-[muse.ai](https://muse.ai/) را در **مرورگرِ** گوشی باز کنید. آزمونِ ۲۰۲۶-۱۲-۲۸: حسابی که از قبل Muse
-داشت از راهِ هر نُه سروری که آزمودیم وارد شد؛ دو تای آن‌ها را برنامه رد کرده بود. حسابِ تازه ممکن است
-هنوز به لیستِ انتظار برود.
+**تازه می‌خواهید وارد Muse شوید، یا در لیستِ انتظار مانده‌اید؟** Muse خودِ سرور را می‌سنجد، نه فقط
+کشورش را. یک کانفیگ از `meta/` بگیرید و [muse.ai](https://muse.ai/) را در **مرورگرِ** گوشی باز کنید، نه
+در برنامه. لیستِ انتظار همیشگی نیست: Muse در هر بازدید دوباره می‌سنجد؛ پس به سروری از `meta/` بروید و
+صفحه را تازه کنید. در آزمونِ ۲۰۲۶-۱۲-۲۸ همان یک حساب از راهِ یک سرور در لیستِ انتظار بود و از راهِ سرورِ
+بعدی از آن گذشت. سپس ثبت‌نام ادامه پیدا می‌کند و Muse از شما تأییدِ سن می‌خواهد.
+
+**برنامه می‌گوید هنوز به Muse دسترسی ندارید؟** این‌جا هم مرورگر را باز کنید: حسابی که از قبل Muse داشت از
+راهِ هر نُه سروری که آزمودیم وارد شد؛ دو تای آن‌ها را برنامه رد کرده بود.
 
 ## 📋 کپی-پیست: آدرسِ همهٔ دسته‌ها
 
@@ -198,7 +201,7 @@ https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/confi
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/clash.yaml
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/singbox.json
 
-# ── meta — verified، دسترسی به سرویس‌های Meta و خروجی در کشورِ Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp) ──
+# ── meta — verified، دسترسی به سرویس‌های Meta و خروجی‌ای که از لیستِ انتظارِ Muse می‌گذرد (Muse · Meta AI · Facebook · Instagram · WhatsApp) ──
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs_base64.txt
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/clash.yaml
@@ -478,7 +481,7 @@ iran/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   ve
 fast/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + میانه < 800ms
 secure/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + forward secrecy
 google/     configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + سرویس‌های گوگل + Gemini (gstatic · YouTube · Play · Maven · Gemini)
-meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + سرویس‌های Meta + کشورِ Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp)
+meta/       configs.txt · configs_base64.txt · clash.yaml · singbox.json   verified + سرویس‌های Meta + خروجیِ گذرنده از لیستِ انتظارِ Muse (Muse · Meta AI · Facebook · Instagram · WhatsApp)
 all/        configs.txt · configs_base64.txt · clash.yaml · singbox.json   light + heavy، تکراری‌زدایی‌شده
 heavy/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   ۳ منبعِ پرحجم
 light/      configs.txt · configs_base64.txt · clash.yaml · singbox.json   ۱۰ منبعِ گزینش‌شده
