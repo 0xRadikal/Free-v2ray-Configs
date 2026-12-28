@@ -1,9 +1,9 @@
 {
   "brand": "@Raydikalx",
   "generator": "RaydikalxBot aggregator",
-  "updated_at": "2026-12-28T11:24:43.615806+00:00",
-  "updated_at_unix": 1798457083,
-  "next_update_eta": "2026-12-28T11:39:43.615806+00:00",
+  "updated_at": "2026-12-28T11:39:41.973771+00:00",
+  "updated_at_unix": 1798457981,
+  "next_update_eta": "2026-12-28T11:54:41.973771+00:00",
   "update_interval_minutes": 15,
   "elapsed_seconds": 23.8,
   "raw_base": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main",
@@ -23,19 +23,19 @@
   },
   "categories": {
     "all": {
-      "unique": 9689,
+      "unique": 9801,
       "broken": 1,
-      "duplicates": 10350,
-      "total_fetched": 20098,
+      "duplicates": 10694,
+      "total_fetched": 20553,
       "active_sources": 9,
       "protocols": {
-        "vless": 5639,
-        "vmess": 2293,
-        "shadowsocks": 1451,
-        "trojan": 161,
-        "hysteria2": 141,
+        "vless": 5604,
+        "vmess": 2313,
+        "shadowsocks": 1571,
+        "trojan": 172,
+        "hysteria2": 138,
         "socks": 2,
-        "wireguard": 2
+        "wireguard": 1
       },
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt",
@@ -49,19 +49,19 @@
       }
     },
     "heavy": {
-      "unique": 4512,
+      "unique": 4547,
       "broken": 1,
-      "duplicates": 3673,
-      "total_fetched": 8238,
+      "duplicates": 3611,
+      "total_fetched": 8210,
       "active_sources": 2,
       "protocols": {
-        "vless": 2926,
-        "shadowsocks": 957,
-        "vmess": 449,
-        "trojan": 150,
-        "hysteria2": 26,
+        "vless": 2894,
+        "shadowsocks": 1014,
+        "vmess": 445,
+        "trojan": 161,
+        "hysteria2": 30,
         "socks": 2,
-        "wireguard": 2
+        "wireguard": 1
       },
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/heavy/configs.txt",
@@ -75,16 +75,16 @@
       }
     },
     "light": {
-      "unique": 6781,
+      "unique": 6849,
       "broken": 0,
-      "duplicates": 5073,
-      "total_fetched": 11860,
+      "duplicates": 5488,
+      "total_fetched": 12343,
       "active_sources": 7,
       "protocols": {
-        "vless": 3330,
-        "vmess": 2273,
-        "shadowsocks": 1038,
-        "hysteria2": 125,
+        "vless": 3331,
+        "vmess": 2278,
+        "shadowsocks": 1105,
+        "hysteria2": 120,
         "trojan": 15
       },
       "files": {
@@ -100,13 +100,13 @@
     }
   },
   "protocols": {
-    "vless": 5639,
-    "vmess": 2293,
-    "shadowsocks": 1451,
-    "trojan": 161,
-    "hysteria2": 141,
-    "wireguard": 2,
+    "vless": 5604,
+    "vmess": 2313,
+    "shadowsocks": 1571,
+    "trojan": 172,
+    "hysteria2": 138,
     "socks": 2,
+    "wireguard": 1,
     "shadowsocksr": 0,
     "hysteria": 0,
     "tuic": 0,
@@ -159,7 +159,7 @@
   },
   "cascade_categories": {
     "verified": {
-      "unique": 1739,
+      "unique": 1847,
       "criterion": "a real proxied request succeeded in ALL rounds of this run",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt",
@@ -173,7 +173,7 @@
       }
     },
     "fast": {
-      "unique": 1539,
+      "unique": 1625,
       "criterion": "verified AND median delay across all rounds is under the threshold",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt",
@@ -187,7 +187,7 @@
       }
     },
     "secure": {
-      "unique": 1320,
+      "unique": 1334,
       "criterion": "verified AND forward secrecy ((EC)DHE via TLS/REALITY/QUIC) AND certificate validation not disabled",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt",
@@ -201,7 +201,7 @@
       }
     },
     "iran": {
-      "unique": 57,
+      "unique": 60,
       "criterion": "verified AND reachable from networks inside Iran (TCP) AND a 500 kB download in 8 s; home networks in Iran then try the TLS handshake with the same SNI, and a server none of them can reach is removed",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt",
@@ -215,7 +215,7 @@
       }
     },
     "google": {
-      "unique": 1349,
+      "unique": 1433,
       "criterion": "verified AND, in all rounds, a real proxied request succeeded to gstatic, YouTube and Play generate_204 (exactly 204), a Google Maven POM (2xx) and gemini.google.com (2xx: not blocked, not CAPTCHA-flagged) AND Google places the exit IP in a Gemini-supported country; measured from the CI runner",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs.txt",
@@ -229,7 +229,7 @@
       }
     },
     "meta": {
-      "unique": 639,
+      "unique": 679,
       "criterion": "verified AND, in all rounds, a real proxied request succeeded to the robots.txt of muse.ai, meta.ai, facebook.com, instagram.com and web.whatsapp.com (2xx) AND Meta itself places the exit IP in a country where Muse is offered AND the exit belongs to a network from which a new Muse account got past the waitlist when it was measured; tested from the CI runner",
       "files": {
         "configs_txt": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/meta/configs.txt",
@@ -250,8 +250,8 @@
     "url_mirror": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/top100.txt"
   },
   "countries": {
-    "count": 73,
-    "configs": 1737,
+    "count": 76,
+    "configs": 1843,
     "source": "verified",
     "criterion": "verified configs grouped by the country their traffic comes out in (measured); one .txt per country",
     "index": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/index.json",
@@ -260,29 +260,29 @@
   "freshness": {
     "cascade": {
       "state": "fresh",
-      "tested_at": "2026-12-28 11:27 UTC",
+      "tested_at": "2026-12-28 11:42 UTC",
       "age_minutes": 0,
-      "detail": "1739 configs",
+      "detail": "1847 configs",
       "restored_optional": [
         "Tunnels"
       ]
     },
     "google": {
       "state": "fresh",
-      "tested_at": "2026-12-28 11:30 UTC",
+      "tested_at": "2026-12-28 11:45 UTC",
       "age_minutes": 0,
-      "detail": "1349 configs"
+      "detail": "1433 configs"
     },
     "meta": {
       "state": "fresh",
-      "tested_at": "2026-12-28 11:30 UTC",
+      "tested_at": "2026-12-28 11:45 UTC",
       "age_minutes": 0,
-      "detail": "639 configs"
+      "detail": "679 configs"
     }
   },
   "tunnels": {
     "count": 3,
-    "configs": 38,
+    "configs": 42,
     "criterion": "the server stands inside the named country and the traffic comes out in another one, both measured; at least two real proxied requests in this update succeeded",
     "index": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Tunnels/index.json",
     "index_mirror": "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/Tunnels/index.json"
