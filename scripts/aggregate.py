@@ -128,6 +128,10 @@ RETRY_BACKOFF = 1.5        # ثانیه × شمارهٔ تلاش
 #: قابلِ override با متغیرِ محیطی AGG_UPDATE_INTERVAL_MIN.
 UPDATE_INTERVAL_MIN = int(os.getenv("AGG_UPDATE_INTERVAL_MIN", "15"))
 
+#: از `updated_at` (همین لحظهٔ گردآوری) تا انتشار، دقیقه: آزمون‌ها پس از این گام می‌آیند
+#: (میانهٔ ۷۲ به‌روزرسانی با ~۴٬۲۰۰ سرور: ۹٫۸). بی این، سایت نیمی از وقت «با تأخیر» می‌نوشت.
+PUBLISH_LAG_MIN = 10
+
 #: گزارشِ سلامتِ منابع (پر می‌شود در fetch_all) — برای index.json و health.json
 SOURCE_HEALTH: Dict[str, dict] = {}
 
@@ -746,7 +750,7 @@ def build_index(results: Dict[str, CategoryResult], proto_counts: Dict[str, int]
     واقعی می‌دهد تا تبلیغ با واقعیت گره بخورد.
     """
     now = _dt.datetime.now(_dt.timezone.utc)
-    next_run = now + _dt.timedelta(minutes=UPDATE_INTERVAL_MIN)
+    next_run = now + _dt.timedelta(minutes=UPDATE_INTERVAL_MIN + PUBLISH_LAG_MIN)
 
     def _published(*parts: str) -> bool:
         """آیا این فایل واقعاً روی دیسک هست؟

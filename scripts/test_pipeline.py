@@ -19671,6 +19671,25 @@ def test_zzz_au_clash_offers_the_key_exchange_that_new_reality_servers_want() ->
     assert plain["client-fingerprint"] == "firefox" and "reality-opts" not in plain, "plain TLS keeps its own disguise"
 
 
+def test_zzz_au_a_normal_update_is_never_called_late() -> None:
+    """سایت ۵۱٪ِ وقت «با تأخیر» می‌نوشت، چون هیچ‌کس زمانِ خودِ به‌روزرسانی را نشمرده بود."""
+    import datetime
+    empty = {cat: aggregate.CategoryResult() for cat in ("all", "heavy", "light")}
+    index = aggregate.build_index(empty, {}, 1.0)
+    made, due = (datetime.datetime.fromisoformat(index[k]) for k in ("updated_at", "next_update_eta"))
+    every = index["update_interval_minutes"]
+    oldest = every + aggregate.PUBLISH_LAG_MIN
+    assert due - made == datetime.timedelta(minutes=oldest) and aggregate.PUBLISH_LAG_MIN >= 8
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for name, rule in (("docs/app.js", r"age > ivMs \* ([\d.]+) \? 'broken' : \(age > ivMs \* ([\d.]+) \? 'stale'"),
+                       ("dashboard-src/src/App.tsx", r"interval \* ([\d.]+)\) fresh = 'broken';\s+else if \(ageMs > interval \* ([\d.]+)\) fresh = 'stale'"),
+                       ("docs/status/index.html", r'v>([\d.]+)\*k\?"broken":v>([\d.]+)\*k\?"stale"')):
+        with open(os.path.join(root, name), encoding="utf-8") as fh:
+            broken, stale = map(float, re.search(rule, fh.read()).groups())
+        assert oldest + 5 < stale * every < oldest + every, f"{name}: late means that one update was missed"
+        assert broken * every > oldest + 2 * every, f"{name}: stalled means that several were"
+
+
 def test_zzz_au_no_event_text_is_pasted_into_a_script() -> None:
     """`${{ github.event.… }}` درونِ `run` متنِ ورودی را به کدِ پوسته بدل می‌کند؛ از راهِ `env` متن می‌ماند."""
     steps = _gr_workflow()["jobs"]["aggregate"]["steps"]

@@ -152,8 +152,10 @@ export default function App() {
      dashboard whose whole job is freshness must never assert it by default. */
   let fresh: Freshness = 'unknown';
   if (known && interval > 0) {
-    if (ageMs > interval * 3) fresh = 'broken';
-    else if (ageMs > interval * 1.5) fresh = 'stale';
+    // Normally up to 15 + 10 (the run) + 5 (GitHub's cache) minutes old:
+    // stale = one update missed, broken = several.
+    if (ageMs > interval * 5) fresh = 'broken';
+    else if (ageMs > interval * 2.5) fresh = 'stale';
     else fresh = 'fresh';
   }
 

@@ -472,8 +472,9 @@
       return new Intl.DateTimeFormat(LANG, { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }).format(new Date(ms));
     } catch (e) { return new Date(ms).toISOString(); }
   }
-  /* "stale" is judged against the repository's own advertised interval, the
-     same thresholds the previous dashboard used: >1.5x late, >3x broken. */
+  /* "stale" is judged against the repository's own advertised interval. Data is
+     normally up to 15 + 10 (the run) + 5 (GitHub's cache) minutes old, so late
+     means one update was missed (>2.5x) and broken means several (>5x). */
   function renderFreshness() {
     var idx = S.idx;
     if (!idx) return;
@@ -487,7 +488,7 @@
       var ageText = age < 45000 ? t('now') : t('ago', { n: relAge(age) });
       if (iv !== null && iv > 0) {
         var ivMs = iv * 60000;
-        state = age > ivMs * 3 ? 'broken' : (age > ivMs * 1.5 ? 'stale' : 'fresh');
+        state = age > ivMs * 5 ? 'broken' : (age > ivMs * 2.5 ? 'stale' : 'fresh');
       }
       // A late copy fetched from jsDelivr is the mirror's cache, not a stalled
       // pipeline — say so instead of blaming the build.
