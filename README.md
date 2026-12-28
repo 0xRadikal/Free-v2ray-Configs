@@ -158,9 +158,10 @@ binaries before publishing (see [below](#-every-release-is-checked-by-the-real-c
 **New to Muse, or stuck on its waitlist?** Muse judges the server you come through, not only
 its country. Use a config from `meta/` and open [muse.ai](https://muse.ai/) in your phone's
 **browser**, not in the app. The waitlist is not final: Muse asks again on every visit, so
-switch to a server from `meta/` and reload. On 2026-12-28 the same account was waitlisted
-through one server and got past the waitlist through the next. Muse then goes on with the
-sign-up and asks you to confirm your age.
+switch to a server from `meta/` and reload. A new account does not help: the verdict belongs
+to the server. On 2026-12-28 the same account was waitlisted through one server and got past
+the waitlist through the next. The sign-up then goes on, and Muse asks you to confirm your age
+with an ID photo, a credit card, or your Instagram or Facebook profile.
 
 **The app says “You can't access Muse yet”?** Use the browser here too: an account that
 already had Muse got in there through all nine servers we tried, two of which the app had
