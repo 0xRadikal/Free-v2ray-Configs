@@ -17299,12 +17299,15 @@ def test_zzz_one_half_emoji_does_not_kill_the_script() -> None:
 # شرح در docstringِ `scripts/metaready.py`.
 
 import metaready  # noqa: E402
+import musebook  # noqa: E402
 
 #: برشِ واقعیِ `www.whatsapp.com/contact` (کپیِ عینی؛ شناسهٔ نشست عوض شده).
 _MR_PAGE = (b'7234],["MDCAutoLogging",[],{sessionId:"0abcDEFghij",origHttpReferrer:null,'
             b'origRequestUri:"https://www.whatsapp.com/contact",rtwIp:"",delocalizedUrl:null,'
             b'ipCountry:"DE"},7749],["cr:844180",["TimeSpentImmediateActiveSecondsL')
 _MR_NOW = 1_800_000_000.0
+#: دفتری که خروجیِ همهٔ آزمون‌های این بخش را راه می‌دهد؛ آزمون‌های `mb` رأی‌ها را می‌سنجند.
+_MR_OPEN = musebook.build("2026-12-28", {"9.9.9.0/24": [1, 0], "8.8.8.0/24": [1, 0]})
 
 
 def _mr_ep(**over: str) -> str:
@@ -17331,6 +17334,7 @@ def _mr_test(root: str, **kw):
     kw.setdefault("reference", _gr_ref_ok)
     kw.setdefault("round_fn", _mr_all_ok())
     kw.setdefault("region_fn", _gr_geo())
+    kw.setdefault("muse", _MR_OPEN)
     kw.setdefault("clock", lambda: _MR_NOW)
     return metaready.test(root, os.path.join(root, metaready.WORK_DIR), **kw)
 
@@ -17490,6 +17494,82 @@ def test_zzz_mr_only_muse_countries_are_published_and_unknown_is_left_out() -> N
         assert h["meta"]["ready"] == 1 and "cascade" in h and "google" not in h
 
 
+def test_zzz_mb_the_measured_book_is_sound() -> None:
+    """دادهٔ واقعیِ مخزن: شبکه‌های یکتا و نرمال، شمارشِ درست، و تاریخی که خوانده می‌شود."""
+    import datetime
+    import ipaddress
+    with open(musebook.PATH, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    nets = doc["networks"]
+    assert sorted(doc) == ["addresses", "let_in", "measured_at", "networks"]
+    assert datetime.date.fromisoformat(doc["measured_at"]) >= datetime.date(2026, 12, 28)
+    assert sum(a + b for a, b in nets.values()) == doc["addresses"] >= 500
+    assert sum(a for a, _ in nets.values()) == doc["let_in"] >= 100
+    for net, (good, bad) in nets.items():
+        parsed = ipaddress.ip_network(net)
+        assert str(parsed) == net and parsed.is_global, net
+        assert parsed.prefixlen == {4: 24, 6: 48}[parsed.version], net
+        assert min(good, bad) >= 0 and good + bad > 0, net
+    book = musebook.load()
+    assert book.measured_at == doc["measured_at"]
+    assert {musebook.lets_in(n.split("/")[0], book) for n in nets} == {True, False}
+
+
+def test_zzz_mb_the_nearest_measured_network_decides() -> None:
+    book = musebook.build("d", {
+        "20.0.0.0/24": [1, 0], "20.0.1.0/24": [0, 1], "20.0.2.0/24": [3, 2], "20.0.3.0/24": [1, 1],
+        "20.0.64.0/24": [2, 0], "20.0.66.0/24": [1, 1], "20.0.96.0/24": [1, 0],
+        "2a01:10:20::/48": [1, 0], "2a01:10:21::/48": [0, 1]})
+    for ip, want, why in (
+            ("20.0.0.77", True, "a measured neighbour is enough inside a /24"),
+            ("20.0.1.77", False, "the /24 outranks the friendlier /20 around it"),
+            ("20.0.2.9", True, "3 of 5 is the lowest share that still counts"),
+            ("20.0.3.9", False, "an even split is not enough"),
+            ("20.0.4.9", False, "/20: 5 of 9 is below three quarters"),
+            ("20.0.65.9", True, "/20: 3 of 4, added up over two networks, is just enough"),
+            ("20.0.97.9", None, "/20: one address is not enough"),
+            ("21.0.0.9", None, "never measured"),
+            ("2a01:10:20:ffff::1", True, "IPv6 is judged by its /48"),
+            ("2a01:10:21::1", False, "IPv6 waitlist"), ("2a01:10:22::1", None, "IPv6 neighbour"),
+            ("null", None, "xray-knife could not see the exit"), ("", None, "no exit")):
+        assert musebook.lets_in(ip, book) is want, (ip, why)
+
+
+def test_zzz_mb_select_keeps_the_order_and_counts_every_reason() -> None:
+    book = musebook.build("2026-12-28", {"20.0.0.0/24": [2, 0], "20.0.1.0/24": [0, 2]})
+    links = ["e", "a", "b", "c", "d", "f", "g"]
+    ips = {"a": ["20.0.0.1"], "b": ["20.0.1.1"], "c": ["20.0.0.1", "20.0.1.1"], "d": ["99.0.0.1"],
+           "e": ["20.0.0.2", "20.0.0.3"], "f": [], "x": ["20.0.0.1"]}
+    kept, report = musebook.select(links, ips, book)
+    assert kept == ["e", "a"], "the order of the input stays, and every seen exit must be let in"
+    assert report == {"measured_at": "2026-12-28", "let_in": 2, "left_out_waitlist": 2,
+                      "left_out_not_measured": 3}
+    assert musebook.select(["h"], {"h": ["20.0.0.1", "99.0.0.1"]}, book)[1]["left_out_not_measured"] == 1
+
+
+def test_zzz_mb_meta_lists_only_networks_past_the_waitlist() -> None:
+    import tempfile
+    a, b, c = _GR_LINKS
+    exits = {a: "20.0.0.5", b: "20.0.1.5", c: "20.0.0.6"}
+
+    def rounds(lines, limit):
+        return {L: {"endpoints": _mr_ep(), "ip": exits[L]} for L in lines}
+    book = musebook.build("2026-12-28", {"20.0.0.0/24": [1, 0], "20.0.1.0/24": [0, 1]})
+    with tempfile.TemporaryDirectory(prefix="mr_") as root:
+        _gr_tree(root)
+        block = _mr_test(root, round_fn=rounds, muse=book)
+        assert (block["status"], block["ready"]) == ("published", 2), block
+        assert block["geo"]["kept_by_country"] == {"US": 3}, "the country alone would have kept all three"
+        assert _mr_finish(root)["status"] == "published"
+        body = open(os.path.join(root, "meta", "configs.txt"), encoding="utf-8").read()
+        assert body.index(a) < body.index(c) and b not in body
+        assert "waitlist" in body and "(measured 2026-12-28)" in body, "the reader learns how old the answer is"
+        assert _mr_json(root, "health.json")["meta"]["muse_sign_up"] == {
+            "measured_at": "2026-12-28", "let_in": 2, "left_out_waitlist": 1, "left_out_not_measured": 0}
+    import inspect
+    assert "musebook.load()" in inspect.getsource(metaready.test), "without an injected book the measured one is used"
+
+
 def test_zzz_mr_the_background_test_writes_only_in_its_own_folder() -> None:
     """هم‌زمان با گامِ گوگل اجرا می‌شود: یک بایت هم از خروجی‌ها نباید عوض شود."""
     import tempfile
@@ -17548,6 +17628,8 @@ def test_zzz_mr_whatever_goes_wrong_nothing_is_published_and_the_reason_is_told(
         (dict(region_fn=_gr_geo(default="IR")), "empty", "Muse region"),
         (dict(region_fn=_gr_geo(default=None)), "empty", "Muse region"),
         (dict(deadline_epoch=_MR_NOW + 60), "skipped", "time budget"),
+        (dict(muse=musebook.build("x", {"9.9.9.0/24": [0, 1]})), "empty", "past Muse's waitlist"),
+        (dict(muse=musebook.Book("x", None)), "failed", "muse networks"),
     )
     for kw, status, reason in cases:
         with tempfile.TemporaryDirectory(prefix="mr_") as root:
@@ -17798,7 +17880,9 @@ def test_zzz_mr_job_summary_tells_the_state_of_both_service_tiers() -> None:
             "unknown": 2, "input": 10, "panel_ready": 7, "per_service": per, "seconds": 3.5,
             "per_round_seconds": [1.0, 2.0]}
     meta = dict(full, geo={"dropped_unsupported_country": {"RU": 1}, "dropped_unknown": 0, "read_now": 4,
-                           "seconds": 1})
+                           "seconds": 1},
+                muse_sign_up={"measured_at": "2026-12-28", "let_in": 6, "left_out_waitlist": 3,
+                              "left_out_not_measured": 2})
     google = dict(full, geo={"dropped_unsupported_country": {}, "dropped_unknown": {"deadline": 3},
                              "retried": 2, "seconds": 1})
 
@@ -17811,6 +17895,8 @@ def test_zzz_mr_job_summary_tells_the_state_of_both_service_tiers() -> None:
     out = show({"google": google, "meta": meta})
     assert "🟢 Google Ready — published" in out and "🔵 Meta Ready — published" in out, out
     assert "| muse | 7 | 0 | 1 |" in out and "read now 4" in out and "retried 2" in out, out
+    assert out.count("Muse sign-up") == 1, "only the Meta tier has it"
+    assert "exits let in 6 · waitlist 3 · not measured 2 (networks measured 2026-12-28)" in out, out
     out = show({"meta": dict(meta, stale=True, tested_at="T"), "meta_attempt": {"status": "failed", "reason": "why"}})
     assert "serving last-known-good (tested T) · this round: failed (why)" in out and "Google" not in out, out
     assert "Meta Ready — skipped (r)" in show({"meta": {"status": "skipped", "reason": "r"}})

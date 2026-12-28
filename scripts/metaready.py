@@ -44,9 +44,13 @@
    `.cache/metaready` می‌نویسد؛ `finish` پس از گوگل منتشر می‌کند. اثرش بر گامِ
    گوگل سنجیده شد (کامنتِ گامِ `meta_test` در aggregate.yml).
 
+۷) **شبکهٔ خروجی.** کشورِ درست کافی نبود: Muse حسابِ تازه را از ۵۴٪ِ خروجی‌های همین
+   فهرست به لیستِ انتظار می‌فرستاد (سنجشِ ۲۰۲۶-۱۲-۲۸). پس از کشور، `musebook.py` تنها
+   خروجی‌هایی را نگه می‌دارد که شبکه‌شان در آن سنجش حسابِ تازه را از آن گذرانده بود.
+
 حدِ ادعا (در سرآیندِ فایل هم هست): در زمانِ آزمون، از محلِ رانر، این پنج سرویس از
-راهِ کانفیگ پاسخ دادند و Meta خروجی را در کشورِ Muse می‌دید. Meta نگفته است
-کشورِ کاربر را چگونه تعیین می‌کند؛ شاید حساب هم در آن اثر دارد. ورود به حساب،
+راهِ کانفیگ پاسخ دادند، Meta خروجی را در کشورِ Muse می‌دید و شبکهٔ خروجی در روزِ
+سنجش حسابِ تازه را از لیستِ انتظار می‌گذراند. Meta نگفته است این رأی را چگونه می‌دهد. ورود به حساب،
 پیام و ویدئو سنجیده نمی‌شود، و Muse برای بالای ۱۸ سال است.
 """
 from __future__ import annotations
@@ -66,6 +70,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import core  # noqa: E402
 import googleready as gr  # noqa: E402
 import lkg  # noqa: E402
+import musebook  # noqa: E402
 import realtest  # noqa: E402
 import regionbook  # noqa: E402
 
@@ -215,7 +220,8 @@ def reference_check(fetch: Callable[[str, float], Tuple[int, bytes]] = gr._fetch
 CRITERION = ("verified AND, in all rounds, a real proxied request succeeded to the "
              "robots.txt of muse.ai, meta.ai, facebook.com, instagram.com and "
              "web.whatsapp.com (2xx) AND Meta itself places the exit IP in a country "
-             "where Muse is offered; measured from the CI runner")
+             "where Muse is offered AND the exit belongs to a network from which a new "
+             "Muse account got past the waitlist when it was measured; tested from the CI runner")
 
 
 def default_round(lines: Sequence[str], hard_timeout: int) -> Dict[str, Dict[str, str]]:
@@ -230,6 +236,7 @@ def test(out_dir: str, work_dir: str, *,
          round_fn: Callable[[Sequence[str], int], Dict[str, Dict[str, str]]] = default_round,
          region_fn: Callable[[Sequence[str], float, Callable[[], float]],
                              Dict[str, Dict[str, Any]]] = read_regions,
+         muse: Optional[musebook.Book] = None,
          clock: Callable[[], float] = time.time) -> Dict[str, Any]:
     """
     کلِ آزمون. نتیجه (گزارش + فهرستِ آماده) فقط در `work_dir` نوشته می‌شود؛
@@ -309,10 +316,20 @@ def test(out_dir: str, work_dir: str, *,
             deadline_epoch=deadline_epoch, clock=clock)
     except Exception as exc:  # noqa: BLE001
         return done("failed", f"region phase: {type(exc).__name__}: {str(exc)[:300]}")
+    if not ready:
+        return done("empty", "no config passed the Muse region check")
+
+    # ── ۳) شبکهٔ خروجی: از کجا حسابِ تازه به Muse راه پیدا می‌کند ──
+    try:
+        ready, block["muse_sign_up"] = musebook.select(
+            ready, {link: regionbook.exit_ips(link, results) for link in ready},
+            muse or musebook.load())
+    except Exception as exc:  # noqa: BLE001
+        return done("failed", f"muse networks: {type(exc).__name__}: {str(exc)[:300]}")
     if block["judged"]:
         block["ready_pct_of_judged"] = round(100.0 * len(ready) / block["judged"], 2)
     if not ready:
-        return done("empty", "no config passed the Muse region check")
+        return done("empty", "no config leaves through a network that gets past Muse's waitlist")
     return done("published", ready=ready)
 
 
@@ -320,7 +337,7 @@ def test(out_dir: str, work_dir: str, *,
 # انتشار (پس از گامِ گوگل، تا index.json/health.json تنها یک نویسنده داشته باشند)
 # ──────────────────────────────────────────────────────────────────────────────
 
-def _header(count: int, rounds: int, tested_epoch: float) -> str:
+def _header(count: int, rounds: int, tested_epoch: float, networks_measured: str) -> str:
     services = ", ".join(f"{name} ({url})" for name, url, _ in SERVICES)
     tested = _dt.datetime.fromtimestamp(tested_epoch, _dt.timezone.utc)
     return (
@@ -331,6 +348,9 @@ def _header(count: int, rounds: int, tested_epoch: float) -> str:
         f"# Muse region: Meta itself places the exit IP in one of the\n"
         f"# {len(MUSE_COUNTRIES)} countries where Muse is offered (ipCountry on {REGION_URL},\n"
         f"# read through this same config within the last {regionbook.MAX_AGE_SECONDS // 3600} hours).\n"
+        f"# Muse sign-up: Muse also judges the exit itself and puts new accounts from many\n"
+        f"# networks on a waitlist. Only networks that let one past it are listed\n"
+        f"# (measured {networks_measured}). The waitlist is not final: Muse asks again on every visit.\n"
         f"# limits: measured from the CI runner at test time. This does NOT\n"
         f"# promise sign-in, messages or video. Muse is for adults (18+), and\n"
         f"# Meta may also look at the country of your account.\n")
@@ -375,7 +395,8 @@ def finish(out_dir: str, work_dir: str, *,
     gr.remove_outputs(out_dir, CATEGORY)
     if block["status"] == "published":
         try:
-            head = _header(len(ready), block["rounds"], result["tested_epoch"])
+            head = _header(len(ready), block["rounds"], result["tested_epoch"],
+                           block["muse_sign_up"]["measured_at"])
             gr.write_tier(out_dir, CATEGORY, head, ready)
         except Exception as exc:  # noqa: BLE001
             block.update({"status": "failed", "ready": 0, "reason":

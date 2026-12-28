@@ -1453,6 +1453,12 @@ jobs:
                             + (f" · retried {geo['retried']}" if "retried" in geo else "")
                             + (f" · read now {geo['read_now']}" if "read_now" in geo else "")
                             + f" · {geo.get('seconds')}s")
+                  muse = g.get("muse_sign_up")
+                  if muse:
+                      print(f"\n- **Muse sign-up:** exits let in {muse.get('let_in')}"
+                            f" · waitlist {muse.get('left_out_waitlist')}"
+                            f" · not measured {muse.get('left_out_not_measured')}"
+                            f" (networks measured {muse.get('measured_at')})")
               rs = g.get("per_round_seconds")
               print(f"\n- **time:** total {g.get('seconds')}s"
                     + (f" · per round {rs} s" if rs else ""))
