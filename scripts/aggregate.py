@@ -25,6 +25,7 @@ import argparse
 import datetime as _dt
 import json
 import os
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -291,6 +292,28 @@ class CategoryResult:
         self.mihomo_fatal_samples: List[str] = []
 
 
+#: پروتکل‌هایی که لینکشان همیشه میزبان و پورت دارد؛ دربارهٔ بقیه حکم نمی‌کنیم (پورتِ
+#: hysteria2 اختیاری است و پروتکلِ تازه را نمی‌شناسیم).
+_NEEDS_ENDPOINT = frozenset({"vless", "vmess", "trojan", "shadowsocks"})
+_ENDPOINT_RE = re.compile(r"[^/?#]+@(?:\[[0-9A-Fa-f:.]+\]|[^:/?#@]+):0*[1-9][0-9]*(?:[/?#]|$)")
+
+
+def _is_unusable(line: str) -> bool:
+    """
+    لینکی که هیچ کلاینتی نمی‌تواند به آن وصل شود: سرورِ `0.0.0.0` یا `aa`، پورتِ ۰، vmessِ
+    بریده‌شده، متنی بی‌نشانی. L0 همه را رد می‌کند، ولی در `all/` منتشر می‌شدند (سنجش
+    ۲۰۲۶-۱۲-۲۸: ۱۶ از ۹٬۲۸۸)، دو تا با تبلیغِ کانالِ دیگر درونِ JSONِ شکسته، جایی که
+    برندینگ نمی‌بیند. لینکی که فقط **ما** نمی‌خوانیم (`vmess://uuid@host:port?…`) می‌ماند.
+    """
+    p = converters.parse_proxy(line)
+    if p:
+        server = p.get("server")
+        return (converters._is_unroutable_server(server)
+                or converters._is_structurally_invalid_server(server))
+    return (core.protocol_of(line) in _NEEDS_ENDPOINT
+            and not _ENDPOINT_RE.match(line.partition("://")[2]))
+
+
 def _note_mihomo_fatal(r: "CategoryResult", line: str) -> bool:
     """اگر خط برای mihomo مرگبار است، شمارش کن و True بده (یعنی: منتشر نکن).
 
@@ -361,7 +384,7 @@ def process_category(
             r.total_seen += 1
             cached = _cache.get(line)
             if cached is None:
-                cached = (core.is_dummy_config(line), "")
+                cached = (core.is_dummy_config(line) or _is_unusable(line), "")
                 if not cached[0]:
                     cached = (False, core.dedup_key(line))
                 _cache[line] = cached
@@ -685,6 +708,13 @@ def write_protocols(out_dir: str, all_unique: List[str]) -> Dict[str, int]:
         if proto not in counts:
             counts[proto] = len(lines)
             emit(proto, lines)
+
+    # پروتکلِ ناشناخته‌ای که دیگر در هیچ منبعی نیست در هیچ‌کدام از دو حلقهٔ بالا نمی‌آید؛
+    # `happ.txt` و `slipnet-enc.txt` همین‌طور با کانفیگِ کهنه منتشر می‌ماندند.
+    on_disk = os.listdir(base) if os.path.isdir(base) else []
+    for proto in sorted({re.sub(r"(_base64)?\.txt$", "", f) for f in on_disk
+                         if f.endswith(".txt")} - set(counts)):
+        emit(proto, [])
 
     log(f"  📁 protocols: {written} file-pairs written, {pruned} empty pruned")
     return counts

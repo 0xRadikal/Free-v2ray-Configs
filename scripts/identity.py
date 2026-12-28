@@ -42,7 +42,6 @@ from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Se
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import converters  # noqa: E402
-import core  # noqa: E402
 
 #: محدوده‌های لبهٔ Cloudflare: https://www.cloudflare.com/ips-v4 و ips-v6
 #: (خوانده‌شده در ۲۰۲۶-۱۲-۲۴). کهنه‌شدنش زیانِ کوچکی دارد: لبهٔ تازه مثلِ یک سرورِ

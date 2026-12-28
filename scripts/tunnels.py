@@ -53,7 +53,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import core  # noqa: E402
 import countries  # noqa: E402
 import exits  # noqa: E402
-import geo  # noqa: E402
 import identity  # noqa: E402
 import iranready  # noqa: E402
 import lkg  # noqa: E402

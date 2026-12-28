@@ -483,8 +483,9 @@ def _b64_json(b64: str) -> Optional[dict]:
     try:
         b64 = b64.strip()
         b64 += "=" * ((4 - len(b64) % 4) % 4)
-        return json.loads(core.fix_lone_surrogates(
+        doc = json.loads(core.fix_lone_surrogates(
             base64.b64decode(b64).decode("utf-8", errors="ignore")))
+        return doc if isinstance(doc, dict) else None
     except Exception:
         return None
 

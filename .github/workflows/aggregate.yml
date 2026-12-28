@@ -136,9 +136,10 @@ jobs:
       # ── دروازهٔ زمانی: اگر به‌تازگی آپدیت شده، زود خارج شو ──────────────
       - name: ⏱️ Freshness gate
         id: gate
+        env:
+          FORCE: ${{ github.event.inputs.force }}   # نه درونِ اسکریپت: متنِ ورودی کد نیست
         run: |
-          FORCE="${{ github.event.inputs.force }}"
-          EVENT="${{ github.event_name }}"
+          EVENT="$GITHUB_EVENT_NAME"
           # رویدادهای دستی/دیسپچ/پوش همیشه اجرا می‌شوند (بدون دروازه)
           if [ "$FORCE" = "true" ] || [ "$EVENT" = "workflow_dispatch" ] || \
              [ "$EVENT" = "repository_dispatch" ] || [ "$EVENT" = "push" ]; then

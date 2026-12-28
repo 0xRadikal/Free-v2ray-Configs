@@ -1810,12 +1810,13 @@ def extract_valid_lines(content: str) -> List[str]:
     # روی کوئریِ **تمیزشده** کار می‌کند. پس از sanitizer هیچ مرحله‌ای بایتِ کنترلی
     # بازنمی‌گرداند ⇒ هر خطی که از این تابع بیرون می‌آید، تضمیناً بدونِ بایتِ
     # کنترلیِ خام است و `packetEncoding`ِ ساقط‌کنندهٔ sing-box هم ندارد.
-    # `_repair_link` پس از پاک‌سازیِ بایتِ کنترلی می‌آید و خودش بایتِ کنترلی نمی‌سازد:
-    # `host`ِ بازشده فقط اگر نامِ میزبانِ درستی باشد نوشته می‌شود.
+    # پاک‌سازیِ دوم، در آخر، همین تضمین را مستقل از ترمیم‌ها نگه می‌دارد: `_repair_link`
+    # مقدارها را رمزگشایی می‌کند، و `%00` در نامِ رمزِ یک لینکِ ss نوشتنِ همهٔ خروجی‌ها را
+    # می‌شکست (یک خطِ یک منبع ⇒ هیچ انتشاری) و `%0A` خطِ دلخواه در فهرستِ ما می‌کاشت.
     return [
         line for raw in content.splitlines()
-        if (line := _normalize_packet_encoding(_repair_link(
-            _repair_control_chars(_repair_amp_separator(raw.strip())))))
+        if (line := _repair_control_chars(_normalize_packet_encoding(_repair_link(
+            _repair_control_chars(_repair_amp_separator(raw.strip()))))))
         and is_proxy_config(line)
     ]
 

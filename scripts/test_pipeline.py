@@ -1697,6 +1697,8 @@ def test_geo_warm_up_never_double_counts_across_categories():
         import geo
     except Exception:
         return
+    if not geo.database_available():
+        return
     geo.reset()
 
     calls = {"n": 0}
@@ -13208,6 +13210,8 @@ def test_zzz_cty_header_is_inside_the_hiddify_window() -> None:
     می‌خواند؛ اگر بلوک پایین‌تر بیفتد، عنوان و بازهٔ به‌روزرسانی خوانده
     نمی‌شود و کاربر یک اشتراکِ بی‌نام می‌بیند.
     """
+    if not geo.database_available():
+        return          # نامِ کشورها از پایگاه می‌آید؛ نبودش نباید انتشار را نگه دارد
     out = _tmpdir("cty_hdr_")
     countries.write_countries(out, [_cty_line("DE")])
     path = os.path.join(out, countries.COUNTRIES_DIR, "Germany.txt")
@@ -13241,6 +13245,8 @@ def test_zzz_cty_a_vanished_country_is_swept_not_republished() -> None:
     و این خطر نظری نیست: سنجش نشان داد ۲۳ کد در `all/` هستند که در
     `verified/` نیستند، یعنی مجموعهٔ کشورها واقعاً بینِ دورها می‌چرخد.
     """
+    if not geo.database_available():
+        return          # نامِ کشورها از پایگاه می‌آید؛ نبودش نباید انتشار را نگه دارد
     out = _tmpdir("cty_sweep_")
     countries.write_countries(out, [_cty_line("DE"), _cty_line("KE")])
     base = os.path.join(out, countries.COUNTRIES_DIR)
@@ -13692,6 +13698,8 @@ def test_zzz_cty_a_broken_country_never_breaks_the_whole_round() -> None:
     داد، بقیهٔ کشورها باید نوشته شوند و خطا در آمار ثبت شود — نه این‌که
     کلِ `Countries/` بی‌صدا غیب شود.
     """
+    if not geo.database_available():
+        return          # نامِ کشورها از پایگاه می‌آید؛ نبودش نباید انتشار را نگه دارد
     out = _tmpdir("cty_partial_")
     real = countries._write_text
     calls = {"n": 0}
@@ -17538,7 +17546,7 @@ def test_zzz_mb_the_measured_book_is_sound() -> None:
     with open(musebook.PATH, encoding="utf-8") as fh:
         doc = json.load(fh)
     nets = doc["networks"]
-    assert sorted(doc) == ["addresses", "let_in", "measured_at", "networks"]
+    assert sorted(doc) == ["addresses", "exact", "let_in", "measured_at", "networks"]
     assert datetime.date.fromisoformat(doc["measured_at"]) >= datetime.date(2026, 12, 28)
     assert sum(a + b for a, b in nets.values()) == doc["addresses"] >= 500
     assert sum(a for a, _ in nets.values()) == doc["let_in"] >= 100
@@ -17547,9 +17555,16 @@ def test_zzz_mb_the_measured_book_is_sound() -> None:
         assert str(parsed) == net and parsed.is_global, net
         assert parsed.prefixlen == {4: 24, 6: 48}[parsed.version], net
         assert min(good, bad) >= 0 and good + bad > 0, net
+    own: dict = {}
+    for ip, yes in doc["exact"].items():
+        assert str(ipaddress.ip_address(ip)) == ip and yes in (0, 1), ip
+        own.setdefault(musebook._prefix(ip, 48 if ":" in ip else 24), [0, 0])[1 - yes] += 1
+    assert own == {net: rows for net, rows in nets.items() if all(rows)}, \
+        "every address of a divided network has its own answer, and nobody else needs one"
     book = musebook.load()
     assert book.measured_at == doc["measured_at"]
     assert {musebook.lets_in(n.split("/")[0], book) for n in nets} == {True, False}
+    assert all(musebook.lets_in(ip, book) is bool(yes) for ip, yes in doc["exact"].items())
 
 
 def test_zzz_mb_the_nearest_measured_network_decides() -> None:
@@ -17570,6 +17585,15 @@ def test_zzz_mb_the_nearest_measured_network_decides() -> None:
             ("2a01:10:21::1", False, "IPv6 waitlist"), ("2a01:10:22::1", None, "IPv6 neighbour"),
             ("null", None, "xray-knife could not see the exit"), ("", None, "no exit")):
         assert musebook.lets_in(ip, book) is want, (ip, why)
+
+
+def test_zzz_mb_a_measured_address_outranks_its_network() -> None:
+    """بازهٔ خوب هم خروجیِ بد دارد: ۴۸ از ۵۹۷ پیش‌بینی همین‌طور غلط از آب درآمد."""
+    book = musebook.build("d", {"20.0.0.0/24": [9, 1], "2a01:10:20::/48": [2, 1]},
+                          {"20.0.0.7": 0, "20.0.0.8": 1, "2a01:10:20::7": 0})
+    for ip, want in (("20.0.0.7", False), ("20.0.0.8", True), ("20.0.0.9", True), ("2a01:10:20::7", False),
+                     ("2A01:0010:0020:0::7", False), ("2a01:10:20::8", True)):
+        assert musebook.lets_in(ip, book) is want, ip
 
 
 def test_zzz_mb_select_keeps_the_order_and_counts_every_reason() -> None:
@@ -17607,23 +17631,25 @@ def test_zzz_mb_meta_lists_only_networks_past_the_waitlist() -> None:
     assert "musebook.load()" in inspect.getsource(metaready.test), "without an injected book the measured one is used"
 
 
-def test_zzz_mb_exits_refused_by_the_control_wait_for_a_new_measurement() -> None:
-    """دفترِ Muse تنها با خروجی‌هایی سنجیده شده که Cloudflare می‌پذیرفت؛ بقیه نه رأی دارند نه منتشر می‌شوند."""
+def test_zzz_mb_a_refusal_by_the_control_has_no_say_in_the_muse_verdict() -> None:
+    """Cloudflare بیش از نیمی از خروجی‌ها را رد می‌کند؛ از همان‌ها ۶۷٪ به Muse راه می‌دادند، از بقیه ۳۵٪."""
     import tempfile
     links = [f"trojan://pw@192.0.2.{i}:443?security=tls&sni=s{i}.example.com#n{i}" for i in range(8)]
     good = {L: _mr_ep() for L in links}
     refused = dict(good, **{L: _mr_ep(control="status403") for L in links[:6]})
-    read: list = []
+    exits = {L: f"20.0.{i % 2}.{i + 1}" for i, L in enumerate(links)}
+    seq = [good, refused]
 
-    def region(todo, deadline_epoch, clock):
-        read.extend(todo)
-        return _gr_geo()(todo, deadline_epoch, clock)
+    def rounds(lines, limit):
+        cur = seq.pop(0)
+        return {L: {"endpoints": cur[L], "ip": exits[L]} for L in lines}
+    book = musebook.build("2026-12-28", {"20.0.0.0/24": [3, 0], "20.0.1.0/24": [0, 3]})
     with tempfile.TemporaryDirectory(prefix="mr_") as root:
         _gr_tree(root, links)
-        block = _mr_test(root, round_fn=_mr_rounds(good, refused), region_fn=region)
-        assert (block["status"], block["ready"], block["unknown"]) == ("published", 2, 0), block
-        assert block["refused_by_control"] == 6 and block["panel_ready"] == block["judged"] == 2, block
-        assert sorted(read) == sorted(links[6:]), "no time is spent on what is left out anyway"
+        block = _mr_test(root, round_fn=rounds, muse=book)
+        assert (block["status"], block["ready"], block["unknown"]) == ("published", 4, 0), block
+        assert block["refused_by_control"] == 6 and block["panel_ready"] == block["judged"] == 8, block
+        assert block["muse_sign_up"]["left_out_waitlist"] == 4, "the network decides, not Cloudflare"
 
 
 def test_zzz_mr_the_background_test_writes_only_in_its_own_folder() -> None:
@@ -17685,7 +17711,7 @@ def test_zzz_mr_whatever_goes_wrong_nothing_is_published_and_the_reason_is_told(
         (dict(region_fn=_gr_geo(default=None)), "empty", "Muse region"),
         (dict(deadline_epoch=_MR_NOW + 60), "skipped", "time budget"),
         (dict(muse=musebook.build("x", {"9.9.9.0/24": [0, 1]})), "empty", "past Muse's waitlist"),
-        (dict(muse=musebook.Book("x", None)), "failed", "muse networks"),
+        (dict(muse=musebook.Book("x", None, {})), "failed", "muse networks"),
     )
     for kw, status, reason in cases:
         with tempfile.TemporaryDirectory(prefix="mr_") as root:
@@ -19557,6 +19583,89 @@ def test_zzz_lkg_an_optional_folder_is_not_kept_for_ever() -> None:
             index = json.load(fh)
         assert sorted(block.get("restored_optional", [])) == (["Countries", "Tunnels", "iran"] if stays else []), (hours, block)
         assert ("tunnels" in index) is stays and os.path.exists(os.path.join(out, "Tunnels")) is stays, (hours, index)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# بازبینیِ کامل ۲۰۲۶-۱۲-۲۸: هر آزمون یک خرابیِ بازتولیدشده است، نه یک احتمال
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _au_published(lines: list) -> tuple:
+    """خطِ منبع ⇒ (کانفیگ‌های `all`، خط‌های بارِ فایلِ نوشته‌شده، بایگانیِ خراب‌ها)."""
+    import contextlib
+    import io
+    out = _tmpdir("au_")
+    with contextlib.redirect_stdout(io.StringIO()):
+        r = aggregate.process_category({"u": core.extract_valid_lines("\n".join(lines))}, ["u"])
+        aggregate.write_category(out, "all", r)
+    with open(os.path.join(out, "all", "configs.txt"), encoding="utf-8") as fh:
+        return r.unique, [ln for ln in fh.read().splitlines() if ln and not ln.startswith("#")], r.broken
+
+
+def test_zzz_au_one_source_line_can_neither_stop_nor_split_the_output() -> None:
+    """`%00` در نامِ رمزِ یک لینک نوشتنِ همهٔ خروجی‌ها را می‌شکست و `%0A` یک خطِ دلخواه در فهرست می‌کاشت."""
+    fine = "trojan://pw@94.140.0.1:443#ok"
+    codes = [f"%{n:02X}" for n in (*range(32), 127)] + ["%C2%85", "%E2%80%A8", "%E2%80%A9", "%E2%80%AE"]
+    for code in codes:
+        for where in ("ss://aes-256-gcm{}x:p/w@94.140.0.113:8388", "ss://aes-256-gcm:p/{}w@94.140.0.113:8388",
+                      "ss://YWVzLTI1Ni1nY206cHc{}%3D@94.140.0.113:8388", "vless://u@94.140.0.2:443?host=a{}/b&sni={}",
+                      "trojan://p{}w@94.140.0.3:443?host=%2561%250Ab"):
+            unique, payload, _ = _au_published([where.replace("{}", code) + "#x", fine])
+            assert len(payload) == len(unique) >= 1, (code, where, payload)
+            assert not any(core._CTRL_CHAR_RE.search(ln) for ln in payload), (code, where)
+    assert core.extract_valid_lines("ss://aes-256-gcm:p/w+x@94.140.0.113:8388#x") == [
+        "ss://aes-256-gcm:p%2Fw%2Bx@94.140.0.113:8388#x"], "the repair itself still works"
+
+
+def test_zzz_au_links_nobody_can_use_go_to_the_archive() -> None:
+    def vmess(text: str) -> str:
+        return "vmess://" + base64.b64encode(text.encode()).decode()
+    junk = [vmess('{"v": "2", "ps": [DE]t.me/ConfigsHub", "add": "188.114.96.1", "port": "443", "id": "x"}'),
+            vmess('{"add":"67.220.95.3","ps":"@NexGozar | 11","port":"18000","id":"x","ne') , "vmess://eyJhZGQiOiI2OC4yMzMu",
+            "ss://YWVzLTI1Ni1nY206MTIzNDU2@2.6.8.0:0#x", "ss://eyJhZGQiOiI2Ny4yMjAuODUuNDYiLCJh#x", "trojan://8r<[9'l6hAO#x",
+            "vless://50414e45-4c5f-5a45-5553-b0c3c66a5901@0.0.0.0:1?encryption=none#x",
+            "vless://ba3aa71a-cecb-45af-860a-7d785a953a24@127.0.0.1:40443#x", "vless://c890cd6d-45dc-4389-bffd-d1e8fe4d2852@aa:33468#x"]
+    good = ["vmess://afb659e0-ffab-471e-b682-696f8c5b3c47@172.232.173.175:8881?type=ws#x", "socks://dTpw@94.194.166.52:42000#x",
+            "hysteria2://letmein@example.net/?insecure=1#x", "hy2://pw@example.net:443,20000-30000#x", "tuic://broken@example.net:443#x",
+            "wireguard://key@188.114.97.6:7281#x", "newproto://anything-at-all#x", vmess('{"add":"94.140.0.5","port":443,"id":"x","ps":"x"}'),
+            "vless://u@[2a01:4f8::1]:443#x", "ss://" + base64.b64encode(b"aes-256-gcm:pw@94.140.0.6:8388").decode() + "#x",
+            "ss://YWVzLTI1Ni1nY206cHc@94.140.0.7:8388/?plugin=v2ray-plugin%3Bmode%3Dwebsocket#x"]
+    unique, _, broken = _au_published(junk + good)
+    assert broken == junk, [ln for ln in junk if ln not in broken] + [ln for ln in broken if ln not in junk]
+    assert len(unique) == len(good), unique
+
+
+def test_zzz_au_a_protocol_that_left_takes_its_files_along() -> None:
+    """`happ.txt` و `slipnet-enc.txt` پس از رفتنِ آخرین کانفیگشان هفته‌ها منتشر می‌ماندند."""
+    import contextlib
+    import io
+    out = _tmpdir("au_proto_")
+    with contextlib.redirect_stdout(io.StringIO()):
+        aggregate.write_protocols(out, ["happ://crypt5/abc#x", "slipnet-enc://abcdef#x", "trojan://pw@94.140.0.1:443#x"])
+        base = os.path.join(out, "protocols")
+        assert sorted(os.listdir(base)) == ["happ.txt", "happ_base64.txt", "slipnet-enc.txt", "slipnet-enc_base64.txt",
+                                            "trojan.txt", "trojan_base64.txt"]
+        with open(os.path.join(base, "notes.md"), "w", encoding="utf-8") as fh:
+            fh.write("not ours")
+        counts = aggregate.write_protocols(out, ["slipnet-enc://abcdef#x", "vless://u@94.140.0.1:443#x"])
+    assert sorted(os.listdir(base)) == ["notes.md", "slipnet-enc.txt", "slipnet-enc_base64.txt", "vless.txt", "vless_base64.txt"]
+    assert counts["slipnet-enc"] == 1 and "happ" not in counts, "a protocol that left is not counted either"
+
+
+def test_zzz_au_a_vmess_body_that_is_not_an_object_is_no_config() -> None:
+    for body in ('"x"', "1", "[]", "null", "true", "{}"):
+        line = "vmess://" + base64.b64encode(body.encode()).decode()
+        assert converters._b64_json(line[8:]) in (None, {}) and converters.parse_proxy(line) is None, body
+        assert identity.params(line) == {} and identity.describe(line) is None and identity.tidiness(line), body
+
+
+def test_zzz_au_no_event_text_is_pasted_into_a_script() -> None:
+    """`${{ github.event.… }}` درونِ `run` متنِ ورودی را به کدِ پوسته بدل می‌کند؛ از راهِ `env` متن می‌ماند."""
+    steps = _gr_workflow()["jobs"]["aggregate"]["steps"]
+    pasted = {s["name"]: found for s in steps if (found := re.findall(
+        r"\$\{\{\s*(?:github\.(?:event|head_ref|ref_name|actor)|inputs)\b[^}]*", s.get("run", "")))}
+    assert not pasted, pasted
+    gate = next(s for s in steps if s.get("id") == "gate")
+    assert "inputs.force" in gate["env"]["FORCE"] and '"$FORCE"' in gate["run"] and "GITHUB_EVENT_NAME" in gate["run"]
 
 
 if __name__ == "__main__":
