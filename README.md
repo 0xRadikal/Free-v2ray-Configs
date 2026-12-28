@@ -155,6 +155,12 @@ default. `configs.txt` is the same list unencoded. `clash.yaml` is a full mihomo
 profile; `singbox.json` is a full sing-box config — both are validated by the real
 binaries before publishing (see [below](#-every-release-is-checked-by-the-real-clients)).
 
+**The Muse app says “You can't access Muse yet”?** The app checks your server on its own and
+can refuse it, even in a country where Muse is open. Open [muse.ai](https://muse.ai/) in your
+phone's **browser** instead. Tested on 2026-12-28: an account that already had Muse got in
+there through all nine servers we tried, two of which the app had refused. A new account can
+still land on the waitlist.
+
 ## 📋 Copy-paste: every tier URL
 
 ```text

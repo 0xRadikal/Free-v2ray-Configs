@@ -153,6 +153,11 @@ https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/resilient/t
 `singbox.json` 是完整的 sing-box 配置 —— 两者在发布前都会由真实的二进制程序校验（见
 [下文](#-every-release-is-checked-by-the-real-clients)）。
 
+**Muse 应用提示您暂时无法使用？** 应用会自行检查您的服务器，即使在已开放 Muse 的国家/地区，
+也可能拒绝它。请改用手机**浏览器**打开 [muse.ai](https://muse.ai/)。2026-12-28 实测：
+一个已有 Muse 的账号通过我们试过的全部九台服务器都能进入，其中两台曾被应用拒绝。
+新账号仍可能进入候补名单。
+
 ## 📋 复制粘贴：全部档位的 URL
 
 ```text
