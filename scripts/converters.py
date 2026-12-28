@@ -1489,14 +1489,21 @@ def _to_clash_proxy(p: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 rp = _reality_params(p)
                 if rp is None:
                     return None    # REALITY خراب → کل فایل را می‌شکند
-                out["reality-opts"] = {"public-key": rp[0], "short-id": rp[1]}
+                # سرورهای تازهٔ REALITY کلیدِ پساکوانتومیِ X25519MLKEM768 را در ClientHello
+                # می‌خواهند. Xray همیشه می‌فرستد؛ mihomo فقط با این گزینه، و تنها نقابِ
+                # chrome آن را دارد، پس `fp`ِ لینک این‌جا به کار نمی‌رود. سنجش (۲۰۲۶-۱۲-۲۸،
+                # mihomo 1.19.29، هر ۱٬۶۱۴ سرورِ REALITYِ `verified/`): ۸۶ سرور که در Clash
+                # هرگز وصل نمی‌شدند کار کردند و ۱ سرور از دست رفت. mihomoِ ۱.۱۸ (ژانویهٔ
+                # ۲۰۲۴) گزینهٔ ناشناخته را نادیده می‌گیرد.
+                out["reality-opts"] = {"public-key": rp[0], "short-id": rp[1],
+                                       "support-x25519mlkem768": True}
             # client-fingerprint فقط مخصوص reality نیست — برای هر TLS معتبر است
             # و mihomo با آن ClientHello را شبیه مرورگر می‌کند (ضدسانسور).
             fp = (p.get("fp") or "").lower()
-            if fp in UTLS_FINGERPRINTS:
-                out["client-fingerprint"] = fp
-            elif p.get("reality"):
+            if p.get("reality"):
                 out["client-fingerprint"] = DEFAULT_UTLS_FINGERPRINT
+            elif fp in UTLS_FINGERPRINTS:
+                out["client-fingerprint"] = fp
             return out if _clash_transport_opts(p, out) else None
         if t == "trojan":
             out = {**base, "type": "trojan", "password": p["password"], "udp": True}

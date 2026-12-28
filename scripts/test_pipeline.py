@@ -19658,6 +19658,19 @@ def test_zzz_au_a_vmess_body_that_is_not_an_object_is_no_config() -> None:
         assert identity.params(line) == {} and identity.describe(line) is None and identity.tidiness(line), body
 
 
+def test_zzz_au_clash_offers_the_key_exchange_that_new_reality_servers_want() -> None:
+    """۸۶ سرورِ REALITY با لینک کار می‌کردند و در Clash هرگز؛ mihomo کلیدِ پساکوانتومی را نمی‌فرستاد."""
+    key = base64.urlsafe_b64encode(bytes(range(32))).decode().rstrip("=")
+    link = "vless://57ba2ab1-a283-42eb-82ee-dc3561a805b8@94.140.0.1:443?security={}&pbk=" + key + "&sid=ab&sni=a.example.net&type={}{}"
+    for fp in ("", "&fp=firefox", "&fp=chrome", "&fp=nonsense"):
+        for net in ("tcp", "grpc&serviceName=x", "xhttp"):
+            real = converters._to_clash_proxy(converters.parse_proxy(link.format("reality", net, fp)))
+            assert real["reality-opts"] == {"public-key": key, "short-id": "ab", "support-x25519mlkem768": True}, real
+            assert real["client-fingerprint"] == "chrome", "no other disguise of mihomo carries that key"
+    plain = converters._to_clash_proxy(converters.parse_proxy(link.format("tls", "tcp", "&fp=firefox")))
+    assert plain["client-fingerprint"] == "firefox" and "reality-opts" not in plain, "plain TLS keeps its own disguise"
+
+
 def test_zzz_au_no_event_text_is_pasted_into_a_script() -> None:
     """`${{ github.event.… }}` درونِ `run` متنِ ورودی را به کدِ پوسته بدل می‌کند؛ از راهِ `env` متن می‌ماند."""
     steps = _gr_workflow()["jobs"]["aggregate"]["steps"]
