@@ -124,7 +124,7 @@
     "emptyDesc": "Try a different search or filter.",
     "more": "Show more",
     "explainTitle": "What “verified” means",
-    "explainBody": "The config carried a real HTTP request to cp.cloudflare.com/generate_204 in all 3 independent rounds of this build. That proves it worked from the test runner — your network may still block it."
+    "explainBody": "The config carried a real HTTP request to gstatic.com/generate_204 in all 3 independent rounds of this build. That proves it worked from the test runner — your network may still block it."
   },
   "countries": {
     "overline": "EXIT COUNTRIES",
@@ -186,7 +186,7 @@
       ],
       [
         "How is a config verified?",
-        "Each config is dialled and then used to make a real HTTP request to cp.cloudflare.com/generate_204. Only configs that succeed in all 3 independent rounds of the build reach the verified list. A TCP connection alone is not enough."
+        "Each config is dialled and then used to make a real HTTP request to gstatic.com/generate_204. If that page itself turns the server away, a second one (cp.cloudflare.com) is asked. Only configs that succeed in all 3 independent rounds of the build reach the verified list. A TCP connection alone is not enough."
       ],
       [
         "Which format does my app need?",

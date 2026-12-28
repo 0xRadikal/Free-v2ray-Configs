@@ -95,7 +95,7 @@ GP_TESTS = 3                   #: دو نقطه در کشورِ سرور و یک
 
 Book = Dict[str, Any]
 Clock = Callable[[], float]
-#: `probe(lines)` ⇒ نتیجهٔ `realtest.test_lines`
+#: `probe(lines)` ⇒ نتیجهٔ `realtest.test_on_pages`
 Probe = Callable[[Sequence[str]], Dict[str, Any]]
 
 
@@ -299,8 +299,8 @@ def plan(keys: Sequence[str], book: Book, now: float) -> List[str]:
 
 
 def default_probe(lines: Sequence[str]) -> Dict[str, Any]:
-    return realtest.test_lines(lines, threads=THREADS, mdelay_ms=PATIENCE_MS,
-                               timeout_ms=PATIENCE_MS)
+    return realtest.test_on_pages(lines, threads=THREADS, mdelay_ms=PATIENCE_MS,
+                                  timeout_ms=PATIENCE_MS)
 
 
 def works(lines: Sequence[str], again: FrozenSet[str], probe: Probe, *, deadline: float,

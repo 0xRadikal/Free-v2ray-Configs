@@ -129,8 +129,14 @@ IRAN = "iran"
 #: ساعت پیش از سه دورِ L3 گذشته بودند، ۲۶ تا یک مگابایت را در ۹ ثانیه نرساندند. بیشترِ
 #: کسانی که یک بار رد و بارِ بعد قبول می‌شدند کُند نبودند (۰٫۶ تا ۲ ثانیه)، پس یک تلاشِ
 #: دوباره دارند.
-CARRY_URLS = ("https://www.gstatic.com/generate_204",
-              "https://speed.cloudflare.com/__down?bytes=500000")
+#:
+#: Cloudflare بسیاری از خروجی‌ها را این‌جا هم رد می‌کند (سنجش ۲۰۲۶-۱۲-۲۸: ۱۰۵ از ۱۲۰
+#: سرورِ سالم 403 گرفتند). ردشده‌ها همان آزمون را با فایلِ یک‌مگابایتیِ CacheFly می‌دهند
+#: که برای همین کار گذاشته شده و ۱۱۷ تا از همان ۱۲۰ را پذیرفت (`realtest.test_on_pages`).
+CARRY_BYTES = 500_000
+CARRY_PAGES = tuple({"test_urls": ("https://www.gstatic.com/generate_204", url)} for url in (
+    f"https://speed.cloudflare.com/__down?bytes={CARRY_BYTES}",
+    "https://cachefly.cachefly.net/1mb.test"))
 CARRY_MS = int(os.environ.get("IRAN_CARRY_MS", "8000"))
 
 
@@ -233,6 +239,7 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
         delays       : لینکِ پایدار → میانهٔ تأخیر در اجراها
         tls          : لینک → مقدارِ `tls` (ایستا؛ در ۰ از ۳٬۸۴۵ ردیف تغییر کرد)
         exits        : لینکِ پایدار → IPهای خروجی، یکی از هر دور (`exits.py`)
+        pages        : دورِ اول: هر صفحهٔ آزمون چند خط را پذیرفت و چند تا را رد کرد
         flaky_pct    : درصدی از آن‌ها که در دورهای بعد افتادند
     """
     if rounds is None:
@@ -250,6 +257,7 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
     delays: Dict[str, List[int]] = {}
     tls_of: Dict[str, str] = {}
     exit_ips: Dict[str, List[str]] = {}
+    pages: List[Dict[str, Any]] = []
 
     current = lines
     for _ in range(rounds):
@@ -257,7 +265,8 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
             ok_sets.append(set())
             per_run_ok.append(0)
             continue
-        res = realtest.test_lines(current, **kwargs)
+        res = realtest.test_on_pages(current, **kwargs)
+        pages = pages or res["stats"]["pages"]
         asked = set(current)
         # قرارداد سنجیده‌شده: `realtest` مقدارِ `rows` را **نقشهٔ لینک→ردیف**
         # می‌دهد (خطِ ۳۹۳: `"rows": by_link`). پیمایشِ مستقیمِ یک dict کلیدها را
@@ -300,8 +309,24 @@ def run_l3_round(lines: Sequence[str], rounds: Optional[int] = None,
         "delays": {L: _median_int(delays[L]) for L in stable if L in delays},
         "tls": tls_of,
         "exits": {L: exit_ips[L] for L in stable if L in exit_ips},
+        "pages": pages,
         "flaky_pct": flaky_pct,
     }
+
+
+def warn_refusals(pages: Sequence[Dict[str, Any]]) -> List[str]:
+    """
+    صفحهٔ آزمونی که ناگهان خروجی‌ها را رد می‌کند باید دیده شود: بارِ پیش (۲۰۲۶-۱۲-۲۷)
+    بیش از یک روز تنها نشانه‌اش کوتاه‌شدنِ فهرست‌ها بود. کم‌تر از ۵۰ رد نویز است.
+    """
+    out = []
+    for page in pages:
+        answered = page["ok"] + page["refused"]
+        if page["refused"] >= 50 and page["refused"] > 0.1 * answered:
+            out.append(f"::warning title=A test page refuses servers::{page['url']} refused "
+                       f"{page['refused']} of the {answered} servers that reached it")
+    print("\n".join(out), end="\n" if out else "")
+    return out
 
 
 def build_buckets(round_result: Dict[str, Any],
@@ -405,8 +430,8 @@ def carry_traffic(lines: Sequence[str], **kwargs: Any) -> Optional[Set[str]]:
         # مهلتِ درخواست عمداً بزرگ‌تر از سقفِ تأخیر است: xray-knife خطای خواندنِ بدنه را
         # نادیده می‌گیرد و دانلودی را که سرِ مهلت بریده شده `ok` می‌نویسد (۵ مورد با
         # دقیقاً ۸۰۰۰ میلی‌ثانیه دیده شد)؛ این‌طور همان دانلود «کُند» و رد می‌شود.
-        res = realtest.test_lines(lines, test_urls=CARRY_URLS, mdelay_ms=CARRY_MS,
-                                  timeout_ms=CARRY_MS + 500, retries=1, **kwargs)
+        res = realtest.test_on_pages(lines, CARRY_PAGES, mdelay_ms=CARRY_MS,
+                                     timeout_ms=CARRY_MS + 500, retries=1, **kwargs)
     except Exception as exc:  # noqa: BLE001
         print(f"⚠️ {IRAN}/: traffic test skipped: {exc}", file=sys.stderr)
         return None
@@ -465,8 +490,10 @@ def write_buckets(out_dir: str, buckets: Dict[str, Any]) -> Dict[str, str]:
         "verified": (
             hh["verified"] +
             f"# @Raydikalx — VERIFIED — {st['verified']} configs\n" + tested +
-            f"# criterion: a real proxied request to {realtest.TEST_URL} succeeded\n"
-            f"# in ALL {rounds} independent runs of this round.\n"
+            f"# criterion: a real proxied request succeeded in ALL {rounds} independent runs\n"
+            f"# of this round: {realtest.TEST_URL}\n"
+            + "".join(f"# or, if that page refuses the exit, {url}\n"
+                      for url in realtest.TEST_URLS[1:]) +
             f"# measured: {st['flaky_pct']}% of everything that ever worked is "
             f"flaky, so a single run is not enough.\n"),
         "fast": (
@@ -497,7 +524,7 @@ def write_buckets(out_dir: str, buckets: Dict[str, Any]) -> Dict[str, str]:
             hh[IRAN] +
             f"# @Raydikalx — IRAN READY — {len(buckets[IRAN])} configs\n" + tested +
             f"# criterion: verified AND networks inside Iran could reach the server (TCP)\n"
-            f"# AND it carried {CARRY_URLS[1].rsplit('=', 1)[1]} bytes in {CARRY_MS / 1000:g}s.\n"
+            f"# AND it carried {CARRY_BYTES} bytes in {CARRY_MS / 1000:g}s.\n"
             f"# home networks in Iran then try it too, for TLS/REALITY with the full handshake\n"
             f"# and the same SNI; a server none of them can reach is removed. Tried so far: "
             f"{(buckets['stats'].get(IRAN) or {}).get('home_tested', 0)} of {len(buckets[IRAN])}.\n"
@@ -565,7 +592,7 @@ def write_buckets(out_dir: str, buckets: Dict[str, Any]) -> Dict[str, str]:
 
 
 #: از کجا کشورِ خروج پرسیده می‌شود. عمداً **همان میزبانی** است که خودِ آزمون
-#: به آن وصل می‌شود (`realtest.TEST_URL`)، پس نه دامنهٔ تازه‌ای اضافه می‌کند و
+#: به آن وصل می‌شود (`realtest.TEST_URLS`)، پس نه دامنهٔ تازه‌ای اضافه می‌کند و
 #: نه وابستگیِ تازه‌ای. سنجیده شد: از سندباکس `loc=US colo=IAD` و از سرورِ
 #: آلمان `loc=DE colo=FRA` برمی‌گرداند.
 TRACE_URL = "https://cp.cloudflare.com/cdn-cgi/trace"
@@ -838,6 +865,7 @@ def run_pipeline(lines: Iterable[str], out_dir: str,
     t = time.time()
     rr = run_l3_round(open_lines, rounds=rounds, **kwargs)
     l3_s = round(time.time() - t, 2)
+    warn_refusals(rr["pages"])
     rr, exit_stats = exits.name_by_exit(rr, l2.get("addrs"), tunnels.proven(out_dir))
 
     book_path = os.path.join(out_dir, iranready.CACHE_DIR, iranready.BOOK_NAME)
@@ -927,6 +955,7 @@ def run_pipeline(lines: Iterable[str], out_dir: str,
                 "ever_ok": st["ever_ok"],
                 "stable": st["stable"],
                 "flaky_pct": st["flaky_pct"],
+                "pages": rr["pages"],
                 "seconds": l3_s,
             },
         },

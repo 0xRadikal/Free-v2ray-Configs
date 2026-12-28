@@ -47,6 +47,8 @@
 ۷) **شبکهٔ خروجی.** کشورِ درست کافی نبود: Muse حسابِ تازه را از ۵۴٪ِ خروجی‌های همین
    فهرست به لیستِ انتظار می‌فرستاد (سنجشِ ۲۰۲۶-۱۲-۲۸). پس از کشور، `musebook.py` تنها
    خروجی‌هایی را نگه می‌دارد که شبکه‌شان در آن سنجش حسابِ تازه را از آن گذرانده بود.
+   آن سنجش تنها خروجی‌هایی را داشت که صفحهٔ کنترل (Cloudflare) می‌پذیرفتشان؛ دربارهٔ
+   ردشده‌ها چیزی نمی‌دانیم، پس تا سنجشِ تازه بیرون می‌مانند (`refused_by_control`).
 
 حدِ ادعا (در سرآیندِ فایل هم هست): در زمانِ آزمون، از محلِ رانر، این پنج سرویس از
 راهِ کانفیگ پاسخ دادند، Meta خروجی را در کشورِ Muse می‌دید و شبکهٔ خروجی در روزِ
@@ -197,7 +199,8 @@ def reference_check(fetch: Callable[[str, float], Tuple[int, bytes]] = gr._fetch
                 last = f"{type(exc).__name__}: {exc}"
                 continue
             last = str(code)
-            good = code == expect and (name == "control" or b"user-agent:" in body.lower())
+            good = (gr.reached(f"status{code}") if name == "control"
+                    else code == expect and b"user-agent:" in body.lower())
             if good:
                 break
             if code == expect:
@@ -221,7 +224,8 @@ CRITERION = ("verified AND, in all rounds, a real proxied request succeeded to t
              "robots.txt of muse.ai, meta.ai, facebook.com, instagram.com and "
              "web.whatsapp.com (2xx) AND Meta itself places the exit IP in a country "
              "where Muse is offered AND the exit belongs to a network from which a new "
-             "Muse account got past the waitlist when it was measured; tested from the CI runner")
+             "Muse account got past the waitlist when it was measured (exits that Cloudflare "
+             "turns away were not measured and are left out); tested from the CI runner")
 
 
 def default_round(lines: Sequence[str], hard_timeout: int) -> Dict[str, Dict[str, str]]:
@@ -294,9 +298,11 @@ def test(out_dir: str, work_dir: str, *,
             return done("failed", f"round {i + 1}: {type(exc).__name__}: {str(exc)[:300]}")
         block["per_round_seconds"].append(round(clock() - t, 2))
     verdict = gr.classify_rounds(links, results, panel=PANEL)
-    reachable = verdict["ready"]
+    refused = set(verdict["refused"])         # دفترِ Muse دربارهٔ این‌ها رأیی ندارد
+    reachable = [link for link in verdict["ready"] if link not in refused]
     block.update({
         "panel_ready": len(reachable),
+        "refused_by_control": len(refused),
         "fail": len(verdict["fail"]),
         "unknown": len(verdict["unknown"]),
         "judged": len(reachable) + len(verdict["fail"]),
@@ -351,6 +357,7 @@ def _header(count: int, rounds: int, tested_epoch: float, networks_measured: str
         f"# Muse sign-up: Muse also judges the exit itself and puts new accounts from many\n"
         f"# networks on a waitlist. Only networks that let one past it are listed\n"
         f"# (measured {networks_measured}). The waitlist is not final: Muse asks again on every visit.\n"
+        f"# Exits that Cloudflare turns away have not been measured yet and are left out.\n"
         f"# limits: measured from the CI runner at test time. This does NOT\n"
         f"# promise sign-in, messages or video. Muse is for adults (18+), and\n"
         f"# Meta may also look at the country of your account.\n")

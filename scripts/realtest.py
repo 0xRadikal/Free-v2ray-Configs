@@ -123,6 +123,7 @@ from __future__ import annotations
 import csv
 import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -143,7 +144,19 @@ XK_BIN = os.environ.get("L3_XK_BIN", "xray-knife")
 #: v10.1.1 یعنی `https://cloudflare.com/cdn-cgi/trace` که HTTP 200 می‌دهد،
 #: ولی اجراهای مرجعِ ما HTTP 204 ثبت کرده‌اند. بی‌تثبیتِ این نشانی نتایجِ
 #: دو اجرا با هم قابلِ مقایسه نیستند.
-TEST_URL = os.environ.get("L3_TEST_URL", "https://cp.cloudflare.com/generate_204")
+#:
+#: دو صفحه از دو شرکت، چون یک صفحه کافی نبود: `cp.cloudflare.com` که تا آن روز تنها
+#: صفحهٔ ما بود، از ۲۰۲۶-۱۲-۲۷ ساعتِ ۰۵:۰۰ UTC به بسیاری از خروجی‌ها به‌جای 204 صفحهٔ
+#: «Just a moment…» با کدِ 403 داد و `verified/` از ۴٬۲۰۰ به ۱٬۷۰۰ خط افتاد، در حالی
+#: که سرورها کار می‌کردند. سنجش روی ۱٬۵۰۰ کانفیگِ تصادفی (۲۰۲۶-۱۲-۲۸): Cloudflare
+#: ۳۲۴ قبول و ۳۷۳ رد، gstatic ۶۹۵ قبول و ۰ رد. از ۳۳۳ کانفیگی که Cloudflare دو بار رد
+#: کرد ۳۲۹ تا دستِ‌کم یکی از سه صفحهٔ دیگر را باز کردند؛ و هیچ کانفیگی که Cloudflare
+#: قبولش داشت از هر سه نیفتاد. ترتیب مهم است: `test_on_pages`.
+TEST_URLS = tuple(url.strip() for url in (
+    os.environ.get("L3_TEST_URL")
+    or "https://www.gstatic.com/generate_204,https://cp.cloudflare.com/generate_204"
+).split(",") if url.strip())
+TEST_URL = TEST_URLS[0]
 
 #: رشته‌های آزمون. سنجشِ زنده روی همان ۳٬۸۴۵ کانفیگ: t=50 ← ۱۶۹ ثانیه،
 #: t=150 ← ۶۱ ثانیه، t=200 ← **۴۳ ثانیه**، t=300 ← بی‌بهبودِ معنادار.
@@ -270,6 +283,20 @@ def is_row_genuinely_ok(row: Dict[str, str]) -> bool:
     if total < 1 or success != total:
         return False
     return CODE_MIN_OK <= code < CODE_MAX_OK
+
+
+#: نشانِ «صفحه با کدِ نادرست پاسخ داد» در ستونِ `endpoints` (شکستِ اتصال `=error` است).
+_REFUSED_RE = re.compile(r"=status[1-5]\d\d\b")
+
+
+def was_refused(row: Dict[str, str]) -> bool:
+    """
+    آیا صفحهٔ آزمون خودش پاسخ داد، ولی نه آنچه باید (`…=status403`)؟
+
+    یعنی سرور ترافیک را رفت‌وبرگشت رسانده و این صفحه است که خروجی‌اش را نمی‌پذیرد؛
+    چنین ردی دربارهٔ سالم‌بودنِ سرور چیزی نمی‌گوید.
+    """
+    return _REFUSED_RE.search(row.get("endpoints") or "") is not None
 
 
 def row_delay_ms(row: Dict[str, str]) -> Optional[int]:
@@ -639,6 +666,47 @@ def test_lines(lines: Iterable[str], **kwargs: Any) -> Dict[str, Any]:
             os.remove(path)
         except OSError:
             pass
+
+
+def test_on_pages(lines: Iterable[str],
+                  pages: Optional[Sequence[Dict[str, Any]]] = None,
+                  **kwargs: Any) -> Dict[str, Any]:
+    """
+    `test_lines` روی چند صفحه به نوبت: خطی که صفحه‌ای ردش کرد (`was_refused`) از صفحهٔ
+    بعد پرسیده می‌شود. خطِ بی‌پاسخ دوباره پرسیده نمی‌شود؛ آن‌جا مشکل از سرور است، و
+    همین مرده‌ها گران‌ترین‌اند (هر کدام تا سرِ مهلت).
+
+    هر صفحه پارامترهای `run_test` است؛ پیش‌فرض، هر نشانیِ `TEST_URLS`. فراخوانی که خودش
+    نشانی بدهد همان یک صفحه را می‌گیرد. خروجی شکلِ `test_lines` را دارد، با
+    `stats["pages"]`: از هر صفحه چند خط پرسیده شد، چند تا قبول و چند تا رد شدند.
+    """
+    if pages is None:
+        pages = ([{}] if kwargs.get("test_url") or kwargs.get("test_urls")
+                 else [{"test_url": url} for url in TEST_URLS])
+    result: Dict[str, Any] = {}
+    rows: Dict[str, Dict[str, str]] = {}
+    asked: List[Dict[str, Any]] = []
+    todo = list(lines)
+    for page in pages:
+        try:
+            res = test_lines(todo, **{**kwargs, **page})
+        except (XrayKnifeFailed, OutputNotWritten, MalformedCsv) as exc:
+            if not asked:
+                raise
+            # حکمِ صفحهٔ پیش سرِ جایش است؛ ردشده‌ها فقط این بار بخشیده نمی‌شوند.
+            print(f"⚠️ {len(todo)} refused configs could not be asked again: {exc}",
+                  file=sys.stderr)
+            break
+        result = result or res
+        rows.update(res["rows"])
+        todo = [link for link, row in res["rows"].items() if was_refused(row)]
+        asked.append({"url": res["stats"].get("test_url"), "asked": len(res["rows"]),
+                      "ok": len(res["ok"]), "refused": len(todo)})
+        if not todo:
+            break
+    merged = classify(list(rows.values()))
+    merged["stats"] = {**result["stats"], **merged["stats"], "pages": asked}
+    return {**result, **merged}
 
 
 def test_file(path: str, **kwargs: Any) -> Dict[str, Any]:

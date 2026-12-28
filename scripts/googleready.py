@@ -35,9 +35,12 @@
 تصمیم‌های طراحی
 ──────────────────────────────────────────────────────────────────────────────
 ۱) **مقصدِ کنترل در همان اجرای هر کانفیگ.** نخستین مقصدِ پنل
-   `cp.cloudflare.com/generate_204` است (همان نشانیِ L3). اگر کنترل شکست
-   بخورد، شکستِ گوگل قابلِ نسبت‌دادن به گوگل نیست ⇒ «نامعلوم»، نه «رد».
+   `cp.cloudflare.com/generate_204` است. اگر کنترل بی‌پاسخ بماند، شکستِ گوگل
+   قابلِ نسبت‌دادن به گوگل نیست ⇒ «نامعلوم»، نه «رد».
    سنجش: وقتی کنترل شکسته بود، gstatic در حدودِ نیمی از موارد هم شکسته بود.
+   **هر پاسخِ HTTP کافی است** (`reached`): از ۲۰۲۶-۱۲-۲۷ Cloudflare به بیش از نیمی
+   از خروجی‌های سالم این‌جا 403 می‌دهد (سنجش: `realtest.TEST_URLS`)، ولی همان 403 هم
+   نشان می‌دهد که اتصال کار می‌کند. `ready` هم‌چنان پاسخِ درستِ هر پنج سرویس را می‌خواهد.
 
 ۲) **دو دور، موفق در هر دو.** دقتِ پیش‌بینی روی دورِ کنارگذاشته
    (leave-one-out): یک دور ۰٫۹۲۲–۰٫۹۵۵، دو دور ۰٫۹۳۷–۰٫۹۷۳. هر دور
@@ -346,15 +349,21 @@ def judge_row(row: Optional[Dict[str, str]],
     return {name: eps.get(xk_label(url), "absent") for name, url, _ in panel}
 
 
+def reached(outcome: str) -> bool:
+    """مقصد پاسخِ HTTP داد، با هر کدی ⇒ اتصال کار می‌کند."""
+    return outcome == OK or re.fullmatch(r"status[1-5]\d\d", outcome) is not None
+
+
 def classify_rounds(links: Sequence[str],
                     rounds: Sequence[Dict[str, Dict[str, str]]],
                     panel: Optional[Panel] = None) -> Dict[str, Any]:
     """
     حکمِ نهایی از چند دور.
 
-        ready    کنترل و هر سرویسِ پنل در **همهٔ** دورها ok
-        fail     کنترل در همهٔ دورها ok، ولی سرویسی دست‌کم یک بار ناموفق
-        unknown  کنترل دست‌کم یک بار ناموفق ⇒ شکستِ گوگل قابلِ نسبت‌دادن نیست
+        ready    کنترل در **همهٔ** دورها در دسترس، و هر سرویسِ پنل در همهٔ دورها ok
+        fail     کنترل در همهٔ دورها در دسترس، ولی سرویسی دست‌کم یک بار ناموفق
+        unknown  کنترل دست‌کم یک بار بی‌پاسخ ⇒ شکستِ گوگل قابلِ نسبت‌دادن نیست
+        refused  آن‌ها از ready و fail که کنترل دست‌کم یک بار با کدِ نادرست پاسخشان داد
 
     ترتیبِ `ready` همان ترتیبِ ورودی است (یعنی ترتیبِ `verified/` که بر
     میانهٔ تأخیرِ L3 مرتب شده) تا خروجی بازتولیدپذیر بماند.
@@ -366,15 +375,18 @@ def classify_rounds(links: Sequence[str],
     ready: List[str] = []
     fail: List[str] = []
     unknown: List[str] = []
+    refused: List[str] = []
     per_service: Dict[str, Dict[str, Any]] = {
         name: {"all_ok": 0, "all_fail": 0, "mixed": 0, "fail_outcomes": {}}
         for name, _, _ in services}
 
     for link in links:
         verdicts = [judge_row(r.get(link), panel) for r in rounds]
-        if not all(v["control"] == OK for v in verdicts):
+        if not all(reached(v["control"]) for v in verdicts):
             unknown.append(link)
             continue
+        if any(v["control"] != OK for v in verdicts):
+            refused.append(link)
         all_good = True
         for name, _, _ in services:
             seq = [v[name] for v in verdicts]
@@ -390,7 +402,7 @@ def classify_rounds(links: Sequence[str],
                         bucket["fail_outcomes"][s] = bucket["fail_outcomes"].get(s, 0) + 1
         (ready if all_good else fail).append(link)
 
-    return {"ready": ready, "fail": fail, "unknown": unknown,
+    return {"ready": ready, "fail": fail, "unknown": unknown, "refused": refused,
             "per_service": per_service}
 
 
@@ -438,7 +450,8 @@ def reference_check(fetch: Callable[[str, float], Tuple[int, bytes]] = _fetch,
     خودِ رانر، **بی پروکسی**، همهٔ مقصدها را می‌زند.
 
     اگر مقصدی از خودِ رانر هم خراب باشد، شکستِ آن در پروکسی‌ها نشانهٔ محیط
-    است، نه کانفیگ ⇒ این دور منتشر نمی‌شود.
+    است، نه کانفیگ ⇒ این دور منتشر نمی‌شود. از کنترل همان خواسته می‌شود که از
+    کانفیگ‌ها: یک پاسخِ HTTP (`reached`).
     """
     results: Dict[str, Any] = {}
     for name, url, expect in PANEL:
@@ -452,7 +465,8 @@ def reference_check(fetch: Callable[[str, float], Tuple[int, bytes]] = _fetch,
                 continue
             last = str(code)
             body_ok = _BODY_CHECKS.get(name, lambda _b: True)
-            if code == expect and body_ok(body):
+            if (code == expect and body_ok(body)
+                    or name == "control" and reached(f"status{code}")):
                 good = True
                 break
             if code == expect:
@@ -919,6 +933,7 @@ def run(out_dir: str, *,
         "fail": len(verdict["fail"]),
         "unknown": len(verdict["unknown"]),
         "judged": len(verdict["ready"]) + len(verdict["fail"]),
+        "refused_by_control": len(verdict["refused"]),
         "per_service": verdict["per_service"],
     })
     if not verdict["ready"]:

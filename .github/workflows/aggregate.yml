@@ -1388,6 +1388,9 @@ jobs:
               print(f"| L3 real request | {l3['in']} | {l3['stable']} |"
                     f" per-round {l3['per_run_ok']} over {l3['rounds']} rounds,"
                     f" {l3['seconds']}s |")
+              for p in l3.get("pages") or []:
+                  print(f"\n- **test page** {p['url']}: {p['ok']} passed,"
+                        f" {p['refused']} refused, of {p['asked']} asked (first round)")
               print(f"\n- **stable in every round:** {l3['stable']}"
                     f" ({pct(l3['stable'])}% of the {pool} published configs)")
               print(f"- **worked at least once:** {l3['ever_ok']}"

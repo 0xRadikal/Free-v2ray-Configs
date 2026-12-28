@@ -3747,13 +3747,14 @@ def test_realtest_pins_the_test_url_instead_of_trusting_the_default() -> None:
     """
     نشانیِ آزمون یک متغیرِ پنهان بود.
 
-    سنجش: اجراهای مرجعِ ما HTTP 204 ثبت کرده‌اند چون
-    `https://cp.cloudflare.com/generate_204` را داده بودند؛ ولی پیش‌فرضِ
-    v10.1.1 یعنی `https://cloudflare.com/cdn-cgi/trace` که HTTP 200 می‌دهد.
-    بی تثبیتِ صریح، نتایجِ دو اجرا قابلِ مقایسه نیستند.
+    سنجش: پیش‌فرضِ v10.1.1 یعنی `https://cloudflare.com/cdn-cgi/trace` که HTTP 200
+    می‌دهد، نه 204ای که ما می‌خواهیم. بی تثبیتِ صریح، نتایجِ دو اجرا قابلِ مقایسه نیستند.
+    ترتیب هم سنجیده است: gstatic هیچ سرورِ سالمی را رد نکرد، Cloudflare بیش از نیمی را.
     """
-    assert realtest.TEST_URL == "https://cp.cloudflare.com/generate_204", \
-        "the reference URL must stay pinned to the one that was measured"
+    assert realtest.TEST_URLS == ("https://www.gstatic.com/generate_204",
+                                  "https://cp.cloudflare.com/generate_204"), \
+        "the pages must stay pinned to the ones that were measured"
+    assert realtest.TEST_URL == realtest.TEST_URLS[0]
     argv = realtest.build_argv("in.txt", "out.csv", binary="xk")
     assert "-u" in argv, "the URL must be passed explicitly, never defaulted"
     assert argv[argv.index("-u") + 1] == realtest.TEST_URL
@@ -3936,7 +3937,7 @@ class _StubL3:
             # آزمون‌ها سبز بودند و اجرای واقعی با
             # `'str' object has no attribute 'get'` شکست. یک فِیکِ
             # بدشکل، آزمون را از «اثبات» به «توهم» تبدیل می‌کند.
-            return {"rows": {(r.get("link") or ""): r for r in rows}}
+            return realtest.classify(rows)
 
         realtest.test_lines = fake
         return self
@@ -15884,6 +15885,42 @@ def test_zzz_gr_ready_needs_every_service_in_every_round() -> None:
     assert mv["fail_outcomes"] == {"status404": 1}, mv
 
 
+def test_zzz_gr_a_control_that_refuses_still_proves_the_connection() -> None:
+    """از ۲۰۲۶-۱۲-۲۷ کنترل به بیش از نیمی از سرورهای سالم 403 می‌دهد؛ گوگل خودش جواب داده است."""
+    a, b, c = _GR_LINKS
+    r1 = {a: _gr_ep(control="status403"), b: _gr_ep(control="status403", play="error"), c: _gr_ep()}
+    r2 = {a: _gr_ep(), b: _gr_ep(), c: _gr_ep(control="slow(5898ms)")}
+    v = googleready.classify_rounds([a, b, c], [{L: {"endpoints": ep} for L, ep in r.items()} for r in (r1, r2)])
+    assert (v["ready"], v["fail"], v["unknown"], v["refused"]) == ([a], [b], [c], [a, b]), v
+    for outcome, want in (("ok", True), ("status403", True), ("status503", True), ("status-1", False),
+                          ("error", False), ("slow", False), ("missing", False), ("absent", False)):
+        assert googleready.reached(outcome) is want, outcome
+
+
+def test_zzz_gr_the_runner_itself_may_be_refused_by_the_control() -> None:
+    """وگرنه روزی که Cloudflare رانر را هم رد کند، هر دو دسته یک‌جا ناپدید می‌شوند."""
+    control, page = googleready.CONTROL[1], lambda proxy, url, timeout: _MR_PAGE
+
+    def fetch(code, other=0):
+        def fn(url, timeout):
+            if url == control:
+                if code is None:
+                    raise OSError("reset")
+                return code, b""
+            if other and url.endswith("/robots.txt"):
+                return other, b""
+            if "maven2" in url:
+                return 200, b"<project><artifactId>annotation</artifactId></project>"
+            if url == googleready.GEO_URL:
+                return 200, _GR_SW_BODY
+            return (204, b"") if url.endswith("204") else (200, b"User-agent: *\nDisallow: /app/\n")
+        return fn
+    for check in (googleready.reference_check, lambda f: metaready.reference_check(f, page)):
+        assert check(fetch(204))["ok"] is True and check(fetch(403))["ok"] is True
+        assert check(fetch(None))["endpoints"]["control"]["ok"] is False
+        assert check(fetch(204, other=403))["ok"] is False, "a service that refuses is still a failure"
+
+
 def test_zzz_gr_ready_keeps_the_verified_order() -> None:
     links = list(reversed(_GR_LINKS))
     v = googleready.classify_rounds(links, [{L: {"endpoints": _gr_ep()} for L in links}])
@@ -17570,6 +17607,25 @@ def test_zzz_mb_meta_lists_only_networks_past_the_waitlist() -> None:
     assert "musebook.load()" in inspect.getsource(metaready.test), "without an injected book the measured one is used"
 
 
+def test_zzz_mb_exits_refused_by_the_control_wait_for_a_new_measurement() -> None:
+    """دفترِ Muse تنها با خروجی‌هایی سنجیده شده که Cloudflare می‌پذیرفت؛ بقیه نه رأی دارند نه منتشر می‌شوند."""
+    import tempfile
+    links = [f"trojan://pw@192.0.2.{i}:443?security=tls&sni=s{i}.example.com#n{i}" for i in range(8)]
+    good = {L: _mr_ep() for L in links}
+    refused = dict(good, **{L: _mr_ep(control="status403") for L in links[:6]})
+    read: list = []
+
+    def region(todo, deadline_epoch, clock):
+        read.extend(todo)
+        return _gr_geo()(todo, deadline_epoch, clock)
+    with tempfile.TemporaryDirectory(prefix="mr_") as root:
+        _gr_tree(root, links)
+        block = _mr_test(root, round_fn=_mr_rounds(good, refused), region_fn=region)
+        assert (block["status"], block["ready"], block["unknown"]) == ("published", 2, 0), block
+        assert block["refused_by_control"] == 6 and block["panel_ready"] == block["judged"] == 2, block
+        assert sorted(read) == sorted(links[6:]), "no time is spent on what is left out anyway"
+
+
 def test_zzz_mr_the_background_test_writes_only_in_its_own_folder() -> None:
     """هم‌زمان با گامِ گوگل اجرا می‌شود: یک بایت هم از خروجی‌ها نباید عوض شود."""
     import tempfile
@@ -18799,6 +18855,148 @@ def test_zzz_l3_later_rounds_test_only_the_survivors() -> None:
     assert res["delays"] == {good: 200} and res["flaky_pct"] == 50.0
 
 
+class _PagesXk:
+    """
+    xray-knifeِ قلابی که هر صفحه را جدا جواب می‌دهد: `answers[نشانی][لینک]` یکی از
+    `ok`، `status403` و… یا `error` است. هر فراخوانی در `calls` می‌ماند.
+    """
+
+    def __init__(self, answers: dict, crash_on: str = "") -> None:
+        self.answers, self.crash_on = answers, crash_on
+
+    def __enter__(self) -> "_PagesXk":
+        self.dir = _tmpdir(prefix="pagesxk_")
+        self.binary, self.log = (os.path.join(self.dir, n) for n in ("xray-knife", "calls.jsonl"))
+        with open(self.binary, "w", encoding="utf-8") as fh:
+            fh.write(f"#!{sys.executable} -I\n" + "import json, sys\n"
+                     f"A, CRASH, LOG = {self.answers!r}, {self.crash_on!r}, {self.log!r}\n" + '''
+v = sys.argv; val = lambda f: v[v.index(f) + 1] if f in v else None
+urls = (val("--test-urls") or val("-u")).split(","); links = [x.strip() for x in open(val("-f"), encoding="utf-8") if x.strip()]
+open(LOG, "a").write(json.dumps([urls, links]) + "\\n")
+if CRASH and CRASH in urls: sys.exit(3)
+with open(val("-o"), "w", encoding="utf-8") as out:
+    out.write("link,status,reason,tls,ip,delay,code,download,upload,location,ttfb,connect_time,success,total,endpoints\\n")
+    for link in dict.fromkeys(links):
+        got = [A.get(u, {}).get(link, "ok") for u in urls]; good = got.count("ok"); bad = next((g for g in got if g != "ok"), "")
+        code = 204 if good == len(urls) else int(bad[6:]) if bad.startswith("status") else -1
+        eps = "; ".join(u.split("/")[2].removeprefix("www.") + "=" + ("ok(120ms)" if g == "ok" else g) for u, g in zip(urls, got))
+        out.write(f"{link},{'passed' if good == len(urls) else 'failed'},,tls,{'9.9.9.9' if code == 204 else 'null'},{120 if code == 204 else -1},{code},0,0,US,1,1,{good},{len(urls)},{eps}\\n")
+''')
+        os.chmod(self.binary, 0o755)
+        self._old, realtest.XK_BIN = realtest.XK_BIN, self.binary
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        realtest.XK_BIN = self._old
+
+    @property
+    def calls(self) -> list:
+        with open(self.log, encoding="utf-8") as fh:
+            return [json.loads(ln) for ln in fh]
+
+
+_PG = [f"trojan://pw@192.0.2.{i}:443#{n}" for i, n in enumerate(("fine", "refused", "dead", "refused-twice"))]
+_PG_ONE, _PG_TWO = realtest.TEST_URLS
+_PG_WORLD = {_PG_ONE: {_PG[1]: "status403", _PG[2]: "error", _PG[3]: "status403"}, _PG_TWO: {_PG[3]: "status429"}}
+
+
+def test_zzz_pg_a_refused_server_is_asked_on_the_next_page_and_a_dead_one_is_not() -> None:
+    """۲۰۲۶-۱۲-۲۷: یک صفحه به خروجی‌ها 403 داد و بیش از نیمی از سرورهای سالم از فهرست افتادند."""
+    with _PagesXk(_PG_WORLD) as xk:
+        res = realtest.test_on_pages(_PG, threads=3)
+        assert xk.calls == [[[_PG_ONE], _PG], [[_PG_TWO], [_PG[1], _PG[3]]]], xk.calls
+    assert res["ok"] == _PG[:2] and sorted(res["failed"]) == sorted(_PG[2:]) and not res["broken"], res
+    assert res["stats"]["pages"] == [{"url": _PG_ONE, "asked": 4, "ok": 1, "refused": 2},
+                                     {"url": _PG_TWO, "asked": 2, "ok": 1, "refused": 1}], res["stats"]
+    assert (res["stats"]["rows"], res["stats"]["ok"], res["stats"]["threads"], res["partial"]) == (4, 2, 3, False)
+    assert res["rows"][_PG[1]]["ip"] == "9.9.9.9", "the row of the page that let it in is the one that counts"
+    with _PagesXk({}) as xk:
+        assert realtest.test_on_pages(_PG)["ok"] == _PG and len(xk.calls) == 1, "nobody refused: one page is enough"
+
+
+def test_zzz_pg_only_an_http_answer_counts_as_a_refusal() -> None:
+    for status, endpoints, want in (
+            ("failed", "gstatic.com=status403", True), ("failed", "gstatic.com=status503", True),
+            ("semi-passed", "gstatic.com=ok(9ms); speed.cloudflare.com=status403", True),
+            ("failed", "gstatic.com=error", False), ("failed", "gstatic.com=slow(5898ms)", False),
+            ("failed", "gstatic.com=status-1", False), ("broken", "", False), ("failed", None, False)):
+        row = dict(_pl_row("x", status, code=403, success=0), endpoints=endpoints)
+        assert realtest.was_refused(row) is want, (status, endpoints)
+    assert realtest.was_refused(_pl_row("x")) is False
+
+
+def test_zzz_pg_a_crash_on_the_second_page_keeps_the_answer_of_the_first() -> None:
+    import contextlib
+    import io
+    with _PagesXk(_PG_WORLD, crash_on=_PG_TWO), contextlib.redirect_stderr(io.StringIO()) as err:
+        res = realtest.test_on_pages(_PG)
+    assert res["ok"] == _PG[:1] and len(res["stats"]["pages"]) == 1 and "2 refused configs" in err.getvalue()
+    with _PagesXk(_PG_WORLD, crash_on=_PG_ONE):
+        try:
+            realtest.test_on_pages(_PG)
+        except realtest.XrayKnifeFailed:
+            return
+    raise AssertionError("without the first page there is no answer at all: that must be loud")
+
+
+def test_zzz_pg_a_caller_with_its_own_page_gets_only_that_page() -> None:
+    world = {"https://a.example/x": {_PG[0]: "status403"}}
+    for own in ({"test_url": "https://a.example/x"}, {"test_urls": ["https://a.example/x", _PG_ONE]}):
+        with _PagesXk(world) as xk:
+            assert realtest.test_on_pages(_PG, **own)["ok"] == _PG[1:]
+            assert [urls for urls, _ in xk.calls] == [own.get("test_urls") or [own["test_url"]]], xk.calls
+
+
+def test_zzz_pg_a_refusal_costs_nobody_the_place_in_verified() -> None:
+    with _PagesXk(_PG_WORLD) as xk:
+        res = pipeline.run_l3_round(_PG, rounds=3)
+        assert [len(links) for _, links in xk.calls] == [4, 2, 2, 1, 2, 1], "every round forgives a refusal"
+    assert res["stable"] == set(_PG[:2]) and res["per_run_ok"] == [2, 2, 2] and res["flaky_pct"] == 0.0, res
+    assert res["exits"][_PG[1]] == ["9.9.9.9"] * 3 and res["delays"][_PG[1]] == 120
+    assert res["pages"] == [{"url": _PG_ONE, "asked": 4, "ok": 1, "refused": 2},
+                            {"url": _PG_TWO, "asked": 2, "ok": 1, "refused": 1}], "the first round is the full list"
+
+
+def test_zzz_pg_a_page_that_turns_against_the_servers_is_reported() -> None:
+    import contextlib
+    import io
+    page = lambda ok, refused: {"url": _PG_ONE, "asked": 9000, "ok": ok, "refused": refused}  # noqa: E731
+    for pages, told in (([page(324, 373)], 1), ([page(4000, 60)], 0), ([page(2, 40)], 0), ([page(400, 45)], 0),
+                        ([page(400, 50), page(0, 50)], 2), ([], 0)):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            assert len(pipeline.warn_refusals(pages)) == told, pages
+        assert out.getvalue().count("::warning title=") == told and (told or not out.getvalue()), out.getvalue()
+
+
+def test_zzz_pg_the_half_megabyte_has_a_second_host() -> None:
+    first, second = (page["test_urls"][1] for page in pipeline.CARRY_PAGES)
+    assert str(pipeline.CARRY_BYTES) in first and first.split("/")[2] != second.split("/")[2]
+    refused = {link: "status403" for link in _PG[:3]}
+    with _PagesXk({first: refused, second: {_PG[2]: "error"}}) as xk:
+        assert pipeline.carry_traffic(_PG) == {_PG[0], _PG[1], _PG[3]}, "judged after both hosts, not after the first"
+        assert [links for _, links in xk.calls] == [_PG, _PG[:3]]
+
+
+def test_zzz_pg_tunnels_get_the_second_page_too() -> None:
+    with _PagesXk(_PG_WORLD) as xk:
+        assert tunnels.default_probe(_PG)["ok"] == _PG[:2] and len(xk.calls) == 2
+
+
+def test_zzz_pg_the_files_and_the_website_name_the_real_pages() -> None:
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    page = _PG_ONE.split("//www.")[1]
+    for name in ("docs-src/template.html", "docs-src/i18n/en.json", "docs-src/i18n/fa.json"):
+        with open(os.path.join(root, name), encoding="utf-8") as fh:
+            text = fh.read()
+        assert page in text and "GET</b> cp.cloudflare.com" not in text, name
+    lines, rr = _ir_round(("1.0.0.1",))
+    out = _tmpdir(prefix="pg_out_")
+    pipeline.write_buckets(out, pipeline.build_buckets(rr))
+    with open(os.path.join(out, "verified", "configs.txt"), encoding="utf-8") as fh:
+        head = [ln for ln in fh if ln.startswith("# ")]
+    assert all(any(url in ln for ln in head) for url in realtest.TEST_URLS), head
+
+
 def test_zzz_ir_the_traffic_test_never_empties_the_list() -> None:
     lines = [f"l{i}" for i in range(4)]
     calls: list = []
@@ -18808,11 +19006,13 @@ def test_zzz_ir_the_traffic_test_never_empties_the_list() -> None:
             calls.append(kw)
             if ok is None:
                 raise realtest.XrayKnifeFailed("x")
-            return {"ok": ok}
+            return realtest.classify([_pl_row(L) if L in ok else _pl_row(L, "failed", code=-1, success=0)
+                                      for L in rows])
         realtest.test_lines = fake
         for ok, want in ((lines[:3], set(lines[:3])), (lines[:2], set(lines[:2])), (lines[:1], None), (None, None)):
             assert pipeline.carry_traffic(lines, threads=7) == want, ok
-        assert calls[0]["test_urls"] == pipeline.CARRY_URLS and calls[0]["threads"] == 7
+        assert calls[0]["test_urls"] == pipeline.CARRY_PAGES[0]["test_urls"] and calls[0]["threads"] == 7
+        assert len(calls) == 4, "a server that gave no answer is not asked on the second host"
         assert calls[0]["mdelay_ms"] == pipeline.CARRY_MS < calls[0]["timeout_ms"], \
             "a download cut at the deadline must count as too slow, not as finished"
     finally:
